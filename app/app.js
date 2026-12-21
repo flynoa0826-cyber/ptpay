@@ -1568,21 +1568,19 @@ function otterLoop(P){
 }
 /* 보유 머니: 숫자가 아래에서 위로 올라오며 자리마다 맞춰짐 */
 function rollMoney(P){
-  if(P._bal&&P._bal._roll){P._bal._roll.remove();P._bal._roll=null;P._bal.style.visibility=''}
-  var p=null;$$('p',P.scr).forEach(function(q){if(!p&&/^\d{1,3}(,\d{3})*$/.test(txt(q))&&px(q,'fontSize')>=30)p=q});if(!p||RM)return;P._bal=p;
-  var t=txt(p),o=p.cloneNode(false);o.style.whiteSpace='nowrap';o.style.width='max-content';o.style.height=p.style.fontSize;o.style.overflow='hidden';o.style.lineHeight='1';
-  var n=0,total=t.replace(/\D/g,'').length,html='';
-  t.split('').forEach(function(ch){
-    if(!/\d/.test(ch)){html+='<span style="display:inline-block;vertical-align:top;line-height:1">'+ch+'</span>';return}
-    var d=+ch,seq=[];for(var k=0;k<=10+d;k++)seq.push(k%10);n++;
-    html+='<span style="display:inline-block;vertical-align:top;height:1em;line-height:1;overflow:hidden"><span data-r="'+(seq.length-1)+'" data-i="'+n+'" style="display:block;line-height:1;transform:translateY(0);will-change:transform">'+seq.join('<br>')+'</span></span>';
-  });
-  o.innerHTML=html;p.parentNode.insertBefore(o,p.nextSibling);p.style.visibility='hidden';p._roll=o;var last=0;
-  var ref=el('span');ref.style.cssText='display:inline-block;width:1em;height:0;position:absolute;visibility:hidden';o.appendChild(ref);var em=ref.getBoundingClientRect().width||1;
-  $$('[data-r]',o).forEach(function(c){var m=el('span');m.style.cssText='position:absolute;visibility:hidden;white-space:nowrap';m.textContent=String(+c.getAttribute('data-r')%10);o.appendChild(m);var w=m.getBoundingClientRect().width/em;m.remove();c.parentNode.style.width=w+'em';c.style.width='1em';c.style.marginLeft=((w-1)/2)+'em';c.style.textAlign='center'});ref.remove();
-  $$('[data-r]',o).forEach(function(c){var steps=+c.getAttribute('data-r'),i=+c.getAttribute('data-i'),dur=700+i*90,dl=(i-1)*45;last=Math.max(last,dur+dl);
-    c.animate([{transform:'translateY(0)'},{transform:'translateY(-'+steps+'em)'}],{duration:dur,delay:dl,easing:'cubic-bezier(.16,.84,.3,1)',fill:'both'})});
-  later(P,function(){if(p._roll===o){o.remove();p._roll=null;p.style.visibility=''}},last+60);
+  /* 보유 머니: 0원에서 시작해 가속하며 불어나 실제 잔액에서 멈춤 */
+  if(P._bal&&P._bal._roll){cancelAnimationFrame(P._bal._raf);P._bal._roll.remove();P._bal._roll=null;P._bal.style.visibility='';if(P._bal._unit)P._bal._unit.style.transform=''}
+  var p=P._bal||null;if(!p)$$('p',P.scr).forEach(function(q){if(!p&&/^\d{1,3}(,\d{3})*$/.test(txt(q))&&px(q,'fontSize')>=30)p=q});if(!p||RM||S.hide)return;P._bal=p;
+  var target=+S.bal||+txt(p).replace(/\D/g,'')||0;if(!target)return;
+  var o=p.cloneNode(false);o.style.whiteSpace='nowrap';o.style.width='max-content';
+  p.parentNode.insertBefore(o,p.nextSibling);p.style.visibility='hidden';p._roll=o;
+  var unit=null,pl=px(p,'left'),pt=px(p,'top');$$('p',p.parentNode).forEach(function(q){if(q!==p&&q!==o&&txt(q)==='원'&&px(q,'left')>pl&&Math.abs(px(q,'top')-pt)<40)unit=q});p._unit=unit;
+  o.textContent=fmt(target);var fw=o.offsetWidth;
+  var D=1600,t0=0,ease=function(x){return x<.82?.9*Math.pow(x/.82,3):.9+.1*(1-Math.pow(1-(x-.82)/.18,3))};
+  var draw=function(x){var v=Math.round(target*ease(x));o.textContent=fmt(v);if(unit)unit.style.transform='translateX('+(o.offsetWidth-fw)+'px)'};
+  var step=function(ts){if(p._roll!==o)return;if(!t0)t0=ts;var x=Math.min(1,(ts-t0)/D);draw(x);
+    if(x<1)p._raf=requestAnimationFrame(step);else{o.remove();p._roll=null;p.style.visibility='';if(unit)unit.style.transform=''}};
+  draw(0);p._raf=requestAnimationFrame(step);
 }
 /* ───── 달력: 이전 달·다음 달·월 선택 ───── */
 function calYM(){return S.pickYM||[2026,12]}
