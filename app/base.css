@@ -76,4 +76,4 @@ body>.scr{visibility:hidden}
 .ov.sheet{padding-bottom:env(safe-area-inset-bottom)}
 
 /* 움직이는 캐릭터: 움직임 줄이기 설정이면 정지 그림 */
-@media (prefers-reduced-motion:reduce){.mo-otter{background-image:url(../assets/motion/otter-shell-poster.webp)!important}}
+@media (prefers-reduced-motion:reduce){.mo-otter{background-image:url(../assets/motion/otter-poster.webp?v=2)!important}}

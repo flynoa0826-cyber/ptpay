@@ -206,6 +206,7 @@ function mount(P){
 function shown(P){
   try{hydrate(P)}catch(e){console.error(e)}
   try{if(P.id==='P-007')rollMoney(P)}catch(e){console.error(e)}
+  try{if(P.id==='P-007')otterLoop(P)}catch(e){console.error(e)}
   try{P.onShow&&P.onShow()}catch(e){console.error(e)}
   D.title=P.title||'PTPAY';prefetch(P);
 }
@@ -1546,6 +1547,24 @@ function gauges(P){
     var f=t.children[0],fw=px(f,'width');if(px(f,'left')!==0||Math.abs(px(f,'height')-h)>1.5||!(fw<=w&&fw>0)||!f.style.background||/url\(/.test(f.style.background))return;
     f._w=fw;f.style.width='0px';t._fill=f;io.observe(t);
   });
+}
+/* 홈 해달: Blender로 만든 동작 5개를 무작위 순서로 한 번씩 재생. 모든 동작이 같은 자세에서 시작하고 끝남 */
+var OTTER=['shell','wave','hop','look','show'],OTBLOB={};
+function otterLoop(P){
+  var el=P.scr.querySelector('.mo-otter');if(!el||el._loop||RM)return;el._loop=1;
+  var last='',cur='',get=function(k){return OTBLOB[k]||(OTBLOB[k]=fetch('../assets/motion/otter-'+k+'.webp?v=3').then(function(r){if(!r.ok)throw 0;return r.blob()}))};
+  var bag=[],pick=function(){if(!bag.length){bag=OTTER.slice();for(var i=bag.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=bag[i];bag[i]=bag[j];bag[j]=x}if(bag[0]===last)bag.push(bag.shift())}return bag.shift()};
+  var next=function(k){
+    if(!el.isConnected)return;
+    if(document.hidden||!el.getClientRects().length){setTimeout(function(){next(k)},800);return}
+    get(k).then(function(b){
+      var u=URL.createObjectURL(b),pre=new Image();
+      pre.onload=function(){var old=cur;el.style.backgroundImage='url('+u+')';cur=u;last=k;if(old)setTimeout(function(){URL.revokeObjectURL(old)},500);
+        var n=pick();get(n).catch(function(){});setTimeout(function(){next(n)},3066+500+Math.random()*1300)};
+      pre.onerror=function(){setTimeout(function(){next(pick())},3000)};pre.src=u;
+    }).catch(function(){delete OTBLOB[k];setTimeout(function(){next(pick())},3000)});
+  };
+  bag=OTTER.filter(function(k){return k!=='shell'}).sort(function(){return Math.random()-.5});next('shell');
 }
 /* 보유 머니: 숫자가 아래에서 위로 올라오며 자리마다 맞춰짐 */
 function rollMoney(P){
