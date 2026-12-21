@@ -74,3 +74,6 @@ body>.scr{visibility:hidden}
 @supports (-webkit-touch-callout:none){.scr .fld,.ab .fld{font-size:max(1em,calc(16.2px / var(--z)))!important}}
 /* 아래에서 올라오는 창: 홈 표시줄 영역만큼 띄움 */
 .ov.sheet{padding-bottom:env(safe-area-inset-bottom)}
+
+/* 움직이는 캐릭터: 움직임 줄이기 설정이면 정지 그림 */
+@media (prefers-reduced-motion:reduce){.mo-otter{background-image:url(../assets/motion/otter-shell-poster.webp)!important}}
