@@ -1,11 +1,60 @@
 @font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("../assets/fonts/PretendardVariable.woff2") format("woff2-variations")}
 *{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
 html{background:#e9ebef}
-body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+/* 화면(시안 좌표 그대로) */
 .scr{position:relative;margin:0 auto;overflow:hidden}
-.scr div,.scr p,.scr i{position:absolute;display:block;font-style:normal}
-.scr p{word-break:keep-all}
-[data-go],[data-back]{cursor:pointer}
-[data-fixed]{position:fixed!important;top:auto!important;bottom:0;left:50%!important;margin-left:-180px;z-index:50}
-/* 시안의 기기 상태 표시줄(44px) 자리는 실제 기기 상태 표시줄이 대신하므로 잘라 냄 */
-.scr{margin-top:-44px}
+.ab{position:relative;width:360px;margin:0 auto}
+.scr div,.scr p,.scr i,.scr b,.ab div,.ab p,.ab i,.ab b{position:absolute;display:block;font-style:normal;font-weight:inherit}
+.scr p,.ab p{word-break:keep-all}
+body>.scr{visibility:hidden}
+
+/* 앱 틀 */
+#stage{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:430px;transform:translateX(-50%);overflow:hidden;background:#fff;--z:1}
+.pg{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;background:#fff;overflow:hidden}
+.pg.off{visibility:hidden;pointer-events:none}
+.pg-t,.pg-b{flex:none;position:relative;z-index:4;background:#fff}
+.pg-t{padding-top:env(safe-area-inset-top)}
+.pg-b{padding-bottom:env(safe-area-inset-bottom)}
+.pg-s{flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
+.pg-s::-webkit-scrollbar{display:none}
+.pg-z{zoom:var(--z);position:relative}
+.pg-sh{position:absolute;left:0;top:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;z-index:20}
+
+/* 누름 반응 */
+[data-go],[data-back],[data-act],[data-key]{cursor:pointer}
+.prs{transition:transform .14s cubic-bezier(.2,.8,.3,1),opacity .14s ease-out}
+.prs.on{transform:scale(var(--ps,.97));opacity:.78}
+.kf{left:50%;top:50%;width:76px;height:48px;margin:-24px 0 0 -38px;border-radius:24px;background:#1c2340;opacity:0;pointer-events:none}
+
+/* 팝업·바텀 시트 */
+.ov{position:absolute;left:0;top:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end}
+.ov.pop{justify-content:center}
+.ov-dim{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.5)}
+.ov-z{position:relative;zoom:var(--z)}
+.ov.sheet .ov-z{touch-action:none}
+.ov.sheet .ov-pad{position:absolute;left:0;right:0;top:100%;height:60vh;background:#fff}
+
+/* 안내 토스트 */
+.tst{position:absolute;left:0;right:0;z-index:60;display:flex;justify-content:center;pointer-events:none}
+.tst span{zoom:var(--z);background:rgba(28,35,64,.94);color:#fff;font-size:14px;font-weight:500;letter-spacing:-.28px;line-height:1;padding:15px 18px;border-radius:12px;white-space:nowrap}
+
+/* 스위치 · 인디케이터 · 가로 목록 */
+.sw{border-radius:13px;background:#d9d9d9;transition:background .2s}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.18);transition:transform .24s cubic-bezier(.3,1.3,.5,1)}
+.sw.on{background:#1c2340}
+.sw.on::after{transform:translateX(18px)}
+.dots b{top:0;border-radius:3px;transition:left .25s,width .25s,background .25s}
+.car{overflow:hidden;touch-action:pan-y}
+.car-t{left:0;top:0;height:100%;will-change:transform}
+.scan{left:0;right:0;height:2px;background:linear-gradient(90deg,rgba(255,196,0,0),#ffc400 20%,#ffc400 80%,rgba(255,196,0,0));box-shadow:0 0 12px 2px rgba(255,196,0,.55)}
+.spin{left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:3px solid rgba(28,35,64,.15);border-top-color:#1c2340;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shim{0%{opacity:.55}50%{opacity:1}100%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.prs,.sw,.sw::after,.dots b{transition:none}}
+
+/* 입력칸 */
+.fld{border:0;outline:0;background:transparent;font-family:inherit;padding:0;margin:0;line-height:1.4;resize:none;-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none;border-radius:0}
+.fld::placeholder{color:#8a8a8a}
