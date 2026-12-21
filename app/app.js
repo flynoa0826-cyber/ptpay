@@ -1547,8 +1547,23 @@ function iconMotion(P){
     list.push(im);t.addEventListener('pointerdown',function(){playIcon(im)});
   });
   P.icons=list;
-  if(window.IntersectionObserver&&list.length){
-    var io=new IntersectionObserver(function(es){es.forEach(function(e){var im=e.target;if(e.isIntersecting&&!im._seen){im._seen=1;setTimeout(function(){playIcon(im)},120+(list.indexOf(im)%4)*120)}else if(!e.isIntersecting)im._seen=0})},{threshold:.6});
+  /* 보이는 아이콘 중 무작위 1~3개씩 돌아가며 재생 */
+  if(window.IntersectionObserver&&list.length&&!RM){
+    var vis=[],last=[],tm=0;
+    var tick=function(){
+      tm=0;if(!vis.length)return;
+      if(!document.hidden){
+        var pool=vis.filter(function(x){return last.indexOf(x)<0&&!x._playing});if(!pool.length)pool=vis.slice();
+        var n=Math.min(pool.length,1+Math.floor(Math.random()*3)),pick=[];
+        while(pick.length<n){pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
+        pick.forEach(function(im,i){setTimeout(function(){playIcon(im)},i*140)});last=pick;
+      }
+      tm=setTimeout(tick,2000);
+    };
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e){var i=vis.indexOf(e.target);if(e.isIntersecting){if(i<0)vis.push(e.target)}else if(i>=0)vis.splice(i,1)});
+      if(vis.length&&!tm)tm=setTimeout(tick,350);
+    },{threshold:.6});
     list.forEach(function(im){io.observe(im)});
   }
 }
@@ -1556,7 +1571,7 @@ function playIcon(im){
   if(RM||im._playing)return;var k=im._ic,run=function(b){im._playing=1;var u=URL.createObjectURL(b);var pre=new Image();pre.onload=function(){im.style.backgroundImage='url('+u+')';setTimeout(function(){im.style.backgroundImage='url(../assets/motion/ic-'+k+'-still.webp)';URL.revokeObjectURL(u);im._playing=0},1650)};pre.onerror=function(){im._playing=0};pre.src=u};
   if(ICBLOB[k])run(ICBLOB[k]);else fetch('../assets/motion/ic-'+k+'.webp').then(function(r){return r.blob()}).then(function(b){ICBLOB[k]=b;run(b)}).catch(function(){});
 }
-function playIcons(P){(P.icons||[]).forEach(function(im,i){var r=im.getBoundingClientRect();if(r.width&&r.bottom>0&&r.top<innerHeight)later(P,function(){playIcon(im)},400+(i%4)*120+Math.floor(i/4)*60)})}
+function playIcons(P){}
 /* 보유 머니: 숫자가 아래에서 위로 올라오며 자리마다 맞춰짐 */
 function rollMoney(P){
   if(P._bal&&P._bal._roll){P._bal._roll.remove();P._bal._roll=null;P._bal.style.visibility=''}
