@@ -1541,7 +1541,7 @@ function gauges(P){
   var io=new IntersectionObserver(function(es){es.forEach(function(e){
     if(!e.isIntersecting)return;var f=e.target._fill;io.unobserve(e.target);
     setTimeout(function(){f.style.transition='width 1.1s cubic-bezier(.7,0,.25,1)';f.style.width=f._w+'px';setTimeout(function(){f.style.transition=''},1250)},180);
-  })},{threshold:1});
+  })},{threshold:.2,rootMargin:'0px 0px -8% 0px'});
   $$('div',P.scr).forEach(function(t){
     var h=px(t,'height'),w=px(t,'width');if(!(h>=3&&h<=14&&w>=60)||t.children.length!==1||!t.style.background||/url\(/.test(t.style.background))return;
     var f=t.children[0],fw=px(f,'width');if(px(f,'left')!==0||Math.abs(px(f,'height')-h)>1.5||!(fw<=w&&fw>0)||!f.style.background||/url\(/.test(f.style.background))return;
