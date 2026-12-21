@@ -201,7 +201,7 @@ function build(id,scr){
 }
 function mount(P){
   if(P.m)return;P.m=1;
-  [respace,loosen,datePick,hotspots,keypad,switches,carousels,inputs,segs,tabs,timers,pageOptions,function(){if(SCR[P.id]&&!P.ovBase)SCR[P.id](P)},function(){if(!P.ovBase)calendar(P)},function(){if(P.id==='P-007'||P.id==='P-009')iconMotion(P)},function(){if(!P.ovBase)wire(P)},function(){leading(P)},function(){reflowText(P)},function(){if(!P.tp)tokenize(P)}].forEach(function(f){try{f(P)}catch(e){console.error(P.id,e)}});
+  [respace,loosen,datePick,hotspots,keypad,switches,carousels,inputs,segs,tabs,timers,pageOptions,function(){if(SCR[P.id]&&!P.ovBase)SCR[P.id](P)},function(){if(!P.ovBase)calendar(P)},function(){if(P.id==='P-007'||P.id==='P-009')iconMotion(P)},function(){gauges(P)},function(){if(!P.ovBase)wire(P)},function(){leading(P)},function(){reflowText(P)},function(){if(!P.tp)tokenize(P)}].forEach(function(f){try{f(P)}catch(e){console.error(P.id,e)}});
 }
 function shown(P){
   try{hydrate(P)}catch(e){console.error(e)}
@@ -1535,6 +1535,19 @@ SCR['P-040']=function(P){
     if(cnt){cnt.style.width='max-content';var w0=mw(cnt);setText(cnt,rows.filter(function(x){return x._on}).length+'명 선택');var d=mw(cnt)-w0;if(d&&px(cnt,'left')>200)cnt.style.left=(px(cnt,'left')-d)+'px'}}});
 };
 
+/* 게이지: 화면에 들어올 때 0에서 가속하며 한 번 차오름 */
+function gauges(P){
+  if(RM||!window.IntersectionObserver)return;
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(!e.isIntersecting)return;var f=e.target._fill;io.unobserve(e.target);
+    setTimeout(function(){f.style.transition='width 1.1s cubic-bezier(.7,0,.25,1)';f.style.width=f._w+'px';setTimeout(function(){f.style.transition=''},1250)},180);
+  })},{threshold:1});
+  $$('div',P.scr).forEach(function(t){
+    var h=px(t,'height'),w=px(t,'width');if(!(h>=3&&h<=14&&w>=60)||t.children.length!==1||!t.style.background||/url\(/.test(t.style.background))return;
+    var f=t.children[0],fw=px(f,'width');if(px(f,'left')!==0||Math.abs(px(f,'height')-h)>1.5||!(fw<=w&&fw>0)||!f.style.background||/url\(/.test(f.style.background))return;
+    f._w=fw;f.style.width='0px';t._fill=f;io.observe(t);
+  });
+}
 /* 서비스 아이콘: Blender로 만든 모션. 평소엔 정지 그림, 화면에 들어올 때와 누를 때 한 번 재생 */
 var ICMAP={'충전':'charge','송금':'send','QR 결제':'qr','환전':'fx','포인트 전환':'swap','출금':'atm','이용내역':'hist','출석체크':'cal','쿠폰함':'coupon','이벤트':'event','적금':'saving','카드':'card','안심 보험':'shield','선물하기':'gift','연결 계좌':'bank','고객센터':'cs'},ICBLOB={};
 function iconMotion(P){
