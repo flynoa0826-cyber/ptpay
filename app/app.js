@@ -1151,6 +1151,7 @@ function tabData(P,g,i){
   D.forEach(function(d,k){
     var c=rows[d.from%rows.length].cloneNode(true);c.style.display='';c.style.left=l0+'px';c.style.top=(t0+k*pitch)+'px';par.appendChild(c);g._var.push(c);
     var ps=$$('p',c);d.t.forEach(function(v,j){if(v!=null&&ps[j]){if(/px$/.test(ps[j].style.width)&&v.indexOf('\n')<0&&txt(ps[j])!==v){ps[j].style.whiteSpace='nowrap';fitText(ps[j],v,c)}else setText(ps[j],v)}});
+    ps.forEach(function(q){if(/^(사용 완료|기간 만료)$/.test(txt(q))&&px(q,'fontSize')<=13){q.style.color='#707070';var bd=q.parentNode;if(bd!==c&&px(bd,'height')<=26)bd.style.background='#eef0f3'}});
     if(d.dim){[].forEach.call(c.children,function(x){x.style.opacity=.5})}
     c._t=d.t.join(' ');if(P.onRow){c.setAttribute('data-act','1');c.style.setProperty('--ps',.985);(function(c){c._act=function(){P.onRow(c)}})(c)}
     c.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:RM?1:260,delay:RM?0:Math.min(k,6)*35,easing:EASE,fill:'backwards'});
