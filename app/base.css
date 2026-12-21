@@ -12,7 +12,7 @@ body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFo
 body>.scr{visibility:hidden}
 
 /* 앱 틀 */
-#stage{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:430px;transform:translateX(-50%);overflow:hidden;background:#fff;--z:1}
+#stage{position:fixed;top:0;bottom:0;left:50%;width:100%;max-width:520px;transform:translateX(-50%);overflow:hidden;background:#fff;--z:1}
 .pg{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;background:#fff;overflow:hidden}
 .pg.off{visibility:hidden;pointer-events:none}
 .pg-t,.pg-b{flex:none;position:relative;z-index:4;background:#fff}
@@ -67,3 +67,10 @@ body>.scr{visibility:hidden}
 .fl p{margin:0;white-space:pre-line;word-break:keep-all}
 .fl .rw{position:relative}
 .fl input.fld{display:block;width:100%;height:48px;padding:0 14px;font-size:16px;font-weight:500;letter-spacing:-.16px;color:#1f1f1f}
+
+/* 휴대폰: 기기 폭 전체 사용(양옆 회색 띠 없음) */
+@media (pointer:coarse) and (max-width:600px){#stage{max-width:none}html{background:#fff}}
+/* 아이폰: 입력칸 글자가 16px보다 작으면 화면이 확대되므로 최소 크기 보장 */
+@supports (-webkit-touch-callout:none){.scr .fld,.ab .fld{font-size:max(1em,calc(16.2px / var(--z)))!important}}
+/* 아래에서 올라오는 창: 홈 표시줄 영역만큼 띄움 */
+.ov.sheet{padding-bottom:env(safe-area-inset-bottom)}

@@ -1323,7 +1323,7 @@ function fit(){stage.style.setProperty('--z',stage.clientWidth/W)}
 function boot(){
   var scr=D.querySelector('body>.scr'),id=D.body.getAttribute('data-screen');if(!scr)return;
   var vp=D.querySelector('meta[name=viewport]');if(vp)vp.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
-  stage=el('div');stage.id='stage';D.body.appendChild(stage);fit();window.addEventListener('resize',fit);
+  stage=el('div');stage.id='stage';D.body.appendChild(stage);fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,60)});window.addEventListener('load',fit);window.addEventListener('pageshow',fit);if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(stage);[50,250,800].forEach(function(t){setTimeout(fit,t)});
   var hs=history.state;
   if(id==='P-001'&&!(hs&&hs.i)){S=fresh();save()}
   scr.setAttribute('data-title',D.title);cache[id]=scr.cloneNode(true);
