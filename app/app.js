@@ -1568,19 +1568,20 @@ function otterLoop(P){
 }
 /* 보유 머니: 숫자가 아래에서 위로 올라오며 자리마다 맞춰짐 */
 function rollMoney(P){
-  /* 보유 머니: 0원에서 시작해 가속하며 불어나 실제 잔액에서 멈춤 */
-  if(P._bal&&P._bal._roll){cancelAnimationFrame(P._bal._raf);P._bal._roll.remove();P._bal._roll=null;P._bal.style.visibility='';if(P._bal._unit)P._bal._unit.style.transform=''}
+  /* 보유 머니: 0원에서 천천히 시작해 점점 빨라지며 불어나 실제 잔액에서 멈춤 */
+  if(P._bal&&P._bal._roll){clearInterval(P._bal._tm);P._bal._roll.remove();P._bal._roll=null;P._bal.style.visibility='';if(P._bal._unit)P._bal._unit.style.transform=''}
   var p=P._bal||null;if(!p)$$('p',P.scr).forEach(function(q){if(!p&&/^\d{1,3}(,\d{3})*$/.test(txt(q))&&px(q,'fontSize')>=30)p=q});if(!p||RM||S.hide)return;P._bal=p;
   var target=+S.bal||+txt(p).replace(/\D/g,'')||0;if(!target)return;
   var o=p.cloneNode(false);o.style.whiteSpace='nowrap';o.style.width='max-content';
   p.parentNode.insertBefore(o,p.nextSibling);p.style.visibility='hidden';p._roll=o;
   var unit=null,pl=px(p,'left'),pt=px(p,'top');$$('p',p.parentNode).forEach(function(q){if(q!==p&&q!==o&&txt(q)==='원'&&px(q,'left')>pl&&Math.abs(px(q,'top')-pt)<40)unit=q});p._unit=unit;
   o.textContent=fmt(target);var fw=o.offsetWidth;
-  var D=1600,t0=0,ease=function(x){return x<.82?.9*Math.pow(x/.82,3):.9+.1*(1-Math.pow(1-(x-.82)/.18,3))};
-  var draw=function(x){var v=Math.round(target*ease(x));o.textContent=fmt(v);if(unit)unit.style.transform='translateX('+(o.offsetWidth-fw)+'px)'};
-  var step=function(ts){if(p._roll!==o)return;if(!t0)t0=ts;var x=Math.min(1,(ts-t0)/D);draw(x);
-    if(x<1)p._raf=requestAnimationFrame(step);else{o.remove();p._roll=null;p.style.visibility='';if(unit)unit.style.transform=''}};
-  draw(0);p._raf=requestAnimationFrame(step);
+  /* 가속: 처음 절반 동안은 전체의 6%만 오르고, 뒤로 갈수록 급격히 빨라짐. 마지막 6% 구간에서만 살짝 감속해 멈춤 */
+  var D=2200,t0=performance.now(),ease=function(x){return x<.94?.985*Math.pow(x/.94,4):.985+.015*(1-Math.pow(1-(x-.94)/.06,2))};
+  var draw=function(x){o.textContent=fmt(Math.round(target*ease(x)));if(unit)unit.style.transform='translateX('+(o.offsetWidth-fw)+'px)'};
+  var fin=function(){clearInterval(p._tm);if(p._roll===o){o.remove();p._roll=null;p.style.visibility='';if(unit)unit.style.transform=''}};
+  var step=function(){if(p._roll!==o){clearInterval(p._tm);return}var x=Math.min(1,(performance.now()-t0)/D);draw(x);if(x>=1)fin()};
+  draw(0);p._tm=setInterval(step,16);
 }
 /* ───── 달력: 이전 달·다음 달·월 선택 ───── */
 function calYM(){return S.pickYM||[2026,12]}
