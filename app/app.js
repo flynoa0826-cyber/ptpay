@@ -1555,7 +1555,7 @@ function iconMotion(P){
   $$('[data-go]',P.scr).forEach(function(t){
     if(px(t,'width')>110||px(t,'height')>120)return;var ps=$$('p',t);if(ps.length!==1)return;var k=ICMAP[txt(ps[0])];if(!k)return;
     var im=[].filter.call(t.querySelectorAll('div,i'),function(x){return bgUrl(x)&&px(x,'width')>=32})[0];if(!im||im._ic)return;
-    im._ic=k;im.style.background='url(../assets/motion/ic-'+k+'-still.webp) center/contain no-repeat';im.style.mixBlendMode='normal';
+    im._ic=k;im.style.background='url(../assets/motion/ic-'+k+'-still.webp?v=2) center/contain no-repeat';im.style.mixBlendMode='normal';
     var w=px(im,'width'),g=Math.round(w*.14);im.style.left=(px(im,'left')-g)+'px';im.style.top=(px(im,'top')-g)+'px';im.style.width=(w+g*2)+'px';im.style.height=(px(im,'height')+g*2)+'px';
     list.push(im);t.addEventListener('pointerdown',function(){playIcon(im)});
   });
@@ -1581,8 +1581,8 @@ function iconMotion(P){
   }
 }
 function playIcon(im){
-  if(RM||im._playing)return;var k=im._ic,run=function(b){im._playing=1;var u=URL.createObjectURL(b);var pre=new Image();pre.onload=function(){im.style.backgroundImage='url('+u+')';setTimeout(function(){im.style.backgroundImage='url(../assets/motion/ic-'+k+'-still.webp)';URL.revokeObjectURL(u);im._playing=0},1650)};pre.onerror=function(){im._playing=0};pre.src=u};
-  if(ICBLOB[k])run(ICBLOB[k]);else fetch('../assets/motion/ic-'+k+'.webp').then(function(r){return r.blob()}).then(function(b){ICBLOB[k]=b;run(b)}).catch(function(){});
+  if(RM||im._playing)return;var k=im._ic,run=function(b){im._playing=1;var u=URL.createObjectURL(b);var pre=new Image();pre.onload=function(){im.style.backgroundImage='url('+u+')';setTimeout(function(){im.style.backgroundImage='url(../assets/motion/ic-'+k+'-still.webp?v=2)';URL.revokeObjectURL(u);im._playing=0},1650)};pre.onerror=function(){im._playing=0};pre.src=u};
+  if(ICBLOB[k])run(ICBLOB[k]);else fetch('../assets/motion/ic-'+k+'.webp?v=2').then(function(r){return r.blob()}).then(function(b){ICBLOB[k]=b;run(b)}).catch(function(){});
 }
 function playIcons(P){}
 /* 보유 머니: 숫자가 아래에서 위로 올라오며 자리마다 맞춰짐 */
