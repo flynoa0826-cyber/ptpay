@@ -201,12 +201,11 @@ function build(id,scr){
 }
 function mount(P){
   if(P.m)return;P.m=1;
-  [respace,loosen,datePick,hotspots,keypad,switches,carousels,inputs,segs,tabs,timers,pageOptions,function(){if(SCR[P.id]&&!P.ovBase)SCR[P.id](P)},function(){if(!P.ovBase)calendar(P)},function(){if(P.id==='P-007'||P.id==='P-009')iconMotion(P)},function(){gauges(P)},function(){if(!P.ovBase)wire(P)},function(){leading(P)},function(){reflowText(P)},function(){if(!P.tp)tokenize(P)}].forEach(function(f){try{f(P)}catch(e){console.error(P.id,e)}});
+  [respace,loosen,datePick,hotspots,keypad,switches,carousels,inputs,segs,tabs,timers,pageOptions,function(){if(SCR[P.id]&&!P.ovBase)SCR[P.id](P)},function(){if(!P.ovBase)calendar(P)},function(){gauges(P)},function(){if(!P.ovBase)wire(P)},function(){leading(P)},function(){reflowText(P)},function(){if(!P.tp)tokenize(P)}].forEach(function(f){try{f(P)}catch(e){console.error(P.id,e)}});
 }
 function shown(P){
   try{hydrate(P)}catch(e){console.error(e)}
   try{if(P.id==='P-007')rollMoney(P)}catch(e){console.error(e)}
-  try{if(P.icons)playIcons(P)}catch(e){console.error(e)}
   try{P.onShow&&P.onShow()}catch(e){console.error(e)}
   D.title=P.title||'PTPAY';prefetch(P);
 }
@@ -1548,43 +1547,6 @@ function gauges(P){
     f._w=fw;f.style.width='0px';t._fill=f;io.observe(t);
   });
 }
-/* 서비스 아이콘: Blender로 만든 모션. 평소엔 정지 그림, 화면에 들어올 때와 누를 때 한 번 재생 */
-var ICMAP={'충전':'charge','송금':'send','QR 결제':'qr','환전':'fx','포인트 전환':'swap','출금':'atm','이용내역':'hist','출석체크':'cal','쿠폰함':'coupon','이벤트':'event','적금':'saving','카드':'card','안심 보험':'shield','선물하기':'gift','연결 계좌':'bank','고객센터':'cs'},ICBLOB={};
-function iconMotion(P){
-  var list=[];
-  $$('[data-go]',P.scr).forEach(function(t){
-    if(px(t,'width')>110||px(t,'height')>120)return;var ps=$$('p',t);if(ps.length!==1)return;var k=ICMAP[txt(ps[0])];if(!k)return;
-    var im=[].filter.call(t.querySelectorAll('div,i'),function(x){return bgUrl(x)&&px(x,'width')>=32})[0];if(!im||im._ic)return;
-    im._ic=k;im.style.background='url(../assets/motion/ic-'+k+'-still.webp?v=2) center/contain no-repeat';im.style.mixBlendMode='normal';
-    var w=px(im,'width'),g=Math.round(w*.14);im.style.left=(px(im,'left')-g)+'px';im.style.top=(px(im,'top')-g)+'px';im.style.width=(w+g*2)+'px';im.style.height=(px(im,'height')+g*2)+'px';
-    list.push(im);t.addEventListener('pointerdown',function(){playIcon(im)});
-  });
-  P.icons=list;
-  /* 보이는 아이콘 중 무작위 1~3개씩 돌아가며 재생 */
-  if(window.IntersectionObserver&&list.length&&!RM){
-    var vis=[],last=[],tm=0;
-    var tick=function(){
-      tm=0;if(!vis.length)return;
-      if(!document.hidden){
-        var pool=vis.filter(function(x){return last.indexOf(x)<0&&!x._playing});if(!pool.length)pool=vis.slice();
-        var n=Math.min(pool.length,1+Math.floor(Math.random()*3)),pick=[];
-        while(pick.length<n){pick.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
-        pick.forEach(function(im,i){setTimeout(function(){playIcon(im)},i*140)});last=pick;
-      }
-      tm=setTimeout(tick,2000);
-    };
-    var io=new IntersectionObserver(function(es){
-      es.forEach(function(e){var i=vis.indexOf(e.target);if(e.isIntersecting){if(i<0)vis.push(e.target)}else if(i>=0)vis.splice(i,1)});
-      if(vis.length&&!tm)tm=setTimeout(tick,350);
-    },{threshold:.6});
-    list.forEach(function(im){io.observe(im)});
-  }
-}
-function playIcon(im){
-  if(RM||im._playing)return;var k=im._ic,run=function(b){im._playing=1;var u=URL.createObjectURL(b);var pre=new Image();pre.onload=function(){im.style.backgroundImage='url('+u+')';setTimeout(function(){im.style.backgroundImage='url(../assets/motion/ic-'+k+'-still.webp?v=2)';URL.revokeObjectURL(u);im._playing=0},1650)};pre.onerror=function(){im._playing=0};pre.src=u};
-  if(ICBLOB[k])run(ICBLOB[k]);else fetch('../assets/motion/ic-'+k+'.webp?v=2').then(function(r){return r.blob()}).then(function(b){ICBLOB[k]=b;run(b)}).catch(function(){});
-}
-function playIcons(P){}
 /* 보유 머니: 숫자가 아래에서 위로 올라오며 자리마다 맞춰짐 */
 function rollMoney(P){
   if(P._bal&&P._bal._roll){P._bal._roll.remove();P._bal._roll=null;P._bal.style.visibility=''}
