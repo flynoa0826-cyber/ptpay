@@ -6,7 +6,7 @@ var D=document,W=360,EXT=/\.html$/.test(location.pathname)?'.html':'';
 var ROOT={'P-007':1,'P-063':1,'P-023':1,'P-026':1,'P-069':1,'P-009':1};
 var EASE='cubic-bezier(.22,.82,.25,1)';
 var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-var stage,stack=[],idx=0,busy=0,cache={},roots={},pend=null,SCR={},anims=[];
+var stage,stack=[],idx=0,busy=0,cache={},roots={},pend=null,SCR={},anims=[],swiped=0;
 
 /* ───── 도구 ───── */
 function el(t,c){var e=D.createElement(t);if(c)e.className=c;return e}
@@ -81,16 +81,21 @@ function grow(node,dh){
 }
 
 /* 화면 글자 ↔ 상태 연결 */
+var ACC={'하나은행 3107':'하나은행 391-910482-33107','국민은행 3756':'국민은행 482102-04-193756','신한은행 5126':'신한은행 110-482-905126'};
+var BR=[['하나은행 ***-1234','하나은행 ***-4821'],['하나은행 1234','하나은행 3107'],['국민은행 5678','국민은행 3756'],['신한은행 9012','신한은행 5126'],['끝자리 1234','끝자리 3107'],['끝자리 5678','끝자리 3756'],['끝자리 9012','끝자리 5126'],['제휴 포인트 A','SSG MONEY'],['제휴 포인트 B','NPAY 포인트'],['제휴 마일리지 C','대한항공 마일리지'],['모아편의점','GS25'],['카페 아메리카노 할인 쿠폰','스타벅스 아메리카노 할인 쿠폰'],['제휴 카페 전 매장','스타벅스 전 매장'],['편의점 할인 쿠폰','GS25 할인 쿠폰'],['편의점 1,000원 할인','GS25 1,000원 할인'],['카페 쿠폰','스타벅스 쿠폰']];
 function tokenize(P){
   var f=P.flow,d=DEF[f],T=[['128,500','bal'],['86,400','used'],['150,000','charged']];
   if(d){T.push([fmt(d.amt),'amt'],[fmt(128500+d.sign*d.amt),'after']);if(f==='send')T.push(['이서연','name'],['010-****-1234','sub'])}
   if(f==='point')T.push(['12,000','pt']);
   if(f==='pay')T.push(['-2,000','disc']);
+  BR.forEach(function(b,i){T.push([b[0],'br'+i])});
+  var LT=/^P-(031|032|106)$/.test(P.id);
   P.tp=[];
   var w=D.createTreeWalker(P.el,NodeFilter.SHOW_TEXT,null),n;
   while((n=w.nextNode())){
     var p=n.parentNode.closest('p');if(!p||p._ctl)continue;
     var s=n.nodeValue.replace(/\u2060/g,''),t=s;
+    if(LT&&/^[ABC]$/.test(s.trim())&&px(p,'fontSize')>=14)t='{L'+s.trim()+'}';
     T.forEach(function(k){
       var i=0,key=k[0],isNum=/^[\d,]+$/.test(key);
       while((i=t.indexOf(key,i))>=0){
@@ -104,10 +109,21 @@ function tokenize(P){
   }
 }
 function values(P){
-  var f=P.flow,d=DEF[f],t=S.tx&&S.tx.flow===f?S.tx:null,v={bal:fmt(S.bal),used:fmt(S.used||86400),charged:fmt(S.charged||150000)};
+  var f=P.flow,d=DEF[f],t=S.tx&&S.tx.flow===f?S.tx:null,v={bal:fmt(S.bal),used:fmt(S.used||86400),charged:fmt(S.charged||150000),LA:'S',LB:'N',LC:'K'};BR.forEach(function(b,i){v['br'+i]=b[1]});
   if(d){var a=(t&&t.amt)||d.amt;if(f==='pay'){var dc=S.disc==null?2000:S.disc;a=5600-dc;v.disc='-'+fmt(dc)}v.amt=fmt(a);v.after=fmt(t&&t.done?t.after:Math.max(0,S.bal+d.sign*a));
     var to=(t&&t.to)||{name:'이서연',sub:'010-****-1234'};v.name=to.name;v.sub=to.sub;v.now=(t&&t.at)||nowStr();v.pt=fmt(12000-(t&&t.done&&f==='point'?t.amt:0))}
   return v;
+}
+/* 글자가 길어져 상자 밖으로 나가거나 옆 요소와 겹치는지 */
+function crowded(p){
+  for(var n=p,d=0;n&&d<4;n=n.parentNode,d++){
+    var par=n.parentNode;if(!par||!par.style||par.classList.contains('scr')||par.classList.contains('ab'))break;
+    var l=px(n,'left'),r=l+wOf(n),pw=px(par,'width'),t=px(n,'top'),h=hOf(n)||16;
+    if(/px$/.test(par.style.width)&&(r>pw+1||l<-1||[].some.call(par.children,function(s){return s.style&&!s.classList.contains('kf')&&px(s,'left')+wOf(s)>pw+1})))return true;
+    var hit=[].some.call(par.children,function(s){if(s===n||!s.style||s.classList.contains('kf'))return false;var sl=px(s,'left'),sr=sl+wOf(s),st=px(s,'top'),sh=hOf(s)||16;return st<t+h-2&&st+sh>t+2&&sl<r+3&&sr>l-3});
+    if(hit)return true;
+  }
+  return false;
 }
 function hydrate(P){
   if(!P.tp)tokenize(P);var v=values(P);
@@ -116,6 +132,8 @@ function hydrate(P){
     if(o.hold)return;
     var s=o.t.replace(/\{(\w+)\}/g,function(m,k){return v[k]!=null?v[k]:m});
     if(o.mask&&S.hide)s='•••••••';
+    if(o.acc==null){o.acc=0;for(var k in ACC)if(s===k)o.acc=1;if(o.acc){for(var a=o.p.parentNode;a&&a.style&&!a.classList.contains('scr')&&!a.classList.contains('ab');a=a.parentNode){var ah=px(a,'height');if(px(a,'width')>=300&&ah>=56&&ah<=76&&$$('i,div',a).some(function(x){var w=px(x,'width');return w>=18&&w<=26&&Math.abs(w-px(x,'height'))<1&&!x.children.length&&absLeft(x,a)>px(a,'width')*.8})){o.acc=2;break}}}}
+    if(o.acc===1){var long=ACC[s];if(long){if(o.n.nodeValue!==long)mutate(o.p,function(){o.n.nodeValue=long});if(!crowded(o.p))return;o.acc=2}}
     if(o.n.nodeValue!==s)mutate(o.p,function(){o.n.nodeValue=s});
   });
 }
@@ -183,7 +201,7 @@ function build(id,scr){
 }
 function mount(P){
   if(P.m)return;P.m=1;
-  [hotspots,keypad,switches,carousels,inputs,segs,tabs,timers,pageOptions,function(){if(SCR[P.id]&&!P.ovBase)SCR[P.id](P)},function(){if(!P.tp)tokenize(P)}].forEach(function(f){try{f(P)}catch(e){console.error(P.id,e)}});
+  [respace,loosen,datePick,hotspots,keypad,switches,carousels,inputs,segs,tabs,timers,pageOptions,function(){if(SCR[P.id]&&!P.ovBase)SCR[P.id](P)},function(){if(!P.ovBase)wire(P)},function(){if(!P.tp)tokenize(P)}].forEach(function(f){try{f(P)}catch(e){console.error(P.id,e)}});
 }
 function shown(P){
   try{hydrate(P)}catch(e){console.error(e)}
@@ -262,6 +280,7 @@ function popTo(j,id){
     stack[j]=T;dead.forEach(function(d){if(!d.ov&&d!==from&&d!==T)kill(d)});
     var fin=function(){shown(T);if(pend){var p=pend;pend=null;if(T.id!==p)go(p)}};
     if(T===from){fin();return}
+    if(swiped){swiped=0;reveal(T);kill(from);from.el.style.visibility='';from.el.style.transform='';from.el.style.zIndex='';fin();return}
     reveal(T);busy++;pop(from,T).then(function(){kill(from);done();fin()});
   }
   if(stack[j]&&!stack[j].ov)run(stack[j]);
@@ -300,13 +319,15 @@ function openOv(host,ov,id){
   if(sheet)dragClose(E,m);
   var OP={id:id,el:L,scr:box,ov:E,host:host,tm:[]};
   $$('div',box).forEach(function(b){
-    if(px(b,'height')!==48||b.hasAttribute('data-go')||b.closest('[data-go]')||!b.querySelector('p'))return;
+    if(px(b,'height')!==48||b.hasAttribute('data-go')||b.hasAttribute('data-act')||b.hasAttribute('data-back')||b._act||b.closest('[data-go]')||!b.querySelector('p'))return;
     if(/^(취소|닫기|아니요)$/.test(txt(b)))b.setAttribute('data-back','1');
     else if(/rgb\(28, 35, 64\)|#1c2340/i.test(b.style.background)){b.setAttribute('data-act','1');b._act=function(){if(E.onOk&&E.onOk()===false)return;history.back()}}
   });
-  [inputs,segs,switches].forEach(function(f){try{f(OP)}catch(e){console.error(e)}});
+  [respace,loosen,inputs,segs,switches].forEach(function(f){try{f(OP)}catch(e){console.error(e)}});
   try{options(E,box)}catch(e){console.error(e)}
+  try{OP.flow=FLOW[id]||null;tokenize(OP);hydrate(OP)}catch(e){console.error(e)}
   try{if(SCR[id])SCR[id](OP)}catch(e){console.error(e)}
+  try{if(!ov.made)wire(OP)}catch(e){console.error(e)}
   D.title=ov.title||D.title;
   return E;
 }
@@ -340,7 +361,7 @@ function optGroups(root,loose){
     if(g._opt||g.closest('[data-tabs]'))return;
     var ks=[].slice.call(g.children).filter(function(k){return k.tagName==='DIV'&&px(k,'height')>=36});
     if(ks.length<2||ks.length<g.children.length-1)return;
-    var w=px(ks[0],'width'),same=ks.every(function(k){return Math.abs(px(k,'width')-w)<2&&k.querySelector('p')&&!k.querySelector('.fld')&&!k._seg&&!k._sel&&(w<170||k.style.boxShadow||k.style.background)&&$$('p',k).length<=4});
+    var w=px(ks[0],'width'),same=ks.every(function(k){return Math.abs(px(k,'width')-w)<4&&k.querySelector('p')&&!k.querySelector('.fld')&&!k._seg&&!k._sel&&(w<170||k.style.boxShadow||k.style.background)&&$$('p',k).length<=4});
     if(!same)return;
     var on=ks.filter(isSel);
     if(on.length>1||(!on.length&&!((loose||w<100)&&ks.length>=2&&(w<100||ks.every(function(k){return /inset/.test(k.style.boxShadow)})))))return;
@@ -423,6 +444,39 @@ function bindInput(){
   });
   stage.addEventListener('pointermove',function(e){if(pe&&(Math.abs(e.clientX-px0)>9||Math.abs(e.clientY-py0)>9))off()});
   ['pointerup','pointercancel','pointerleave'].forEach(function(n){stage.addEventListener(n,function(){if(pe){var x=pe;clearTimeout(timer);x.classList.add('on');setTimeout(function(){x.classList.remove('on')},110);pe=null}})});
+  /* 화면을 오른쪽으로 밀면 이전 화면으로 */
+  var sb=null;
+  stage.addEventListener('pointerdown',function(e){
+    if(busy||idx<1||top().ov||e.target.closest('.car,.fld,[data-key],.ov'))return;
+    sb={x:e.clientX,y:e.clientY,on:0,t:Date.now(),k:0};
+  },true);
+  window.addEventListener('pointermove',function(e){
+    if(!sb)return;var dx=e.clientX-sb.x,dy=e.clientY-sb.y;
+    if(!sb.on){
+      if(Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)){sb=null;return}
+      if(dx<14||dx<Math.abs(dy)*1.5)return;
+      sb.on=1;sb.cur=top();sb.prev=stack[idx-1]&&!stack[idx-1].ov?stack[idx-1]:null;off();stage._noclick=1;
+      if(sb.prev)reveal(sb.prev);sb.cur.el.style.zIndex=3;sb.cur.el.style.boxShadow='-10px 0 30px rgba(0,0,0,.10)';
+    }
+    var k=Math.max(0,Math.min(1,dx/stage.clientWidth));sb.k=k;sb.last=e.clientX;sb.lt=Date.now();
+    sb.cur.el.style.transform='translateX('+(k*100)+'%)';
+    if(sb.prev){sb.prev.el.style.transform='translateX('+(-26*(1-k))+'%)';sb.prev.sh.style.opacity=.12*(1-k)}
+  });
+  var sbEnd=function(e){
+    if(!sb)return;var g=sb;sb=null;if(!g.on)return;
+    setTimeout(function(){stage._noclick=0},80);
+    var k=g.k,v=(e&&e.clientX!=null?e.clientX-g.x:0)/Math.max(1,Date.now()-g.t),ok=e&&e.type==='pointerup'&&(k>.33||(v>.45&&k>.06)),d=Math.max(120,(ok?1-k:k)*300);
+    busy++;
+    var ps=[anim(g.cur.el,[{transform:'translateX('+(k*100)+'%)'},{transform:'translateX('+(ok?100:0)+'%)'}],{duration:d,easing:'ease-out'})];
+    if(g.prev){ps.push(anim(g.prev.el,[{transform:'translateX('+(-26*(1-k))+'%)'},{transform:'translateX('+(ok?0:-26)+'%)'}],{duration:d,easing:'ease-out'}));ps.push(anim(g.prev.sh,[{opacity:.12*(1-k)},{opacity:ok?0:.12}],{duration:d}))}
+    g.cur.el.style.transform='translateX('+(ok?100:0)+'%)';
+    Promise.all(ps).then(function(){
+      done();g.cur.el.style.boxShadow='';
+      if(ok){swiped=1;g.cur.el.style.visibility='hidden';if(g.prev){g.prev.el.style.transform='';g.prev.sh.style.opacity=0}history.back()}
+      else{g.cur.el.style.transform='';g.cur.el.style.zIndex='';if(g.prev){hide(g.prev);g.prev.el.style.transform=''}}
+    });
+  };
+  window.addEventListener('pointerup',sbEnd);window.addEventListener('pointercancel',sbEnd);
   stage.addEventListener('click',function(e){
     if(stage._noclick){e.preventDefault();e.stopPropagation();return}
     var cur=top();if(cur&&cur.ov&&cur.drag)return;
@@ -533,6 +587,40 @@ function amountCtl(P){
   paint();
 }
 
+/* ───── 글자: 자간(크기별) · 두 줄 사이 간격 · 뱃지 글자 세로 위치 ───── */
+function lsOf(fs){return fs<=12?-.003:fs<=14?-.006:fs<=16?-.01:fs<=20?-.015:-.02}
+function respace(P){
+  $$('p',P.el).forEach(function(p){
+    var fs=px(p,'fontSize');if(!fs||p._ls)return;p._ls=1;var v=(fs*lsOf(fs)).toFixed(3)+'px';
+    if(/px$/.test(p.style.width))p.style.letterSpacing=v;else mutate(p,function(){p.style.letterSpacing=v});
+  });
+  /* 뱃지: 글자 위아래 여백을 같게 */
+  $$('div',P.el).forEach(function(b){
+    var h=px(b,'height');if(h<14||h>22||b._bd||!b.style.background||!b.style.borderRadius)return;
+    var ps=$$('p',b);if(ps.length!==1||px(ps[0],'fontSize')>12)return;b._bd=1;
+    var p=ps[0],off=absTop(p,b),fs=px(p,'fontSize'),want=(h-fs)/2+fs*.04;p.style.top=(px(p,'top')+(want-off))+'px';
+  });
+}
+function loosen(P){
+  $$('div',P.el).forEach(function(c){
+    var ks=[].slice.call(c.children);if(ks.length<2||c._lo||ks.some(function(k){return k.tagName!=='P'}))return;
+    c._lo=1;for(var a=c;a&&a.style&&!a.classList.contains('scr');a=a.parentNode){if(bgUrl(a)||/gradient/.test(a.style.background)&&px(a,'height')<200&&px(a,'width')<340)return}ks.sort(function(a,b){return px(a,'top')-px(b,'top')});
+    var add=0,tops=ks.map(function(k){return px(k,'top')}),hs=ks.map(function(k){return mh(k)||px(k,'fontSize')});
+    for(var i=1;i<ks.length;i++){
+      var gap=tops[i]-(tops[i-1]+hs[i-1]);
+      var want=/^(입금|출금) 계좌$/.test(txt(ks[i-1]))?12:6;
+      if(gap>=-1&&gap<want-.5&&px(ks[i],'left')<px(ks[i-1],'left')+wOf(ks[i-1])*.6)add+=want-Math.max(0,gap);
+      if(add)ks[i].style.top=(tops[i]+add)+'px';
+    }
+    if(!add)return;
+    var H=px(c,'height'),par=c.parentNode,ph=px(par,'height'),ct=px(c,'top');c.style.height=(H+add)+'px';
+    if(par.classList.contains('scr')||par.classList.contains('ab'))return;
+    if(Math.abs(ct-(ph-H)/2)<=2&&ph-H-add>=2){c.style.top=(ct-add/2)+'px';return}
+    var below=[].some.call(par.children,function(x){return x!==c&&x.style&&px(x,'top')>=ct+H-1&&px(x,'top')<ct+H+add+2});
+    if(below||ct+H+add>ph){c.style.height=H+'px';grow(c,add)}
+  });
+}
+
 /* ───── 스위치 ───── */
 function switches(P){
   $$('i',P.el).forEach(function(i){
@@ -561,6 +649,7 @@ function carousels(P){
     var n=ks.length,maxX=Math.max(0,lastR+off*2-W),i=0,x=0,dots=null;
     function pos(k){return Math.min(k*step,maxX)}
     function set(k,quick){i=Math.max(0,Math.min(n-1,k));while(i>0&&pos(i)===pos(i-1)&&pos(i)===maxX&&pos(i-1)>=maxX)i--;var to=-pos(i);tr.animate([{transform:'translateX('+x+'px)'},{transform:'translateX('+to+'px)'}],{duration:RM?1:(quick?200:380),easing:EASE});x=to;tr.style.transform='translateX('+x+'px)';dots&&dots(i)}
+    c._go=function(k){set(k)};c._cards=ks;
     var x0=null,y0=0,dx=0,drag=0,base=0,pid=null;
     c.addEventListener('pointerdown',function(e){x0=e.clientX;y0=e.clientY;dx=0;drag=0;base=x;pid=e.pointerId});
     c.addEventListener('pointermove',function(e){
@@ -621,15 +710,29 @@ function segs(P){
 
 /* ───── 화면별 동작 ───── */
 function hotspots(P){
-  if(P.id==='P-007'||P.id==='P-063'){
-    $$('i',P.scr).forEach(function(i){
-      if(px(i,'width')===64&&px(i,'height')===24&&px(i,'left')>=270&&px(i.parentNode,'top')<=60){
-        var a=el('div'),b=el('div');a.style.cssText='left:'+(px(i,'left')-6)+'px;top:'+(px(i,'top')-8)+'px;width:38px;height:40px';
-        b.style.cssText='left:'+(px(i,'left')+32)+'px;top:'+(px(i,'top')-8)+'px;width:38px;height:40px';
-        a.setAttribute('data-go','P-008');b.setAttribute('data-go','P-009');i.parentNode.appendChild(a);i.parentNode.appendChild(b);
-      }
-    });
+  $$('[data-hd]',P.el).forEach(function(h){
+    var a=el('div'),b=el('div');a.style.cssText='left:-8px;top:-8px;width:40px;height:40px';b.style.cssText='left:32px;top:-8px;width:40px;height:40px';
+    a.setAttribute('data-go','P-008');b.setAttribute('data-go','P-009');h.appendChild(a);h.appendChild(b);
+  });
+}
+/* 보상이 생기는 순간: 동전·종이 조각이 튀어나와 흩어짐 */
+function burst(P,from,o){
+  if(RM||!from)return;o=o||{};
+  var host=P.el,hr=host.getBoundingClientRect(),r=from.getBoundingClientRect();if(!r.width)return;
+  var z=Z(),cx=r.left-hr.left+r.width*(o.x==null?.5:o.x),cy=r.top-hr.top+r.height*(o.y==null?.42:o.y),n=o.n||22;
+  var L=el('div');L.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:15;overflow:hidden';host.appendChild(L);
+  var cols=['#ffc400','#ffd95a','#f0a800','#ffe9a8','#1c2340','#2aa775'],G=1500*z,last=0;
+  for(var i=0;i<n;i++){
+    var coin=i%3===0,sz=(coin?11+Math.random()*7:5+Math.random()*4)*z,e=el('i');
+    e.style.cssText='position:absolute;left:'+(cx-sz/2)+'px;top:'+(cy-sz/2)+'px;width:'+sz+'px;height:'+(coin?sz:sz*1.7)+'px;border-radius:'+(coin?'50%':(1.5*z)+'px')+';background:'+(coin?'radial-gradient(circle at 35% 30%,#fff3b0 0,#ffcf33 38%,#f2a900 72%,#d48a00 100%)':cols[i%cols.length])+(coin?';box-shadow:inset 0 0 0 '+(1.2*z)+'px rgba(180,110,0,.45)':'');
+    L.appendChild(e);
+    var ang=-Math.PI/2+(Math.random()-.5)*Math.PI*1.25,sp=(260+Math.random()*300)*z*(o.power||1),vx=Math.cos(ang)*sp,vy=Math.sin(ang)*sp,rot=(Math.random()-.5)*900,dur=950+Math.random()*550,kf=[],K=14;
+    for(var k=0;k<=K;k++){var t=k/K*dur/1000,x=vx*t*(1-.18*t),y=vy*t+.5*G*t*t;
+      kf.push({transform:'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+(rot*t).toFixed(0)+'deg) scale('+(k===0?.2:1)+')',opacity:k===0?0:k>=K-2?(K-k)/3:1,offset:k/K})}
+    var dl=(o.delay||0)+Math.random()*140;last=Math.max(last,dl+dur);
+    e.animate(kf,{duration:dur,delay:dl,easing:'linear',fill:'both'});
   }
+  setTimeout(function(){L.remove()},last+80);
 }
 function countTo(P,o,from,to){
   var t0=null,dur=RM?1:800;o.hold=1;
@@ -666,7 +769,7 @@ SCR['P-007']=function(P){
     hit._act=function(){S.hide=!S.hide;save();eye.style.opacity=S.hide?.45:1;hydrate(P);if(balP&&balP.nextElementSibling)balP.nextElementSibling.style.visibility=S.hide?'hidden':''};
     if(S.hide){eye.style.opacity=.45;if(balP&&balP.nextElementSibling)balP.nextElementSibling.style.visibility='hidden'}}
   P.onShow=function(){
-    if(P.lastBal!=null&&P.lastBal!==S.bal&&P.balT&&!S.hide){var d=S.bal-P.lastBal;countTo(P,P.balT,P.lastBal,S.bal);later(P,function(){toast((d>0?'+':'-')+fmt(Math.abs(d))+'원 · 보유 머니 '+fmt(S.bal)+'원')},350)}
+    if(P.lastBal!=null&&P.lastBal!==S.bal&&P.balT&&!S.hide){var d=S.bal-P.lastBal;countTo(P,P.balT,P.lastBal,S.bal);if(d>0)later(P,function(){burst(P,P.balT.p,{n:14,y:.5,power:.7})},200);later(P,function(){toast((d>0?'+':'-')+fmt(Math.abs(d))+'원 · 보유 머니 '+fmt(S.bal)+'원')},350)}
     P.lastBal=S.bal;
   };
 };
@@ -675,6 +778,17 @@ SCR['P-069']=function(P){
   var grp=null,tpl={};
   $$('p',P.scr).forEach(function(p){var t=txt(p),g=p.parentNode;if(/^12월 \d+일 \(.\)$/.test(t)&&g.querySelectorAll('[data-go]').length===1&&!grp)grp=g});
   $$('[data-go]',P.scr).forEach(function(r){var t=txt(r);if(px(r,'width')<300)return;if(/머니 충전/.test(t)&&!tpl.charge)tpl.charge=r;if(/머니 송금/.test(t)&&!tpl.send)tpl.send=r;if(/QR 결제/.test(t)&&!tpl.pay)tpl.pay=r});
+  var ym=findP(P.scr,/^2026년 12월$/);
+  if(ym){var hb=ym.parentNode;hb.setAttribute('data-act','1');hb.style.setProperty('--ps',.97);
+    hb._act=function(){openSheet(P,'P-162',function(d){
+      var g=$$('div',P.scr).filter(function(x){return x._seg})[0];if(!g)return;
+      var first=g.children[0];if(first&&first._sel){var k=P.onSeg;P.onSeg=function(){};first._sel();P.onSeg=k}
+      autoFilter(P,g,'날짜',function(r){for(var a=r;a&&a!==P.scr;a=a.parentNode){var h=[].filter.call(a.children,function(c){return c.tagName==='P'&&/^12월 \d+일/.test(txt(c))})[0];if(h)return txt(h).indexOf('12월 '+d+'일')===0}return false});
+      setText(ym,'2026년 12월 '+d+'일');toast('12월 '+d+'일 내역입니다. 칩을 누르면 전체 기간으로 돌아갑니다.');
+      P.dayOn=1;
+    })};
+    var os=P.onSeg;P.onSeg=function(label,i,g){if(P.dayOn){P.dayOn=0;setText(ym,'2026년 12월')}chipDefault(P,label,g)};
+  }
   if(!grp)return;var list=grp.parentNode,done=0,head=null;
   var prev=P.onShow;
   P.onShow=function(){
@@ -686,8 +800,8 @@ SCR['P-069']=function(P){
       var first=[].slice.call(list.children).filter(function(c){return c.tagName==='DIV'&&c.querySelector('[data-go]')}).sort(function(a,b){return px(a,'top')-px(b,'top')})[0];
       if(!first)return;
       var row=src.cloneNode(true),ps=$$('p',row),time=(e.at||'').slice(-5);
-      var title=e.f==='charge'?'머니 충전':e.f==='send'?e.to||'송금':e.f==='withdraw'?'머니 출금':'모아편의점 역삼점';
-      var sub=e.f==='charge'?'하나은행 1234 · '+time:e.f==='send'?'머니 송금 · '+time:e.f==='withdraw'?'하나은행 1234 · '+time:'QR 결제 · '+time;
+      var title=e.f==='charge'?'머니 충전':e.f==='send'?e.to||'송금':e.f==='withdraw'?'머니 출금':'GS25 역삼점';
+      var sub=e.f==='charge'?'하나은행 3107 · '+time:e.f==='send'?'머니 송금 · '+time:e.f==='withdraw'?'하나은행 3107 · '+time:'QR 결제 · '+time;
       var g=grp.cloneNode(false),hp=grp.querySelector('p').cloneNode(true),box=grp.children[1].cloneNode(false);
       if(!head){hp.textContent='12월 21일 (월) · 오늘';g.appendChild(hp);box.appendChild(row);g.appendChild(box);
         var slot=px(grp,'height')+20,t0=px(first,'top');
@@ -755,10 +869,11 @@ function celebrate(P){
     blocks.forEach(function(b,i){b.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)'}],{duration:RM?1:420,delay:RM?0:80+i*70,easing:EASE,fill:'backwards'})});
     var ic=cont.querySelector('i,div[style*="url("]');
     if(ic)ic.animate([{transform:'scale(.4)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'scale(1)',opacity:1}],{duration:RM?1:520,delay:60,easing:'cubic-bezier(.3,1.4,.5,1)',fill:'backwards'});
+    if(ic)later(P,function(){burst(P,ic,{delay:0})},RM?0:360);
     buzz([10,40,18]);
   };
 }
-['P-011','P-021','P-025','P-029','P-033','P-036','P-085'].forEach(function(id){SCR[id]=celebrate});
+['P-011','P-021','P-025','P-029','P-033','P-036','P-085','P-043','P-100','P-117'].forEach(function(id){SCR[id]=celebrate});
 /* QR 결제 — 스캔: 인식선이 움직이고 잠시 뒤 인식 */
 SCR['P-023']=function(P){
   var area=$$('[data-go="P-024"]',P.scr)[0];if(!area)return;
@@ -767,7 +882,7 @@ SCR['P-023']=function(P){
   P.onShow=function(){
     if(P.sa)P.sa.cancel();
     P.sa=line.animate([{top:(h*.22)+'px',opacity:0},{opacity:1,offset:.15},{opacity:1,offset:.85},{top:(h*.72)+'px',opacity:0}],{duration:1900,iterations:Infinity,easing:'ease-in-out'});
-    later(P,function(){if(top()===P){buzz(30);toast('모아편의점 역삼점 QR을 인식했습니다.');later(P,function(){if(top()===P)go('P-024')},500)}},3200);
+    later(P,function(){if(top()===P){buzz(30);toast('GS25 역삼점 QR을 인식했습니다.');later(P,function(){if(top()===P)go('P-024')},500)}},3200);
   };
   P.onHide=function(){if(P.sa){P.sa.cancel();P.sa=null}};
 };
@@ -785,20 +900,71 @@ SCR['P-066']=function(P){
     sw(/^3$/,function(){return '4'},36);sw(/^4일 더 출석 시/,function(t){return t.replace('4일','3일')});sw(/^연속 3일째$/,function(){return '연속 4일째'});sw(/^7일까지 4일 남음$/,function(){return '7일까지 3일 남음'});
     var acc=findP(P.scr,/^12월 누적$/);if(acc&&acc.nextElementSibling)setText(acc.nextElementSibling,'40');
     $$('div',P.scr).forEach(function(b){var par=b.parentNode,h=px(b,'height');if(h>=3&&h<=8&&!b.children.length&&par.children.length<=2&&px(par,'width')>=200&&px(b,'width')<px(par,'width')-10&&px(b,'left')===0&&/1c2340|rgb\(28, 35, 64\)/i.test(b.style.background)){b.style.transition='width .6s '+EASE;b.style.width=(px(par,'width')*4/7)+'px'}});
+    if(P.pulse){P.pulse.cancel();P.pulse=null}if(today){today.removeAttribute('data-act');today._act=null}
     if(today&&stamp&&!today._done){today._done=1;var s=stamp.cloneNode(true);s.style.left=px(today,'left')+'px';s.style.top=px(today,'top')+'px';today.style.visibility='hidden';today.parentNode.appendChild(s);
       if(animate)s.animate([{transform:'scale(2.2) rotate(-18deg)',opacity:0},{transform:'scale(.9) rotate(0)',opacity:1,offset:.7},{transform:'scale(1)',opacity:1}],{duration:460,easing:'cubic-bezier(.3,1.3,.5,1)'})}
   }
+  /* 머리 아이콘: 노란 바탕에 묻히지 않게 뒤에 흰 빛과 반짝임 */
+  var hic=null;$$('i,div',P.scr).forEach(function(e){if(!hic&&bgUrl(e)&&px(e,'width')>=56&&px(e,'width')<=80&&absTop(e,P.scr)<220&&absLeft(e,P.scr)>220)hic=e});
+  if(hic){var gl=el('div'),w=px(hic,'width');gl.style.cssText='left:'+(px(hic,'left')-w*.35)+'px;top:'+(px(hic,'top')-w*.35)+'px;width:'+(w*1.7)+'px;height:'+(w*1.7)+'px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95) 0,rgba(255,255,255,.6) 38%,rgba(255,255,255,0) 70%);pointer-events:none';
+    hic.parentNode.insertBefore(gl,hic);hic.style.mixBlendMode='normal';hic.style.filter='drop-shadow(0 6px 10px rgba(160,100,0,.28))';
+    if(!RM){hic.animate([{transform:'translateY(0) rotate(-3deg)'},{transform:'translateY(-5px) rotate(3deg)'},{transform:'translateY(0) rotate(-3deg)'}],{duration:3200,iterations:Infinity,easing:'ease-in-out'});gl.animate([{opacity:.75,transform:'scale(.94)'},{opacity:1,transform:'scale(1.06)'},{opacity:.75,transform:'scale(.94)'}],{duration:3200,iterations:Infinity,easing:'ease-in-out'})}}
+  if(today&&!S.att){today.setAttribute('data-act','1');today._act=function(){if(btn._act)btn._act()};
+    if(!RM){var ring=today.children[0];if(ring)P.pulse=ring.animate([{transform:'scale(1)'},{transform:'scale(1.12)'},{transform:'scale(1)'}],{duration:1400,iterations:Infinity,easing:'ease-in-out'})}}
   if(S.att){later(P,function(){setDone(false)},0);return}
   btn.setAttribute('data-act','1');
-  btn._act=function(){S.att=true;save();setDone(true);buzz([12,50,20]);later(P,function(){toast('10머니가 적립되었습니다.')},380)};
+  btn._act=function(){S.att=true;save();setDone(true);buzz([12,50,20]);later(P,function(){var st=today&&today.parentNode.lastElementChild;burst(P,st||btn,{n:16,y:.5,power:.75})},300);later(P,function(){toast('10머니가 적립되었습니다.')},380)};
 };
+/* 계좌 추가: 대표 은행 8곳 + '더보기'로 나머지 금융사를 같은 화면에 펼침 */
+SCR['P-074']=function(P){
+  var G=(P.opts||[])[0];if(!G||G.ks.length<8)return;
+  /* 선택된 타일만 커져 줄이 어긋나던 것을 같은 크기로 맞춤 */
+  G.ks.forEach(function(t,i){var r=t.parentNode;t.style.left=((i%4)*84)+'px';t.style.top='0px';t.style.width='76px';t.style.height='90px';r.style.height='90px';r.style.top=(Math.floor(i/4)*98)+'px';
+    var ic=t.querySelector('i,div'),p=t.querySelector('p');if(ic){ic.style.left='18px';ic.style.top='14px'}if(p){p.style.top='62px';p.style.left=((76-mw(p))/2)+'px'}
+    if(isSel(t))t.style.boxShadow='inset 0 0 0 1.5px #1c2340'});
+  var last=G.ks[G.ks.length-1],rowEl=last.parentNode,grid=rowEl.parentNode,rh=px(rowEl,'height'),gap=px(rowEl,'top')-(px(grid.children[0],'top')+px(grid.children[0],'height'));
+  var btn=mk('left:'+((px(grid,'width')-132)/2)+'px;top:'+(px(grid,'height')+12)+'px;width:132px;height:36px;border-radius:18px;background:#ffffff;box-shadow:inset 0 0 0 1px #d9d9d9');
+  btn.appendChild(mk('left:0;top:11px;width:100%;text-align:center;font-size:14px;font-weight:500;line-height:1;letter-spacing:-.084px;color:#1f1f1f','금융사 더보기'));
+  grid.appendChild(btn);grid.style.overflow='visible';grow(grid,48);btn.setAttribute('data-act','1');
+  btn._act=function(){
+    btn._act=null;btn.removeAttribute('data-act');
+    fetchScr('P-161').then(function(scr){
+      var names=['새마을','우체국','수협','증권사'],src={};$$('p',scr).forEach(function(p){var t=txt(p);if(names.indexOf(t)>=0)src[t]=p.parentNode});
+      var row=rowEl.cloneNode(true),ts=[].slice.call(row.children);row.style.top=(px(rowEl,'top')+rh+gap)+'px';
+      ts.forEach(function(t,i){var nm=names[i],o=src[nm];if(!o){t.remove();return}
+        var ic=t.querySelector('i,div'),oi=o.querySelector('i,div'),p=t.querySelector('p');if(ic&&oi){var ni=oi.cloneNode(true);ni.style.left='18px';ni.style.top='14px';t.replaceChild(ni,ic)}
+        p=[].filter.call(t.children,function(x){return x.tagName==='P'}).pop();
+        t.style.background=last.style.background;t.style.boxShadow=last.style.boxShadow;var lp=last.querySelector('p');p.style.color=lp.style.color;p.style.fontWeight=lp.style.fontWeight;
+        var w0=mw(p);p.textContent=nm;});
+      btn.style.display='none';grid.appendChild(row);grow(grid,rh+gap-48);
+      ts.forEach(function(t){var p=[].filter.call(t.children,function(x){return x.tagName==='P'}).pop();if(!p)return;p.style.left=((px(t,'width')-mw(p))/2)+'px';t.setAttribute('data-act','1');t.style.setProperty('--ps',.985);t._act=function(){pick(G,t)};G.ks.push(t)});
+      row.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'translateY(0)'}],{duration:RM?1:280,easing:EASE});
+    });
+  };
+};
+/* 날짜 칸·달력 아이콘을 누르면 달력 시트가 뜨고, 고른 날짜가 칸에 들어감 */
+function openSheet(host,id,onOk){
+  if(busy)return;busy++;
+  fetchScr(id).then(function(scr){var ov=splitOv(scr);if(!ov)return;S.pickDate=null;idx++;var E=stack[idx]=openOv(host,ov,id);history.pushState(st(id),'',id+EXT);
+    E.onOk=function(){var d=+S.pickDate||0;if(!d){$$('p',E.L).forEach(function(p){var c=p.parentNode;if(/^\d{1,2}$/.test(txt(p))&&/rgb\(28, 35, 64\)|#1c2340/i.test(c.style.background))d=+txt(p)})}onOk(d||21)};
+    $$('[data-go]',E.L).forEach(function(e){if(e.getAttribute('data-go')!==host.id)e.removeAttribute('data-go')});
+  }).then(done,done);
+}
+function datePick(P){
+  $$('div',P.scr).forEach(function(b){
+    if(!/inset/.test(b.style.boxShadow)||b.hasAttribute('data-go')||b.closest('[data-go]')||px(b,'height')<40||px(b,'height')>56)return;
+    var p=[].filter.call(b.children,function(c){return c.tagName==='P'})[0];if(!p||!/^\d{4}\.\d\d\.\d\d/.test(txt(p)))return;
+    b.setAttribute('data-act','1');b.style.setProperty('--ps',.985);
+    b._act=function(){openSheet(P,'P-162',function(d){var t=txt(p),wk=['토','일','월','화','수','목','금'][((d-26)%7+7)%7];setText(p,t.replace(/^(\d{4}\.\d\d\.)\d\d( \(.\))?/,function(m,a,w){return a+p2(d)+(w?' ('+wk+')':'')}));b.animate([{boxShadow:'inset 0 0 0 1.5px #1c2340'},{boxShadow:b.style.boxShadow}],{duration:600})})};
+  });
+}
 /* 날짜 선택 시트: 날짜를 누르면 선택 표시가 옮겨 감 */
 SCR['P-162']=function(P){
   var cells=[],on=null;
   $$('p',P.scr).forEach(function(p){var c=p.parentNode;if(/^\d{1,2}$/.test(txt(p))&&px(c,'width')===px(c,'height')&&px(c,'width')>=32&&px(c,'width')<=44){cells.push(c);if(/rgb\(28, 35, 64\)|#1c2340/i.test(c.style.background))on=c}});
   if(!on)return;var onBg=on.style.background,onCol=on.querySelector('p').style.color,onW=on.querySelector('p').style.fontWeight;
   cells.forEach(function(c){
-    var p=c.querySelector('p');if(/217, 217, 217|d9d9d9/i.test(p.style.color))return;
+    var p=c.querySelector('p');
     c._bg=c.style.background;c._col=p.style.color;c._w=p.style.fontWeight;c.setAttribute('data-act','1');
     c._act=function(){if(c===on)return;var op=on.querySelector('p');on.style.background=on===cells._first?'':on._bg||'';op.style.color=on._col||'#575a5c';op.style.fontWeight=on._w||op.style.fontWeight;
       c.style.background=onBg;p.style.color=onCol;p.style.fontWeight=onW;on=c;c.animate([{transform:'scale(.8)'},{transform:'scale(1)'}],{duration:180,easing:'ease-out'});buzz(6);S.pickDate=txt(p)};
@@ -831,6 +997,81 @@ SCR['P-160']=function(P){
     var chips=$$('div',P.host.scr).filter(function(c){return c._sel}),hit=chips.filter(function(c){return txt(c)===label})[0]||chips.filter(function(c){return /알뜰폰/.test(label)&&txt(c)==='알뜰폰'})[0];
     if(hit)hit._sel();
   };
+};
+/* 화면에 없는 상세를 팝업으로 띄움 */
+function popup(host,m,h,id){
+  m.style.left='24px';m.style.top='0px';m.style.width='312px';m.style.height=h+'px';
+  idx++;var E=stack[idx]=openOv(host,{H:h,mods:[m],made:1},id);history.pushState(st(id),'',id+EXT);return E;
+}
+function mk(css,text){var e=el(text!=null?'p':'div');e.style.cssText=css;if(text!=null)e.textContent=text;return e}
+/* 선물함: 선물을 누르면 카드와 내용을 보여 줌 */
+SCR['P-124']=function(P){
+  var CARD={0:['../i/f19dlpdl.jpg','올 한 해\n감사했습니다'],1:['../i/flahfh3.jpg','생일을\n축하합니다'],2:['../i/f6cpb4d.jpg','항상\n응원합니다']};
+  P.got=S.gift||{};
+  P.onRow=function(row){
+    var ps=$$('p',row),title=txt(ps[0]),sub=txt(ps[1]),state=txt(ps[2]),sent=/에게 보낸/.test(title),who=title.replace(/ 님.*$/,''),money=/머니 ([\d,]+)원/.exec(sub);
+    var th=[].filter.call(row.querySelectorAll('div,i'),function(x){return bgUrl(x)&&px(x,'height')>=60})[0],u=th?bgUrl(th):'',k=/생일|스타벅스|카페/.test(sub+title)?1:0;
+    var c=CARD[/f1i6py6y/.test(u)?1:0];
+    var m=mk('background:#ffffff;border-radius:20px;overflow:hidden');
+    var card=mk('left:36px;top:24px;width:240px;height:320px;border-radius:20px;background:url('+c[0]+') center/cover no-repeat');
+    card.appendChild(mk('left:20px;top:36px;width:200px;text-align:center;white-space:pre-line;font-size:20px;font-weight:700;line-height:1.2;letter-spacing:-.4px;color:#1c2340',c[1]));
+    m.appendChild(card);
+    m.appendChild(mk('left:24px;top:364px;width:264px;text-align:center;font-size:18px;font-weight:700;line-height:1;letter-spacing:-.36px;color:#1f1f1f',sent?who+' 님에게 보낸 선물':who+' 님이 보낸 선물'));
+    m.appendChild(mk('left:24px;top:390px;width:264px;text-align:center;font-size:14px;font-weight:500;line-height:1;letter-spacing:-.28px;color:#707070',sub));
+    var box=mk('left:24px;top:420px;width:264px;height:52px;background:#eef0f3;border-radius:12px');
+    box.appendChild(mk('left:16px;top:19px;width:232px;text-align:center;font-size:14px;font-weight:500;line-height:1;letter-spacing:-.28px;color:#3c3f44','“'+c[1].replace(/\n/g,' ')+'.”'));m.appendChild(box);
+    var can=!sent&&state==='받기';
+    var b1=mk('left:24px;top:492px;width:'+(can?100:264)+'px;height:48px;border-radius:4px;background:#ffffff;box-shadow:inset 0 0 0 1px #d9d9d9');
+    b1.appendChild(mk('left:0;top:16px;width:100%;text-align:center;font-size:16px;font-weight:600;line-height:1;letter-spacing:-.32px;color:#1f1f1f','닫기'));b1.setAttribute('data-back','1');m.appendChild(b1);
+    if(can){
+      var b2=mk('left:132px;top:492px;width:156px;height:48px;border-radius:4px;background:#1c2340');
+      b2.appendChild(mk('left:0;top:16px;width:100%;text-align:center;font-size:16px;font-weight:600;line-height:1;letter-spacing:-.32px;color:#ffffff','받기'));
+      b2.setAttribute('data-act','1');b2._act=function(){
+        var amt=money?num(money[1]):0;S.bal+=amt;S.gift=S.gift||{};S.gift[who]=1;save();
+        var donor=$$('p',P.scr).filter(function(x){return txt(x)==='받음'})[0],btn=ps[2].closest('div[style*="border-radius"]');
+        if(donor&&btn){var db=donor.closest('div[style*="border-radius"]');btn.style.background=db.style.background;btn.style.boxShadow=db.style.boxShadow;ps[2].style.color=donor.style.color;setText(ps[2],'받음')}
+        burst(P,card,{n:26,y:.45});
+        setTimeout(function(){history.back();setTimeout(function(){toast(fmt(amt)+'원을 받았습니다. 보유 머니 '+fmt(S.bal)+'원')},350)},650);
+      };m.appendChild(b2);
+    }
+    popup(P,m,564,'P-124');
+  };
+  var g=P.el.querySelector('[data-tabs]'),F=g&&(g._f=mkFilter(P,g));
+  if(F)F.rows.forEach(function(r){r.setAttribute('data-act','1');r.style.setProperty('--ps',.985);$$('[data-go]',r).forEach(function(x){x.removeAttribute('data-go')});r._act=function(){P.onRow(r)};
+    if(S.gift&&S.gift[txt(r.querySelector('p')).replace(/ 님.*$/,'')]){var ps=$$('p',r),donor=$$('p',P.scr).filter(function(x){return txt(x)==='받음'})[0];if(donor&&txt(ps[2])==='받기'){later(P,function(){var btn=ps[2].closest('div[style*="border-radius"]'),db=donor.closest('div[style*="border-radius"]');btn.style.background=db.style.background;btn.style.boxShadow=db.style.boxShadow;ps[2].style.color=donor.style.color;setText(ps[2],'받음')},0)}}});
+};
+/* 선물·인사 카드 고르기 */
+function cardPick(words){return function(P){
+  var car=P.scr.querySelector('.car');if(!car||!car._cards)return;var cards=car._cards,p0=cards[0].querySelector('p'),ck0=cards[0].querySelector('i'),on=0;
+  if(!p0||!ck0)return;
+  var SH='inset 0 0 0 2px rgba(0,0,0,.5)',cks=[];
+  cards.forEach(function(c,i){
+    var p=c.querySelector('p');if(!p){p=p0.cloneNode(true);c.appendChild(p)}
+    p.style.left='20px';p.style.width='200px';p.style.textAlign='center';p.style.whiteSpace='pre-line';p.textContent=words[i%words.length];
+    var old=c.querySelector('i');if(old)old.remove();
+    var k=el('b','ck');k.style.left=ck0.style.left;k.style.top=ck0.style.top;c.appendChild(k);cks.push(k);
+    c.setAttribute('data-act','1');c.style.setProperty('--ps',.985);
+    c._act=function(){sel(i,true)};
+  });
+  var chips=$$('div',P.scr).filter(function(x){return x._sel&&px(x,'height')===36});
+  var msg=null;$$('.fld',P.scr).forEach(function(f){if(f.tagName==='TEXTAREA'||px(f.parentNode,'height')>=70)msg=f});
+  function sel(i,fromCard){
+    on=i;cards.forEach(function(c,j){c.style.boxShadow=j===i?SH:'none';cks[j].style.transform=j===i?'scale(1)':'scale(0)';cks[j].style.opacity=j===i?1:0});
+    car._go(i);buzz(6);
+    if(chips[i]&&fromCard){var keep=P.onSeg;P.onSeg=function(){};chips[i]._sel();P.onSeg=keep}
+    if(msg){msg.value=words[i%words.length].replace(/\n/g,' ')+'.';msg.dispatchEvent(new Event('input'))}
+  }
+  P.onSeg=function(label,i,g){if(chips.indexOf(g.children[i])>=0&&cards[i])sel(i,false);else chipDefault(P,label,g)};
+  cards.forEach(function(c,j){c.style.boxShadow=j===0?SH:'none';cks[j].style.transform=j===0?'scale(1)':'scale(0)';cks[j].style.opacity=j===0?1:0});
+}}
+SCR['P-062']=cardPick(['올 한 해\n감사했습니다','생일을\n축하합니다','항상\n응원합니다']);
+SCR['P-118']=cardPick(['축하해 주셔서\n감사합니다','함께해 주셔서\n고맙습니다','보내 주신 마음\n잊지 않겠습니다']);
+/* 내 코드: 바코드와 QR 사이 간격 2배 */
+SCR['P-026']=function(P){
+  var bar=null,qr=null;$$('div,i',P.scr).forEach(function(e){if(!bgUrl(e))return;var w=px(e,'width'),h=px(e,'height');if(!bar&&w>=200&&h>=50&&h<=80)bar=e;if(!qr&&Math.abs(w-h)<1&&w>=140&&w<=200)qr=e});
+  if(!bar||!qr||bar.parentNode!==qr.parentNode)return;
+  var gap=px(qr,'top')-(px(bar,'top')+px(bar,'height')),card=bar.parentNode,t=px(qr,'top');if(gap<=0)return;
+  [].forEach.call(card.children,function(c){if(c.style&&px(c,'top')>=t-1)c.style.top=(px(c,'top')+gap)+'px'});grow(card,gap);
 };
 /* 확인 팝업: 로그아웃 */
 SCR['P-168']=function(P){
@@ -887,6 +1128,47 @@ function absTop(e,stop){var y=0;while(e&&e!==stop&&e.style){y+=px(e,'top');e=e.p
 
 /* ───── 밑줄 탭 ───── */
 var TABFILTER={'P-046':1,'P-114':1,'P-154':1,'P-017':1};
+/* 시안에 목록이 없는 탭의 내용(가상 데이터). from: 본뜰 줄 번호, t: 줄 안 글자 순서대로 */
+function cpn(c,a,n,d,st){return {from:0,dim:1,t:[c,st,a,'원 할인',n,d,st==='기간 만료'?'만료':'완료']}}
+var TABDATA={
+ 'P-124':{1:[{from:1,t:['김민지 님에게 보낸 선물','머니 20,000원 · 12.18','전달 완료']},{from:1,t:['최도윤 님에게 보낸 선물','스타벅스 쿠폰 · 12.05','전달 완료']},{from:1,t:['이서연 님에게 보낸 선물','머니 10,000원 · 11.27','전달 완료']}]},
+ 'P-067':{1:[cpn('결제','1,000','QR 결제 할인 쿠폰','12.19 GS25 역삼점 사용','사용 완료'),cpn('제휴','2,000','GS25 할인 쿠폰','12.14 GS25 강남점 사용','사용 완료'),cpn('환전','3,000','환전 수수료 할인 쿠폰','12.11 미국 달러 환전 사용','사용 완료'),cpn('제휴','500','스타벅스 아메리카노 할인 쿠폰','12.08 스타벅스 역삼점 사용','사용 완료'),cpn('결제','1,000','출석 7일 보상 쿠폰','12.02 QR 결제 사용','사용 완료'),cpn('제휴','1,500','CGV 영화 할인 쿠폰','11.29 CGV 강남 사용','사용 완료'),cpn('결제','2,000','첫 충전 감사 쿠폰','11.24 QR 결제 사용','사용 완료'),cpn('제휴','1,000','배달의민족 할인 쿠폰','11.20 배달의민족 사용','사용 완료'),cpn('환전','2,000','일본 엔 환전 우대 쿠폰','11.15 일본 엔 환전 사용','사용 완료'),cpn('결제','500','약속 머니 달성 쿠폰','11.09 QR 결제 사용','사용 완료'),cpn('제휴','1,000','올리브영 할인 쿠폰','11.03 올리브영 사용','사용 완료'),cpn('결제','1,000','친구 초대 감사 쿠폰','10.28 QR 결제 사용','사용 완료')],
+          2:[cpn('제휴','1,000','GS25 할인 쿠폰','2026.11.30 만료','기간 만료'),cpn('결제','2,000','가을 맞이 결제 쿠폰','2026.11.15 만료','기간 만료'),cpn('환전','3,000','환전 수수료 할인 쿠폰','2026.10.31 만료','기간 만료')]},
+ 'P-064':{1:[{from:1,dim:1,t:['11월 한 달 매일 출석하면','출석 보상 2배','11.01(일) ~ 11.30(월)','종료','적립','8,412명 참여']},{from:0,dim:1,t:['추석 맞이 송금 이벤트','송금 수수료 0원','09.20(일) ~ 10.05(월)','종료','할인','12,930명 참여']},{from:2,dim:1,t:['공개 장부 모금 첫 개설','1,000머니 적립','10.01(목) ~ 10.31(토)','종료','적립','2,087명 참여']}],
+          2:[{from:0,t:['11월 출석 이벤트','당첨자 발표','발표일 12.05(토)','발표','적립','120명 당첨']},{from:1,t:['추석 맞이 송금 이벤트','당첨자 발표','발표일 10.12(월)','발표','할인','300명 당첨']}]},
+ 'P-079':{1:[{from:2,t:['약관','서비스 이용약관','시행일 2026.11.01']},{from:2,t:['약관','전자금융거래 약관','시행일 2026.11.01']},{from:2,t:['정책','개인정보 처리방침','시행일 2026.12.15']},{from:2,t:['약관','위치기반 서비스 이용약관','시행일 2026.09.01']},{from:2,t:['약관','약속 머니 서비스 이용약관','시행일 2026.12.01']},{from:2,t:['정책','마케팅 정보 수신 동의','시행일 2026.06.01']}]}
+};
+function tabData(P,g,i){
+  var F=g._f||(g._f=mkFilter(P,g));if(!F)return;
+  F.snap.forEach(function(o){o[0].style.top=o[1];o[0].style.height=o[2];o[0].style.display=o[3]});
+  (g._var||[]).forEach(function(c){c.remove()});g._var=[];if(F.empty)F.empty.style.display='none';
+  $$('div',P.scr).forEach(function(c){if(c._seg&&c.children[0]&&c.children[0]._sel){var k=P.onSeg;P.onSeg=function(){};c.children[0]._sel();P.onSeg=k;if(c._f){c._f=null}}});
+  P._var=null;
+  var rows=F.rows,par=F.lca,D=(TABDATA[P.id]||{})[i];
+  if(i===0||!D){rows.forEach(function(r){r.animate([{opacity:.2},{opacity:1}],{duration:RM?1:220})});P.sc.scrollTop=0;return}
+  var t0=absTop(rows[0],par),l0=absLeft(rows[0],par),pitch=rows.length>1?absTop(rows[1],par)-t0:px(rows[0],'height')+12;
+  [].forEach.call(par.children,function(c){if(c.style&&px(c,'top')>=t0-1&&px(c,'top')<t0+pitch*rows.length)c.style.display='none'});
+  D.forEach(function(d,k){
+    var c=rows[d.from%rows.length].cloneNode(true);c.style.display='';c.style.left=l0+'px';c.style.top=(t0+k*pitch)+'px';par.appendChild(c);g._var.push(c);
+    var ps=$$('p',c);d.t.forEach(function(v,j){if(v!=null&&ps[j]){if(/px$/.test(ps[j].style.width)&&v.indexOf('\n')<0&&txt(ps[j])!==v){ps[j].style.whiteSpace='nowrap';fitText(ps[j],v,c)}else setText(ps[j],v)}});
+    if(d.dim){[].forEach.call(c.children,function(x){x.style.opacity=.5})}
+    c._t=d.t.join(' ');if(P.onRow){c.setAttribute('data-act','1');c.style.setProperty('--ps',.985);(function(c){c._act=function(){P.onRow(c)}})(c)}
+    c.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:RM?1:260,delay:RM?0:Math.min(k,6)*35,easing:EASE,fill:'backwards'});
+  });
+  grow(par,(D.length-rows.length)*pitch);P._var={g:g,t0:t0,pitch:pitch,par:par,n:D.length};P.sc.scrollTop=0;
+}
+/* 폭이 고정된 글자(뱃지 등)에 더 긴 글자를 넣을 때: 상자를 함께 넓히고, 오른쪽에 붙은 상자는 왼쪽으로 늘림 */
+function fitText(p,v,row){
+  var w0=px(p,'width');p.style.width='max-content';p.textContent=v;var w1=mw(p),d=w1-w0;
+  if(d<=.5){p.style.width=w0+'px';return}
+  var right=absLeft(p,row)+w0>px(row,'width')*.72;p.style.textAlign='left';
+  for(var n=p.parentNode;n&&n!==row;n=n.parentNode){n.style.width=(px(n,'width')+d)+'px';if(n.parentNode===row&&right)n.style.left=(px(n,'left')-d)+'px'}
+}
+function varFilter(P,label){
+  var V=P._var,key=label.replace(/\s*\d+$/,''),keys=FKEY[key]||[key],all=/^전체/.test(key),k=0;
+  V.g._var.forEach(function(c){var on=all||keys.some(function(x){return c._t.indexOf(x)>=0});c.style.display=on?'':'none';if(on){c.style.top=(V.t0+k*V.pitch)+'px';k++}});
+  grow(V.par,(k-V.n)*V.pitch);V.n=k;
+}
 function tabs(P){
   $$('div',P.el).forEach(function(g){
     var ks=[].slice.call(g.children);if(ks.length<2||ks.length>5||g._tab)return;
@@ -897,7 +1179,7 @@ function tabs(P){
     });
     if(!ok||!on)return;
     g._tab=1;g.setAttribute('data-tabs','1');
-    var live=TABFILTER[P.id]&&!ks.some(function(k){return k.hasAttribute('data-go')||k.querySelector('[data-go]')});
+    var live=(TABFILTER[P.id]||TABDATA[P.id]||ALT[P.id])&&!ks.some(function(k){return k.hasAttribute('data-go')||k.querySelector('[data-go]')});
     if(!live)return;
     var off=ks.filter(function(k){return k!==on})[0],uOn=on.children[1],uOff=off.children[1],pOn=on.querySelector('p'),pOff=off.querySelector('p');
     var cOn=pOn.style.color,wOn=pOn.style.fontWeight,cOff=pOff.style.color,wOff=pOff.style.fontWeight;
@@ -909,7 +1191,7 @@ function tabs(P){
         if(k===on)return;var a=on.querySelector('p'),b=k.querySelector('p');
         a.style.color=cOff;a.style.fontWeight=wOff;b.style.color=cOn;b.style.fontWeight=wOn;on=k;
         bar.style.left=px(k,'left')+'px';bar.style.width=px(k,'width')+'px';buzz(6);
-        if(P.onTab)P.onTab(txt(k),i,g);else autoFilter(P,g,txt(k));
+        if(P.onTab)P.onTab(txt(k),i,g);else if(ALT[P.id])altTab(P,g,i);else if(TABDATA[P.id])tabData(P,g,i);else autoFilter(P,g,txt(k));
       };
     });
   });
@@ -922,7 +1204,7 @@ var FKEY={'입금':['+'],'지출':['-'],'출금':['-'],'참여자':['+'],'적금
 function mkFilter(P,g){
   var cand=$$('div',P.scr).filter(function(e){
     if(!(g.compareDocumentPosition(e)&4)||e.contains(g)||e.closest('[data-tabs]')||e._seg)return false;
-    var w=px(e,'width'),h=px(e,'height');return w>=280&&h>=44&&h<=170&&e.querySelectorAll('p').length>=2;
+    var w=px(e,'width'),h=px(e,'height');return w>=280&&h>=44&&h<=190&&e.querySelectorAll('p').length>=2;
   });
   var leafs=cand.filter(function(e){return !cand.some(function(o){return o!==e&&e.contains(o)})});
   var lc=function(e){var n=0;leafs.forEach(function(l){if(e===l||e.contains(l))n++});return n};
@@ -934,7 +1216,8 @@ function mkFilter(P,g){
   rows=rows.filter(function(r){return Math.round(px(r,'width'))==best});
   var pars=[],pc=[];rows.forEach(function(r){var i=pars.indexOf(r.parentNode);if(i<0){pars.push(r.parentNode);pc.push(1)}else pc[i]++});
   var M=null,mc=0;pars.forEach(function(q,i){if(pc[i]>mc||(pc[i]===mc&&M&&q.contains(M))){M=q;mc=pc[i]}});
-  if(M&&mc>=2)rows=rows.filter(function(r){return M.contains(r)});
+  if(!(M&&mc>=3)&&rows.length){M=rows[0].parentNode;while(M&&M!==P.scr&&rows.filter(function(r){return M.contains(r)}).length<2)M=M.parentNode;if(M===P.scr)M=null}
+  if(M)rows=rows.filter(function(r){return M.contains(r)});
   if(rows.length<2)return null;
   var lca=rows[0].parentNode;while(lca&&!rows.every(function(r){return lca.contains(r)}))lca=lca.parentNode;
   var snap=[],seen=[];
@@ -954,12 +1237,12 @@ function collapse(e){
   [].forEach.call(par.children,function(c){if(c.style&&c.style.display!=='none'&&px(c,'top')>t+1)c.style.top=(px(c,'top')-slot)+'px'});
   grow(par,-slot);
 }
-function autoFilter(P,g,label){
+function autoFilter(P,g,label,pred){
   var F=g._f||(g._f=mkFilter(P,g));if(!F)return;
   F.snap.forEach(function(o){o[0].style.top=o[1];o[0].style.height=o[2];o[0].style.display=o[3]});
   var key=label.replace(/\s*\d+$/,''),keys=FKEY[key]||[key],all=/^전체/.test(key),n=0;
   var vis=F.rows.map(function(r){
-    if(all)return true;var t=txt(r);
+    if(pred)return pred(r);if(all)return true;var t=txt(r);
     return keys.some(function(k){if(k==='+'||k==='-')return $$('p',r).some(function(p){return txt(p).charAt(0)===k});return t.indexOf(k)>=0});
   });
   F.rows.forEach(function(r,i){if(!vis[i])collapse(r);else n++});
@@ -984,20 +1267,21 @@ function chipDefault(P,label,g){
       var lab=findP(P.scr,/후 잔액$/);if(lab){var row=lab.parentNode,vp=$$('p',row).filter(function(x){return /^[\d,]+원$/.test(txt(x))})[0];if(vp)setText(vp,fmt(Math.max(0,S.bal-v))+'원')}}
     return;
   }
+  if(P._var){varFilter(P,label);return}
   if(CHIPFILTER[P.id])autoFilter(P,g,label);
 }
 
 /* 환전 — 금액 입력 */
 SCR['P-028']=function(P){
   var krw=findP(P.scr,/^14,500$/),usd=findP(P.scr,/^10\.00$/);if(!krw||!usd)return;
-  var v=0,RATE=1450,col=krw.style.color;
+  curText(P);var v=0,RATE=(S.cur&&S.cur.rate)||1450,col=krw.style.color;
   function paint(){setText(krw,fmt(v));setText(usd,(v/RATE).toFixed(2));krw.style.color=v?col:'#c4c4c4'}
   P.onKey=function(k){var n=k==='del'?Math.floor(v/10):parseInt(String(v)+k,10);if(n>S.bal){shake(krw.parentNode.parentNode);toast('보유 머니 '+fmt(S.bal)+'원까지 환전할 수 있습니다.');return}v=n;paint()};
   P.before=function(id){if(id==='P-029'&&v<=0){shake(krw.parentNode.parentNode);toast('바꿀 금액을 입력해 주세요.');return false}if(id==='P-029'){S.fx={krw:v,usd:(v/RATE).toFixed(2)};S.bal-=v;S.fx.after=S.bal;save()}};
   P.onShow=function(){v=0;paint()};paint();
 };
 SCR['P-029']=function(P){
-  celebrate(P);var x=S.fx;if(!x)return;
+  celebrate(P);curText(P);var x=S.fx;if(!x)return;
   var a=findP(P.scr,/^10\.00$/),b=findP(P.scr,/^14,500원$/),c=findP(P.scr,/^114,000원$/);
   var s0=P.onShow;P.onShow=function(){if(a)setText(a,x.usd);if(b)setText(b,fmt(x.krw)+'원');if(c)setText(c,fmt(x.after)+'원');s0&&s0()};
 };
@@ -1050,5 +1334,173 @@ function boot(){
   Promise.race([fr,new Promise(function(r){setTimeout(r,1800)})]).then(start,start);
 }
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',boot);else boot();
-window.PTPAY={go:go,toast:toast,state:function(){return S},top:top};
+/* ───── 눌리는 모든 요소에 동작 붙이기 ───── */
+var T1='font-size:18px;font-weight:700;line-height:1.35;letter-spacing:-.27px;color:#1f1f1f',T2='font-size:14px;font-weight:500;line-height:1.55;letter-spacing:-.08px;color:#575a5c';
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function hKV(rows){return '<div style="background:#eef0f3;border-radius:12px;padding:6px 16px;margin-top:16px">'+rows.map(function(r,i){return '<div style="display:flex;justify-content:space-between;gap:16px;padding:10px 0;'+(i?'border-top:1px solid #dde1e6':'')+'"><p style="font-size:14px;font-weight:500;color:#707070;flex:none">'+esc(r[0])+'</p><p style="font-size:14px;font-weight:600;color:#1f1f1f;text-align:right">'+esc(r[1])+'</p></div>'}).join('')+'</div>'}
+function hBtn(label,kind,flex){return '<div data-b="'+kind+'" style="height:48px;flex:'+(flex||1)+';border-radius:4px;display:flex;align-items:center;justify-content:center;'+(kind==='ok'?'background:#1c2340':'background:#fff;box-shadow:inset 0 0 0 1px #d9d9d9')+'"><p style="font-size:16px;font-weight:600;letter-spacing:-.16px;color:'+(kind==='ok'?'#fff':'#1f1f1f')+'">'+esc(label)+'</p></div>'}
+function measure(P,m,w){var h=hostOf(P);m.style.cssText+=';left:0;top:0;width:'+w+'px;visibility:hidden';h.scr.appendChild(m);var v=Math.ceil(mh(m.firstChild));h.scr.removeChild(m);m.style.visibility='';return v}
+function wireBtns(m,o){
+  $$('[data-b]',m).forEach(function(b){
+    if(b.getAttribute('data-b')==='no'){b.setAttribute('data-back','1');return}
+    b.setAttribute('data-act','1');b._act=function(){var v=m.querySelector('input.fld');if(o.onOk&&o.onOk(v?v.value.trim():'',m)===false)return;history.back();if(o.done)setTimeout(function(){toast(typeof o.done==='function'?o.done(v?v.value.trim():''):o.done)},380)};
+  });
+  $$('[data-pick]',m).forEach(function(r){r.setAttribute('data-act','1');r.style.setProperty('--ps',.985);r._act=function(){var k=+r.getAttribute('data-pick');history.back();setTimeout(function(){o.onPick&&o.onPick(o.items[k],k)},60)}});
+  $$('[data-x]',m).forEach(function(x){x.setAttribute('data-back','1')});
+}
+/* 가운데 창 */
+function ask(P,o){
+  P=hostOf(P);var m=mk('background:#ffffff;border-radius:20px;overflow:hidden');
+  m.innerHTML='<div class="fl" style="padding:28px 24px 24px">'+(o.icon?'<div style="width:48px;height:48px;margin:0 auto 14px;border-radius:50%;background:'+(o.warn?'#fdecec':'#fff4cc')+';display:flex;align-items:center;justify-content:center"><p style="font-size:22px;font-weight:700;color:'+(o.warn?'#d93025':'#b97a00')+'">'+o.icon+'</p></div>':'')+
+    '<p style="'+T1+';text-align:center">'+esc(o.title)+'</p>'+(o.body?'<p style="'+T2+';text-align:center;margin-top:8px">'+esc(o.body)+'</p>':'')+(o.rows?hKV(o.rows):'')+(o.html||'')+
+    '<div style="display:flex;gap:8px;margin-top:24px">'+(o.cancel===false?'':hBtn(o.cancel||(o.ok?'취소':'닫기'),'no',o.ok?.6:1))+(o.ok?hBtn(o.ok,'ok',1):'')+'</div></div>';
+  wireBtns(m,o);var h=measure(P,m,312);return popup(P,m,h,P.id);
+}
+/* 아래에서 올라오는 창 */
+function sheet(P,o){
+  P=hostOf(P);var m=mk('background:#ffffff;border-radius:20px 20px 0 0;overflow:hidden');
+  var items=(o.items||[]).map(function(it,i){var t=typeof it==='string'?it:it.t,s=it.s,on=o.cur!=null&&(o.cur===t||o.cur===i);
+    return '<div class="rw" data-pick="'+i+'" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;margin-top:8px;border-radius:12px;'+(on?'background:#fffaeb;box-shadow:inset 0 0 0 1.5px #1f1f1f':'background:#fff;box-shadow:inset 0 0 0 1px #e4e7eb')+'">'+(it.ic?'<div style="flex:none;width:36px;height:36px;border-radius:50%;background:'+(it.bg||'#eef0f3')+' '+(it.img?'url('+it.img+') center/cover':'')+';display:flex;align-items:center;justify-content:center"><p style="font-size:14px;font-weight:700;color:#3c3f44">'+(it.img?'':esc(it.ic))+'</p></div>':'')+
+      '<div style="flex:1;min-width:0"><p style="font-size:15px;font-weight:600;letter-spacing:-.15px;color:#1f1f1f;line-height:1.35">'+esc(t)+'</p>'+(s?'<p style="font-size:13px;font-weight:500;color:#707070;line-height:1.4;margin-top:2px">'+esc(s)+'</p>':'')+'</div>'+(it.r?'<p style="flex:none;font-size:14px;font-weight:600;color:#1f1f1f">'+esc(it.r)+'</p>':'')+'</div>'}).join('');
+  m.innerHTML='<div class="fl" style="padding:10px 16px 20px"><div style="width:36px;height:4px;border-radius:2px;background:#d9d9d9;margin:0 auto 18px"></div>'+
+    '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><p style="'+T1+'">'+esc(o.title)+'</p><div data-x="1" style="flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center"><p style="font-size:22px;line-height:1;color:#1f1f1f;font-weight:400">×</p></div></div>'+
+    (o.body?'<p style="'+T2+';margin-top:6px">'+esc(o.body)+'</p>':'')+(o.input?'<div style="margin-top:16px;border-radius:12px;box-shadow:inset 0 0 0 1px #d9d9d9"><input class="fld" '+(o.input.num?'inputmode="numeric" ':'')+(o.input.max?'maxlength="'+o.input.max+'" ':'')+'placeholder="'+esc(o.input.ph||'')+'" value="'+esc(o.input.value||'')+'" autocomplete="off"></div>'+(o.input.help?'<p style="font-size:13px;font-weight:500;color:#707070;line-height:1.45;margin-top:8px">'+esc(o.input.help)+'</p>':''):'')+
+    (o.rows?hKV(o.rows):'')+(o.html||'')+(items?'<div style="margin-top:8px">'+items+'</div>':'')+
+    (o.ok?'<div style="display:flex;gap:8px;margin-top:20px">'+(o.cancel?hBtn(o.cancel,'no',.6):'')+hBtn(o.ok,'ok',1)+'</div>':'')+'</div>';
+  wireBtns(m,o);var inp=m.querySelector('input.fld');
+  if(inp){var bx=inp.parentNode;inp.addEventListener('focus',function(){bx.style.boxShadow='inset 0 0 0 1.5px #1c2340'});inp.addEventListener('blur',function(){bx.style.boxShadow='inset 0 0 0 1px #d9d9d9'})}
+  var h=measure(P,m,360);m.style.width='360px';m.style.height=h+'px';m.style.left='0px';m.style.top='0px';
+  idx++;var E=stack[idx]=openOv(P,{H:h,mods:[m],made:1},P.id);history.pushState(st(P.id),'',P.id+EXT);return E;
+}
+/* 탭을 바꾸면 보여 줄 내용 */
+function hList(rows){return rows.map(function(r){return '<div style="display:flex;align-items:center;gap:12px;padding:16px;margin-bottom:12px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1px #e4e7eb"><div style="flex:1;min-width:0">'+(r[3]?'<p style="display:inline-block;font-size:12px;font-weight:600;color:#575a5c;background:#eef0f3;border-radius:4px;padding:3px 6px;line-height:1.2;margin-bottom:8px">'+esc(r[3])+'</p>':'')+'<p style="font-size:15px;font-weight:600;letter-spacing:-.15px;line-height:1.4;color:#1f1f1f">'+esc(r[0])+'</p><p style="font-size:13px;font-weight:500;line-height:1.45;color:#707070;margin-top:4px">'+esc(r[1])+'</p></div>'+(r[2]?'<p style="flex:none;font-size:14px;font-weight:600;color:#1f1f1f">'+esc(r[2])+'</p>':'')+'</div>'}).join('')}
+function hH(t){return '<p style="font-size:16px;font-weight:700;letter-spacing:-.16px;line-height:1.35;color:#1f1f1f;margin:8px 0 12px">'+esc(t)+'</p>'}
+function hP(t){return '<p style="'+T2+';margin-bottom:24px">'+esc(t)+'</p>'}
+function hUL(a){return '<div style="margin-bottom:24px">'+a.map(function(t){return '<div style="display:flex;gap:8px;margin-bottom:10px"><p style="flex:none;font-size:14px;color:#8a8a8a;line-height:1.55">·</p><p style="'+T2+'">'+esc(t)+'</p></div>'}).join('')+'</div>'}
+var ALT={
+ 'P-055':{1:function(){return hList([['여름 휴가 환전 기획전','2026.07.01(수) ~ 08.31(월) · 환율 우대 80%','종료','외화'],['추석 맞이 용돈 봉투 기획전','2026.09.14(월) ~ 10.05(월) · 봉투 꾸미기 무료','종료','경조사'],['가을 적금 특판 기획전','2026.10.01(목) ~ 11.15(일) · 최고 연 4.2%','종료','적금·예금'],['수능 응원 선물 기획전','2026.11.02(월) ~ 11.19(목) · 선물 카드 12종','종료','선물']])}},
+ 'P-058':{1:function(){return hH('기본 금리')+hKV([['12개월 (세전)','연 3.5%'],['중도 해지 시','연 0.5%'],['만기 후 1개월 이내','연 1.0%']]).replace('margin-top:16px','margin:0 0 24px')+hH('우대 금리')+hKV([['출석체크 월 20일 이상','연 +0.5%p'],['자동충전 연결','연 +0.3%p'],['첫 적금 가입','연 +0.2%p'],['최대 우대 금리','연 +1.0%p']]).replace('margin-top:16px','margin:0 0 24px')+hP('금리는 2026.12.21 기준이며 가입일의 고시 금리가 적용됩니다.')},
+            2:function(){return hH('가입 전 확인해 주세요')+hUL(['이 상품은 예금자보호법에 따라 원금과 이자를 합해 1인당 최고 1억 원까지 보호됩니다.','만기 전에 해지하면 약정 금리보다 낮은 중도 해지 금리가 적용됩니다.','우대 금리는 조건을 충족한 달의 납입분에만 적용됩니다.','이자에는 이자소득세 15.4%가 부과됩니다.','납입일에 보유 머니가 부족하면 해당 일자의 납입은 이루어지지 않습니다.'])+hH('상품 설명서')+hList([['매일모아 적금 상품 설명서','2026.12.01 개정 · PDF 412KB','보기'],['적금 거래 기본 약관','2026.11.01 시행 · PDF 286KB','보기']])}},
+ 'P-088':{1:function(){return hP('시행일이 지난 약관입니다. 필요한 약관을 선택해 내용을 확인하실 수 있습니다.')+hList([['서비스 이용약관 (2026.05.01 시행)','2026.05.01 ~ 2026.10.31 적용','보기'],['서비스 이용약관 (2025.11.01 시행)','2025.11.01 ~ 2026.04.30 적용','보기'],['서비스 이용약관 (2025.03.01 시행)','2025.03.01 ~ 2025.10.31 적용','보기']])}},
+ 'P-062':{1:function(){return hH('선물할 쿠폰을 선택해 주세요')+hList([['스타벅스 아메리카노 Tall','유효 기간 93일 · 전 매장 사용','4,700원','카페'],['GS25 모바일 상품권 5천 원권','유효 기간 60일 · 전국 GS25','5,000원','편의점'],['CGV 일반 관람권 (2D)','유효 기간 180일 · 주말 포함','14,000원','영화'],['배스킨라빈스 파인트','유효 기간 93일 · 전 매장 사용','9,800원','디저트']])}},
+ 'P-044':{1:function(){return hList([['12월 독서 모임 책값','목표 120,000원 · 모인 금액 96,000원 (80%)','진행 중','장부 공개'],['연말 사무실 간식 모금','목표 200,000원 · 모인 금액 200,000원 (100%)','정산 완료','장부 공개']])}}
+};
+function altTab(P,g,i){
+  var S0=P._alt||(P._alt={h:P.scr.style.height}),fn=(ALT[P.id]||{})[i];
+  if(S0.c){S0.c.remove();S0.c=null}P.scr.style.height=S0.h;P.sc.scrollTop=0;
+  if(!fn)return;
+  var y=P.scr.contains(g)?absTop(g,P.scr)+px(g,'height'):0;
+  var c=el('div');c.style.cssText='left:0;top:'+y+'px;width:360px;background:#ffffff;z-index:2';c.innerHTML='<div class="fl" style="padding:20px 16px 32px">'+fn(P)+'</div>';P.scr.appendChild(c);
+  var h=Math.max(mh(c.firstChild),px(P.scr,'height')-y);c.style.height=h+'px';P.scr.style.height=(y+h)+'px';S0.c=c;
+  $$('.fl > div',c).forEach(function(r){if(r.lastElementChild&&/^(보기)$/.test(txt(r.lastElementChild))){r.setAttribute('data-act','1');r.style.setProperty('--ps',.985);r._act=function(){var t=txt(r.querySelector('p'));if(/약관/.test(t)&&!/설명서/.test(t))toast(t+'을 불러왔습니다.');else ask(P,{title:t,body:'문서를 내려받아 확인하실 수 있습니다.',rows:[['형식','PDF'],['개정일','2026.12.01']],ok:'내려받기',done:'문서를 내려받았습니다.'})}}
+    else if(/border-radius: ?16px/.test(r.getAttribute('style'))){r.setAttribute('data-act','1');r.style.setProperty('--ps',.985);r._act=function(){var ps=$$('p',r).map(txt);if(P.id==='P-062'){var who=(PEOPLE.filter(function(x){return findP(P.scr,new RegExp('^'+x.t+'$'))})[0]||PEOPLE[0]).t,won=num(ps[3]);if(won>S.bal){ask(P,{icon:'!',warn:1,title:'보유 머니가 부족합니다.',body:'보유 머니 '+fmt(S.bal)+'원 · 필요한 금액 '+fmt(won)+'원',ok:'충전하기',onOk:function(){setTimeout(function(){go('P-013')},300)}});return}ask(P,{title:who+' 님에게 쿠폰을 선물하시겠습니까?',rows:[['쿠폰',ps[1]],['결제 금액',ps[3]],['결제 후 잔액',fmt(S.bal-won)+'원']],ok:'선물 보내기',onOk:function(){S.bal-=won;save()},done:who+' 님에게 쿠폰을 보냈습니다.'});return}ask(P,{title:ps[1]&&ps[0].length<8?ps[1]:ps[0],body:ps[ps.length-2],rows:[['상태',ps[ps.length-1]]]})}}});
+  c.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:RM?1:240,easing:EASE});
+}
+var CUR={JPY:{name:'일본 엔',rate:9.5,sym:'¥',unit:'100 JPY',disp:'950.00'},EUR:{name:'유로',rate:1580,sym:'€',unit:'1 EUR',disp:'1,580.00'},CNY:{name:'중국 위안',rate:200,sym:'¥',unit:'1 CNY',disp:'200.00'},VND:{name:'베트남 동',rate:.057,sym:'đ',unit:'100 VND',disp:'5.70'},USD:{name:'미국 달러',rate:1450,sym:'$',unit:'1 USD',disp:'1,450.00'}};
+function curText(P){
+  var c=S.cur;if(!c||c.code==='USD')return;
+  $$('p',P.el).forEach(function(p){var t=txt(p),n=t.replace(/1 USD/g,CUR[c.code].unit).replace(/USD/g,c.code).replace(/미국 달러/g,c.name).replace(/1,450\.00/g,c.disp).replace(/^\$$/,c.sym).replace(/달러/g,c.name.replace(/^.* /,''));if(n!==t)setText(p,n)});
+  $$('i,div',P.el).forEach(function(e){if(/flag-us/.test(e.style.background))e.style.background=e.style.background.replace('flag-us','flag-'+c.code.slice(0,2).toLowerCase())});
+}
+var FAQ=[[/다시 계좌로/,'네, 출금 메뉴에서 연결된 본인 계좌로 언제든 받으실 수 있습니다. 출금 수수료는 월 10회까지 무료이며, 보통 1분 안에 입금됩니다.'],[/잘못 보냈/,'받는 분이 아직 받지 않았다면 송금 상세에서 바로 취소하실 수 있습니다. 이미 받은 경우에는 착오송금 반환 신청을 이용해 주세요. 받는 분의 동의 후 반환됩니다.'],[/늦으면/,'약속 시각까지 도착 인증을 하지 못하면 약속금에서 지각 차감액이 빠지고, 차감된 금액은 정산 때 약속을 지킨 참여자에게 나누어 지급됩니다.'],[/누가 볼/,'모금에 참여한 분은 입금과 지출 내역 전체를 보실 수 있습니다. 장부 공개로 설정한 모금은 링크를 받은 분도 설치나 가입 없이 확인하실 수 있습니다.']];
+var PLACES=[{t:'강남역 2번 출구',s:'서울 강남구 강남대로 396'},{t:'역삼역 3번 출구',s:'서울 강남구 테헤란로 156'},{t:'선릉역 1번 출구',s:'서울 강남구 테헤란로 340'},{t:'신논현역 5번 출구',s:'서울 강남구 봉은사로 102'}];
+var PEOPLE=[{t:'이서연',s:'010-****-1234',ic:'이',bg:'#ffe1e6'},{t:'박준호',s:'010-****-5678',ic:'박',bg:'#d9f2e6'},{t:'김민지',s:'010-****-9012',ic:'김',bg:'#e3e8ff'},{t:'최도윤',s:'010-****-3456',ic:'최',bg:'#fff0c2'}];
+function rowOf(e,P){for(var a=e;a&&a!==P.scr;a=a.parentNode)if(a.parentNode&&px(a,'width')>=280)return a;return e}
+/* 화면별 규칙: [글자 정규식, 동작] — 동작이 글자면 그 화면으로 이동 */
+var WIRE={
+ '*':[
+  [/^매일모아 적금/,'P-058'],[/^외화 모으기 지갑/,'P-030'],[/^착오송금 안심 보험/,'P-061'],[/^머니 체크카드/,'P-060'],
+  [/^내 가입 상품/,'P-120'],[/^결제 취소 문의/,'P-078'],[/^휴대폰 번호 변경/,'P-004'],[/^연결 계좌 관리/,'P-073'],[/^알림 설정$/,'P-075'],[/^보안 설정$/,'P-076'],[/^약관 및 정책$/,'P-079'],
+  [/^자동충전 사용 중/,'P-016'],[/^\[(필수|선택)\]/,'P-088'],[/^(안내|이벤트)(NEW)?.+\d{4}\.\d\d\.\d\d$/,'P-098'],
+  [/^(SSG MONEY|NPAY 포인트|대한항공 마일리지)|^[SNK](SSG|NPAY|대한항공)/,'P-032'],
+  [/^로그인 기기 관리/,function(P){sheet(P,{title:'로그인 기기 관리',body:'로그인된 기기 2대',items:[{t:'Galaxy S25 · 현재 기기',s:'서울 강남구 · 방금 전',ic:'S'},{t:'iPad Air (5세대)',s:'서울 서초구 · 12.14 21:08 로그인',ic:'i',r:'로그아웃'}],onPick:function(it,k){if(k===1)ask(P,{title:'이 기기에서 로그아웃하시겠습니까?',body:'iPad Air (5세대)에서 다시 사용하시려면 본인 인증이 필요합니다.',ok:'로그아웃',done:'iPad Air (5세대)에서 로그아웃되었습니다.'});else toast('현재 사용 중인 기기입니다.')}})}],
+  [/^분실 신고·재발급/,function(P){ask(P,{icon:'!',warn:1,title:'카드 분실 신고를 접수하시겠습니까?',body:'접수 즉시 카드 사용이 정지되며, 새 카드는 3~5 영업일 안에 배송됩니다.',rows:[['카드','머니 체크카드 5678'],['재발급 수수료','무료'],['배송지','서울 강남구 테헤란로 152']],ok:'분실 신고',done:'분실 신고가 접수되었습니다. 카드 사용이 정지되었습니다.'})}],
+  [/^보험 증권 보기/,function(P){ask(P,{title:'착오송금 안심 보험 증권',rows:[['증권 번호','PT-2026-1221-048213'],['피보험자','박경환'],['보장 기간','2026.12.21 ~ 2027.12.20'],['보장 한도','최대 100만 원'],['월 보험료','990원']],ok:'증권 내려받기',done:'보험 증권(PDF)을 내려받았습니다.'})}],
+  [/^청구 내역/,function(P){ask(P,{title:'청구 내역',body:'아직 보험금을 청구한 내역이 없습니다.\n착오송금이 발생하면 보험금 청구를 이용해 주세요.'})}],
+  [/^쿠폰 코드 등록$/,function(P){sheet(P,{title:'쿠폰 코드 등록',input:{ph:'쿠폰 코드 12자리',max:14,help:'영문 대문자와 숫자로 된 12자리 코드를 입력해 주세요. 예: PTPAY2026GIFT'},ok:'등록',onOk:function(v){if(v.replace(/[^A-Za-z0-9]/g,'').length<8){toast('쿠폰 코드를 다시 확인해 주세요.');return false}var c=findP(P.scr,/^4$/);if(c)setText(c,'5');S.cpn=(S.cpn||0)+1;save()},done:'쿠폰이 등록되었습니다. 사용 가능한 쿠폰 5장'})}],
+  [/^오늘 출석하고 10머니 받기$/,'P-066'],[/^로그아웃$/,'P-006'],
+  [/^제휴사 연결 추가$/,function(P){sheet(P,{title:'연결할 제휴사를 선택해 주세요.',body:'연결하면 보유 포인트를 머니로 전환하실 수 있습니다.',items:[{t:'L.POINT',s:'롯데 멤버스',ic:'L',bg:'#ffe1e6'},{t:'OK캐쉬백',s:'SK플래닛',ic:'O',bg:'#ffe9cc'},{t:'해피포인트',s:'SPC',ic:'H',bg:'#fff0c2'},{t:'아시아나 마일리지',s:'아시아나항공',ic:'A',bg:'#e3e8ff'}],onPick:function(it){ask(P,{title:it.t+' 계정을 연결하시겠습니까?',body:'본인 명의의 '+it.t+' 계정 정보를 조회합니다.',ok:'연결',done:it.t+' 연결을 요청했습니다. 본인 확인 후 목록에 표시됩니다.'})}})}],
+  [/^(초대 링크 복사|코드 복사)$/,function(P,e){try{navigator.clipboard&&navigator.clipboard.writeText(/코드/.test(txt(e))?'PTPAY-KH2026':'https://pt-pay.vercel.app/app/P-110.html')}catch(x){}toast(/코드/.test(txt(e))?'초대 코드를 복사했습니다.':'초대 링크를 복사했습니다.')}],
+  [/^(친구 초대하기|초대 링크 보내기|공유)$/,function(P){sheet(P,{title:'공유 방법을 선택해 주세요.',items:[{t:'카카오톡',s:'대화방을 선택해 보냅니다.',ic:'K',bg:'#ffe812'},{t:'문자',s:'연락처를 선택해 보냅니다.',ic:'✉',bg:'#d9f2e6'},{t:'링크 복사',s:'복사한 링크를 원하는 곳에 붙여 넣습니다.',ic:'⧉',bg:'#eef0f3'}],onPick:function(it){toast(it.t==='링크 복사'?'링크를 복사했습니다.':it.t+'(으)로 보낼 화면을 열었습니다.')}})}],
+  [/^입금 알림 보내기$/,function(P){ask(P,{title:'아직 입금하지 않은 분에게 알림을 보내시겠습니까?',body:'약속금 입금 안내가 알림으로 전송됩니다.',ok:'알림 보내기',done:'입금 알림을 보냈습니다.'})}],
+  [/^영수증 보기$/,function(P){ask(P,{title:'영수증',rows:[['사용처','모임공간 온더테이블 강남점'],['결제 일시','2026.12.18 14:00'],['결제 금액','100,000원'],['결제 수단','모금 장부 머니'],['승인 번호','30418827']],ok:'이미지 저장',done:'영수증을 사진첩에 저장했습니다.'})}],
+  [/^이미지 저장$/,function(P){toast('거래 확인증을 사진첩에 저장했습니다.')}],
+  [/^(1원 다시 보내기|인증번호 다시 받기)$/,function(P,e){toast(/1원/.test(txt(e))?'1원을 다시 보냈습니다. 입금자명을 확인해 주세요.':'인증번호를 다시 보냈습니다.')}],
+  [/^업데이트$/,function(P){toast('최신 버전(2.4.1)으로 업데이트했습니다.');setTimeout(function(){go('P-007',{replace:true,kind:'fade'})},1200)}],
+  [/^중도 해지$/,function(P){ask(P,{icon:'!',warn:1,title:'적금을 중도 해지하시겠습니까?',body:'만기 전에 해지하면 약정 금리 대신 중도 해지 금리가 적용됩니다.',rows:[['납입 원금','105,000원'],['중도 해지 이자 (연 0.5%)','43원'],['받으실 금액','105,043원']],ok:'해지하기',done:'적금 해지가 접수되었습니다. 105,043원이 머니로 입금됩니다.'})}],
+  [/^납입 금액 변경$/,function(P){sheet(P,{title:'하루 납입 금액을 선택해 주세요.',body:'변경한 금액은 다음 납입일부터 적용됩니다.',cur:'5,000원',items:['1,000원','3,000원','5,000원','10,000원','30,000원','50,000원'],onPick:function(it){toast('하루 납입 금액을 '+it+'으로 변경했습니다.')}})}],
+  [/^해지$/,function(P){ask(P,{icon:'!',warn:1,title:'안심 보험을 해지하시겠습니까?',body:'해지하면 그 즉시 보장이 종료되며, 이번 달 보험료는 환급되지 않습니다.',ok:'해지하기',done:'보험 해지가 접수되었습니다.'})}],
+  [/^보험금 청구$/,function(P){sheet(P,{title:'보험금 청구',body:'잘못 보낸 송금 내역을 선택해 주세요.',items:[{t:'박준호 님에게 송금',s:'2026.12.19 09:10',r:'20,000원'},{t:'국민은행 482102-**-***756',s:'2026.12.12 18:42',r:'150,000원'},{t:'이서연 님에게 송금',s:'2026.12.03 12:05',r:'35,000원'}],onPick:function(it){ask(P,{title:'이 송금 건으로 청구하시겠습니까?',rows:[['송금 내역',it.t],['송금 금액',it.r],['처리 기간','영업일 기준 3일 이내']],ok:'청구하기',done:'보험금 청구가 접수되었습니다.'})}})}],
+  [/^받기$/,function(P,e){if(e._got)return;e._got=1;var p=e.querySelector('p');p.textContent='받음';e.style.opacity=.45;burst(P,e,{n:12});toast('쿠폰을 받았습니다. 쿠폰함에서 확인하실 수 있습니다.')}],
+  [/^법정대리인 동의$/,function(P){sheet(P,{title:'법정대리인 동의 요청',body:'법정대리인의 휴대폰으로 동의 요청 문자를 보냅니다.',input:{ph:'법정대리인 휴대폰 번호',num:1,max:11},ok:'요청 보내기',onOk:function(v){if(v.replace(/\D/g,'').length<10){toast('휴대폰 번호를 확인해 주세요.');return false}},done:'동의 요청 문자를 보냈습니다.'})}],
+  [/^설정으로 이동$/,function(P){ask(P,{title:'기기 설정으로 이동하시겠습니까?',body:'설정 > 애플리케이션 > PTPAY > 권한에서 위치를 허용해 주세요.',ok:'설정 열기',done:'위치 권한이 허용되면 도착 인증을 다시 시도해 주세요.'})}],
+  [/^적용$/,function(P){toast('최소 결제 금액 5,000원 이상일 때 사용하실 수 있습니다.')}],
+  [/^도착 인정 범위/,function(P,e){var p=$$('p',e).filter(function(x){return /반경/.test(txt(x))})[0];sheet(P,{title:'도착 인정 범위를 선택해 주세요.',body:'약속 장소에서 선택한 거리 안에 들어오면 도착으로 인정됩니다.',cur:p?txt(p):'',items:[{t:'장소 반경 50m',s:'건물 입구까지 와야 인정됩니다.'},{t:'장소 반경 100m',s:'가장 많이 사용하는 범위입니다.'},{t:'장소 반경 200m',s:'넓은 공원·광장에 적합합니다.'},{t:'장소 반경 300m',s:'주차 후 이동이 필요한 장소에 적합합니다.'}],onPick:function(it){if(p){p.style.width='max-content';var w0=mw(p);setText(p,it.t);var d=mw(p)-w0;if(/px$/.test(p.style.left)&&d)p.style.left=(px(p,'left')-d)+'px'}}})}],
+  [/^지도에서 선택$/,function(P,e){var p=e.querySelector('p');sheet(P,{title:'약속 장소를 선택해 주세요.',body:'강남역 주변 검색 결과',items:PLACES,onPick:function(it){p.textContent=it.t;p.style.color='#1f1f1f'}})}],
+  [/^받는 분에게 표시/,function(P,e){var ps=$$('p',e),p=ps[ps.length-1];sheet(P,{title:'받는 분에게 표시할 이름',input:{value:txt(p),max:10,help:'받는 분의 내역에 표시되는 이름입니다. 최대 10자까지 입력하실 수 있습니다.'},ok:'확인',onOk:function(v){if(!v){toast('이름을 입력해 주세요.');return false}p.style.width='max-content';var w0=mw(p);setText(p,v);var d=mw(p)-w0;if(d&&px(p,'left')>100)p.style.left=(px(p,'left')-d)+'px'}})}],
+  [/^(6자리 입력|123456)\d\d:\d\d$/,function(P,e){var p=e.querySelector('p');if(e._inp)return e._inp.focus();var i=el('input');i.className='fld';i.inputMode='numeric';i.maxLength=6;i.placeholder='6자리 입력';if(/^\d+$/.test(txt(p)))i.value=txt(p);i.style.cssText='position:absolute;left:'+px(p,'left')+'px;top:0;width:'+(px(e,'width')-px(p,'left')-70)+'px;height:'+px(e,'height')+'px;font-size:'+p.style.fontSize+';font-weight:'+p.style.fontWeight+';letter-spacing:2px;color:#1f1f1f';e.replaceChild(i,p);e._inp=i;i.focus();i.addEventListener('input',function(){i.value=i.value.replace(/\D/g,'');if(i.value.length===6){i.blur();toast('인증번호를 확인했습니다.')}})}],
+  [/^선택$/,function(P,e){var p=e.querySelector('p');sheet(P,{title:'거래 목적을 선택해 주세요.',items:['생활비 결제','가족·지인 송금','저축·투자','모임 회비 관리','사업 자금'],cur:txt(p),onPick:function(it){p.textContent=it;p.style.color='#1f1f1f'}})}],
+  [/^0 \/ 3$|^[123] \/ 3$/,function(P,e){var p=$$('p',e)[0],n=+txt(p)[0];if(n>=3){toast('사진은 최대 3장까지 첨부하실 수 있습니다.');return}
+    sheet(P,{title:'사진 첨부',items:[{t:'사진 촬영',s:'카메라로 바로 촬영합니다.',ic:'◉'},{t:'앨범에서 선택',s:'저장된 사진에서 선택합니다.',ic:'▦'}],onPick:function(){var t=el('div'),g=['linear-gradient(160deg,#f7f3ea,#e3dccb)','linear-gradient(160deg,#eaf1f7,#cbd7e3)','linear-gradient(160deg,#f1eaf7,#d9cbe3)'][n];t.style.cssText='left:'+px(e,'left')+'px;top:'+px(e,'top')+'px;width:72px;height:72px;border-radius:12px;background:'+g+';box-shadow:inset 0 0 0 1px #d9d9d9;overflow:hidden';
+      t.innerHTML='<div style="left:14px;top:14px;width:44px;height:3px;background:rgba(0,0,0,.28);border-radius:2px"></div><div style="left:14px;top:24px;width:30px;height:3px;background:rgba(0,0,0,.18);border-radius:2px"></div><div style="left:14px;top:34px;width:38px;height:3px;background:rgba(0,0,0,.18);border-radius:2px"></div><div style="left:14px;top:52px;width:44px;height:5px;background:rgba(0,0,0,.4);border-radius:2px"></div><div data-rm="1" style="left:50px;top:4px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.55)"><p style="left:5px;top:1px;font-size:13px;line-height:1.2;color:#fff">×</p></div>';
+      e.parentNode.insertBefore(t,e);e.style.left=(px(e,'left')+80)+'px';setText(p,(n+1)+' / 3');t.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:220,easing:EASE});
+      var rm=t.querySelector('[data-rm]');rm.setAttribute('data-act','1');rm._act=function(){var l=px(t,'left');[].forEach.call(e.parentNode.children,function(s){if(s.style&&px(s,'top')===px(t,'top')&&px(s,'left')>l)s.style.left=(px(s,'left')-80)+'px'});t.remove();setText(p,(+txt(p)[0]-1)+' / 3')}}})}],
+  [/^카카오톡$/,function(P){history.back();setTimeout(function(){toast('카카오톡으로 공유 화면을 열었습니다.')},350)}],[/^문자$/,function(P){history.back();setTimeout(function(){toast('문자 메시지에 링크를 붙여 넣었습니다.')},350)}],[/^링크 복사$/,function(P){try{navigator.clipboard&&navigator.clipboard.writeText('https://pt-pay.vercel.app/app/P-114.html')}catch(x){}history.back();setTimeout(function(){toast('링크를 복사했습니다.')},350)}],[/^더보기$/,function(P){if(!P.ov)return;if(navigator.share)navigator.share({title:'PTPAY',url:'https://pt-pay.vercel.app/app/P-114.html'}).catch(function(){});else toast('공유할 수 있는 앱이 없습니다.')}],
+  [/^초기화$/,function(P){$$('div',P.scr).forEach(function(c){if(c._seg&&c.children[0]&&c.children[0]._sel)c.children[0]._sel()});toast('조회 조건을 초기화했습니다.')}],
+  [/^전화 상담/,function(P){ask(P,{title:'고객센터로 전화를 연결하시겠습니까?',body:'1588-0000\n평일 09:00 ~ 18:00 (점심 12:00 ~ 13:00)',ok:'전화 연결',onOk:function(){setTimeout(function(){location.href='tel:15880000'},300)}})}],
+  [/^Q(충전|송금|약속|공개|결제)/,function(P,e){
+    if(e._open){grow(e,-e._open);e._ans.remove();e._open=0;if(e._chev)e._chev.style.transform='';return}
+    var q=txt(e),a=(FAQ.filter(function(f){return f[0].test(q)})[0]||[0,'자세한 내용은 1:1 문의로 남겨 주시면 영업일 기준 1일 안에 답변드립니다.'])[1];
+    var qp=$$('p',e).sort(function(x,y){return px(y,'top')-px(x,'top')})[0],l=px(qp,'left'),t=px(e,'height');
+    var b=el('div');b.style.cssText='left:'+l+'px;top:'+t+'px;width:'+(px(e,'width')-l-8)+'px;background:#eef0f3;border-radius:12px';b.innerHTML='<div class="fl" style="padding:14px 16px"><p style="'+T2+'">'+esc(a)+'</p></div>';
+    e.style.overflow='visible';e.appendChild(b);var h=Math.ceil(mh(b.firstChild));b.style.height=h+'px';e._ans=b;e._open=h+16;grow(e,h+16);
+    e._chev=$$('i',e).filter(function(i){return px(i,'left')>px(e,'width')*.85})[0];if(e._chev){e._chev.style.transition='transform .2s';e._chev.style.transform='rotate(180deg)'}
+    b.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'translateY(0)'}],{duration:RM?1:200});
+  }]
+ ],
+ 'P-077':[[/^(충전·출금|송금|결제|약속 머니)$/,function(P,e){S.faq=txt(e);go('P-128')}]],
+ 'P-027':[[/(JPY|EUR|CNY|VND|USD)/,function(P,e){var m=/(JPY|EUR|CNY|VND|USD)/.exec(txt(e));S.cur={code:m[1],name:CUR[m[1]].name,rate:CUR[m[1]].rate,disp:CUR[m[1]].disp,sym:CUR[m[1]].sym};save();go('P-028')}]],
+ 'P-030':[[/(JPY|EUR|USD)/,'P-104']],
+ 'P-062':[[/^변경$/,pickPerson],[/^쿠폰 선물$/,null]],'P-107':[[/^변경$/,pickPerson]],'P-118':[[/^변경$/,pickPerson]],
+ 'P-073':[[/^변경$/,function(P){sheet(P,{title:'주 계좌를 선택해 주세요.',body:'주 계좌는 충전과 출금에 기본으로 사용됩니다.',cur:0,items:[{t:'하나은행 391-910482-33107',s:'현재 주 계좌',ic:'하',bg:'#d9f2ec'},{t:'국민은행 482102-04-193756',s:'2026.11.02 연결',ic:'국',bg:'#fff0c2'}],onPick:function(it,k){toast(k?'주 계좌를 국민은행 3756으로 변경했습니다.':'이미 주 계좌로 사용 중입니다.')}})}],
+          [/^삭제$/,function(P,e){ask(P,{icon:'!',warn:1,title:'국민은행 계좌 연결을 해제하시겠습니까?',body:'해제 후에도 언제든 다시 연결하실 수 있습니다.',rows:[['계좌','국민은행 482102-04-193756']],ok:'연결 해제',onOk:function(){var r=rowOf(e,P);r.animate([{opacity:1},{opacity:0}],{duration:200}).onfinish=function(){r.style.display='none';var c=findP(P.scr,/^2$/);if(c)setText(c,'1')}},done:'국민은행 계좌 연결을 해제했습니다.'})}]],
+ 'P-066':[[/^\d{1,2}$/,function(P,e){var d=+txt(e);toast(d>21?'출석은 당일에만 하실 수 있습니다.':'지난 날짜는 출석하실 수 없습니다.')}]],
+ 'P-142':[[/^연락처$/,'P-017']],'P-094':[[/^지난 약속$/,'P-113']],'P-144':[[/^스캔하기$/,'P-023'],[/^내 코드$/,'P-026']]
+};
+function pickPerson(P,e){var r=e.closest('div[style*="border-radius"]'),box=r&&r.parentNode,ps=box?$$('p',box):[];var nm=ps.filter(function(p){return PEOPLE.some(function(x){return x.t===txt(p)})})[0];
+  sheet(P,{title:'받는 분을 선택해 주세요.',cur:nm?txt(nm):'',items:PEOPLE,onPick:function(it){if(nm){$$('p',P.scr).forEach(function(p){if(txt(p)===txt(nm)&&p!==nm)setText(p,it.t)});setText(nm,it.t)}}})}
+function wire(P){
+  var SEL='[data-go],[data-back],[data-act],[data-key]',root=P.ov?P.scr:P.el,rules=(WIRE[P.id]||[]).concat(WIRE['*']);
+  function live(e){return e.closest(SEL)||e.querySelector(SEL+',.fld,.sw')}
+  function bind(e,strict){
+    if(!e||e._w||live(e)||e.closest('.fl'))return;var t=txt(e),r=null;
+    rules.some(function(x){if(x[0].test(t)){r=x;return true}});if(!r||r[1]===null)return;
+    e._w=1;e.style.setProperty('--ps',px(e,'width')>200?.985:.96);
+    if(typeof r[1]==='string'){e.setAttribute('data-go',r[1]);return}
+    e.setAttribute('data-act','1');e._act=function(){r[1](P,e)};
+  }
+  $$('div,i',root).forEach(function(e){
+    var w=px(e,'width'),h=px(e,'height'),bg=e.style.background||'';
+    if(e.tagName==='I'&&w>=8&&w<=24&&h>=8&&h<=24&&/url\(/.test(bg)){var par=e.parentNode,pw=px(par,'width');if(pw>=200&&px(e,'left')>pw*.85&&par.querySelector('p')&&px(par,'height')>=36&&px(par,'height')<=130)bind(par)}
+  });
+  $$('div',root).forEach(function(e){
+    var w=px(e,'width'),h=px(e,'height');if(!e.querySelector('p')||h<24||h>200||w<36)return;
+    if($$('p',e).length<=4&&!e.querySelector(':scope div div div'))bind(e);
+  });
+  $$('p',root).forEach(function(p){if(/^(변경|삭제|초기화|더보기)$/.test(txt(p))){var b=p.parentNode;bind(px(b,'height')<=48&&$$('p',b).length===1?b:p)}});
+  /* 이미 고른 쪽 탭은 그대로 두고, 다른 화면으로 가는 탭만 연결 */
+  $$('[data-tabs]',root).forEach(function(g){[].forEach.call(g.children,function(k){if(k.querySelector&&k.querySelector('p'))bind(k)})});
+}
+SCR['P-128']=function(P){var s0=P.onShow;P.onShow=function(){s0&&s0();if(S.faq){var k=S.faq;S.faq=null;$$('div',P.scr).forEach(function(c){if(c._sel&&txt(c)===k)c._sel()})}}};
+/* 참여자 초대: 연락처를 누르면 선택·해제 */
+SCR['P-040']=function(P){
+  var rows=[];$$('p',P.scr).forEach(function(p){if(/^010-/.test(txt(p))){var r=p.parentNode;while(r.parentNode!==P.scr&&px(r,'width')<300)r=r.parentNode;if(rows.indexOf(r)<0)rows.push(r)}});
+  function mark(r){return $$('div,i',r).filter(function(x){var w=px(x,'width');return w>=18&&w<=28&&Math.abs(w-px(x,'height'))<1&&absLeft(x,r)>px(r,'width')*.8})[0]}
+  var on=null,off=null;rows.forEach(function(r){var m=mark(r);if(!m)return;r._m=m;r._on=/28, 35, 64|1c2340|url\(/i.test(m.style.background)||!!m.querySelector('i,div');if(r._on&&!on)on=m.cloneNode(true);if(!r._on&&!off)off=m.cloneNode(true)});
+  if(!on||!off)return;var cnt=findP(P.scr,/^\d명 선택$/);
+  rows.forEach(function(r){if(!r._m)return;r.setAttribute('data-act','1');r.style.setProperty('--ps',.985);r._act=function(){r._on=!r._on;var n=(r._on?on:off).cloneNode(true);n.style.left=r._m.style.left;n.style.top=r._m.style.top;r._m.parentNode.replaceChild(n,r._m);r._m=n;n.animate([{transform:'scale(.7)'},{transform:'scale(1)'}],{duration:180,easing:EASE});buzz(6);
+    if(cnt){cnt.style.width='max-content';var w0=mw(cnt);setText(cnt,rows.filter(function(x){return x._on}).length+'명 선택');var d=mw(cnt)-w0;if(d&&px(cnt,'left')>200)cnt.style.left=(px(cnt,'left')-d)+'px'}}});
+};
+
+window.PTPAY={go:go,toast:toast,state:function(){return S},top:top,_mk:function(P,g){return mkFilter(P,g)}};
 })();
