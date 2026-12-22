@@ -71,7 +71,7 @@ F['조회 기간']=async t=>{
   await t.at('P-069');await t.tap('2026년 12월');await t.w(700);await t.tap(/^18$/);await t.w(200);await t.tap(/^(선택|확인|적용|선택 완료)$/).catch(()=>{});await t.w(900);t.ok(await t.rows()===2,'12월 18일 2건: '+await t.rows());
 };
 F['모금 지출·정산']=async t=>{
-  await t.at('P-048');await t.fill(0,'다과 구입');await t.fill(1,'999999');await t.cta();await t.w(300);t.ok(/남은 금액/.test(await t.toast()),'한도 초과 막음');await t.fill(1,'30000');await t.cta();await t.w(300);t.ok(/영수증/.test(await t.toast()),'영수증 없으면 막음');
+  await t.at('P-048');await t.fill(0,'다과 구입');await t.fill(1,'999999');await t.cta();await t.on('P-155');t.ok(await t.has(/^남은 금액\(220,000원\)보다/)&&await t.p.locator('.pg:not(.off) .fld').first().inputValue()==='다과 구입','한도 초과 → 등록 실패 화면에 입력값 유지');await t.shot('지출실패');await t.fill(1,'999999');await t.cta();await t.w(300);t.ok(await t.id()==='P-155','그대로 다시 등록하면 막음');await t.at('P-048');await t.fill(0,'다과 구입');await t.fill(1,'30000');await t.cta();await t.w(300);t.ok(/영수증/.test(await t.toast()),'영수증 없으면 막음');
   await t.tap(/^0 \/ 3$/);await t.w(900);if(await t.id()==='P-048'&&!await t.has(/^[1-3] \/ 3$/)){await t.tap(/^(카메라|사진|앨범|촬영|갤러리)/).catch(()=>{});await t.w(900)}await t.shot('영수증');
   if(await t.has(/^[1-3] \/ 3$/)||await t.id()!=='P-048'){await t.cta();await t.w(900);t.ok(await t.id()==='P-046'&&await t.has(/^다과 구입$/),'지출 등록 '+await t.id())}else t.ok(0,'영수증 첨부 안 됨 '+(await t.txts()).slice(-12).join('/'));
   await t.shot('지출장부');const b=(await t.st()).bal;await t.at('P-115');await t.cta();await t.w(900);const s=await t.st();t.ok(await t.id()==='P-046'&&s.bal>b,'정산 '+b+' → '+s.bal);await t.shot('정산');
@@ -101,7 +101,38 @@ F['탈퇴 완료·확인증']=async t=>{
   await t.at('P-089',{bal:0,meets:[],nw:1});await t.cta();await t.w(400);t.ok(await t.id()==='P-089'&&/확인해 주세요/.test(await t.toast()),'확인 전 막음');await t.tap(/^안내 사항을 모두 확인/);await t.cta();await t.w(900);t.ok(await t.id()==='P-001'||await t.id()==='P-002','탈퇴 후 '+await t.id());
   await t.at('P-013');await t.tap('+1만');await t.tap('다음');await t.w(800);await t.pin();await t.w(1500);await t.at('P-069');await t.tap('머니 충전');await t.on('P-071');await t.tap('영수증 저장');await t.w(900);t.ok(await t.id()==='P-105'||/저장/.test(await t.toast()),'영수증 '+await t.id());await t.shot('확인증');
 };
-F['미션·신청 안내']=async t=>{await t.at('P-194');await t.tap('자동충전 설정');await t.on('P-016');await t.at('P-194');await t.tap('계좌 2개 연결');await t.on('P-074');t.ok(1,'미션 이동');await t.at('P-060');t.ok(1,'카드 신청 '+await t.id());await t.at('P-057');await t.shot('상품홈')};
+F['미션·신청 안내']=async t=>{await t.at('P-194');await t.tap('자동충전 설정');await t.on('P-016');t.ok(1,'미션 이동');await t.at('P-060');t.ok(1,'카드 신청 '+await t.id());await t.at('P-057');await t.shot('상품홈')};
+F['새 회원 화면']=async t=>{
+  await t.at('P-085');await t.w(400);await t.at('P-007');t.ok(await t.has(/^1,000$/),'홈 보유 머니');await t.shot('새회원홈');await t.at('P-069');t.ok(!await t.has(/^GS25/),'예시 내역 없음');
+  await t.at('P-066');await t.tap('오늘 출석하고 10머니 받기');await t.w(500);const s=await t.st();t.ok(s.bal===1010&&s.attN===1,'새 회원 출석 '+s.bal);
+};
+F['착오송금 반환']=async t=>{
+  await t.at('P-069');await t.tap('이서연');await t.on('P-022');await t.shot('송금상세');await t.tap('착오송금 반환 신청');await t.on('P-101');t.ok(await t.has(/^이\*연 \(010-\*\*\*\*-1234\)$/)&&await t.has(/^30,000원$/),'보낸 분과 금액 이어짐');await t.tap('중복 송금');await t.shot('반환신청');await t.cta();await t.on('P-102');await t.w(400);t.ok(await t.has(/^이\*연 님에게 30,000원$/)&&await t.has(/^박\*호 님에게/),'신청 내역 맨 위에 추가');await t.shot('반환내역');
+  await t.p.goBack();await t.on('P-022');t.ok(await t.has(/^착오송금 반환 신청 내역$/),'송금 상세에 신청됨 표시');await t.tap('착오송금 반환 신청 내역');await t.on('P-102');t.ok((await t.st()).rets.length===1,'중복 신청 없음');
+};
+F['모금 더보기·신고']=async t=>{
+  await t.at('P-046');await t.lab('모금 더보기');await t.w(500);await t.shot('더보기');await t.tap('모금 정산');await t.on('P-115');t.ok(1,'정산으로 이동');await t.at('P-046');await t.lab('모금 더보기');await t.w(500);await t.tap('지출 등록');await t.on('P-048');t.ok(1,'지출 등록으로 이동');
+  await t.at('P-044');await t.tap('반려동물 보호소 후원');await t.w(500);await t.shot('공개모금');await t.tap('모금 신고');await t.on('P-116');await t.cta();await t.w(300);t.ok(await t.id()==='P-116','빈 신고 막음');await t.fill(0,'증빙이 맞지 않습니다.');await t.cta();await t.on('P-044');await t.w(400);t.ok(/접수/.test(await t.toast()),'신고 접수');await t.tap('반려동물 보호소 후원');await t.w(500);await t.tap('모금 신고');await t.w(700);t.ok(await t.id()==='P-044'&&/이미 신고/.test(await t.toast()),'중복 신고 막음');
+  await t.at('P-114');await t.shot('공개장부');await t.lab('모금 더보기');await t.w(500);await t.tap('모금 신고');await t.on('P-116');await t.fill(0,'지출이 의심됩니다.');await t.cta();await t.on('P-114');t.ok(1,'공개 장부에서 신고 후 돌아옴');
+};
+F['일정·보내기 실패']=async t=>{
+  await t.at('P-050');await t.shot('장부');await t.lab('경조사 일정');await t.on('P-119');await t.shot('일정');await t.cta();await t.w(500);await t.fill(0,'이서연 결혼');await t.tap('날짜 선택');await t.w(900);await t.shot('일정날짜');await t.tap(/^30$/);await t.w(200);await t.tap(/^(선택|확인|적용|선택 완료)$/).catch(()=>{});await t.w(900);t.ok(await t.has(/^이서연 결혼$/)&&await t.has(/^3$/)&&await t.has(/^2026\.12\.30 \(수\)$/),'일정 추가 '+await t.toast());await t.shot('일정추가');
+  await t.tap('이서연 결혼');await t.w(500);await t.tap('삭제');await t.w(700);t.ok(!await t.has(/^이서연 결혼$/)&&await t.has(/^2$/),'일정 삭제');
+  await t.at('P-051');await t.fill(0,'정하늘');const b=(await t.st()).bal;await t.cta();await t.on('P-156');t.ok((await t.st()).bal===b,'미가입자에게는 보내지지 않음');await t.shot('보내기실패');await t.tap('링크와 함께 보내기');await t.on('P-050');await t.w(400);t.ok((await t.st()).bal===b-100000&&await t.has(/^정하늘 결혼$/),'초대 링크와 함께 보냄');await t.shot('링크보냄');
+};
+F['인증 실패']=async t=>{const key=async s=>{for(const k of s){await t.p.locator('.pg:not(.off) [data-key="'+k+'"]').last().click();await t.w(80)}};
+  await t.at('P-004');await t.fill(1,'759901-1');await t.cta();await t.on('P-130');t.ok(await t.has(/남은 횟수 4회/)&&await t.p.locator('.pg:not(.off) .fld').nth(1).inputValue()==='759901-1','정보 불일치');await t.shot('정보불일치');await t.cta();await t.w(300);t.ok(await t.id()==='P-130','고치지 않으면 막음');await t.fill(1,'750101-1');await t.cta();await t.on('P-004');t.ok(await t.p.locator('.pg:not(.off) .fld').nth(1).inputValue()==='750101-1','고친 값 유지');
+  await t.fill(3,'000000');await t.cta();await t.on('P-131');await t.shot('인증번호오류');await t.cta();await t.w(300);t.ok(await t.id()==='P-131','틀린 번호 막음');await t.fill(1,'482913');await t.cta();await t.on('P-081');t.ok(1,'맞는 번호로 다음');
+  await t.lab('플래시');await t.w(300);await t.shot('플래시');await t.cta();await t.on('P-132');await t.shot('인식실패');await t.tap('다시 촬영');await t.on('P-081');await t.cta();await t.on('P-082');t.ok(1,'플래시를 끄고 다시 촬영');
+  await t.fill(1,'751340-1');await t.agree();await t.cta();await t.on('P-133');await t.shot('진위실패');await t.at('P-082');await t.agree();await t.cta();await t.w(900);t.ok(await t.id()==='P-083','정상 정보는 다음 '+await t.id());
+  await key('0000');await t.on('P-134');await t.shot('1원실패');await key('0000');await t.w(700);t.ok(await t.has(/남은 횟수 1회/),'남은 횟수 줄어듦');await key('3815');await t.on('P-005');t.ok(1,'맞는 번호로 비밀번호 설정');
+};
+F['새 회원 빈 화면']=async t=>{await t.at('P-085');await t.w(400);await t.at('P-102');t.ok(await t.has(/반환을 신청한 내역이 없습니다/),'반환 내역 없음');await t.shot('새반환');await t.at('P-119');t.ok(await t.has(/등록한 일정이 없습니다/)&&await t.has(/^0$/),'일정 없음');await t.shot('새일정');
+  await t.at('P-013');await t.tap('변경');await t.on('P-164');t.ok(!await t.has(/^국민은행/),'충전 계좌는 연결한 1개만');await t.shot('새계좌');await t.tap(/^하나은행 3107$/);await t.w(700);t.ok(await t.id()==='P-013','고르면 충전 화면으로 '+await t.id());await t.at('P-017');t.ok(await t.has(/^내 연락처$/),'최근 보낸 사람 대신 연락처');await t.shot('새송금');await t.at('P-052');await t.shot('새기록');await t.at('P-076');await t.tap('로그인 기기 관리');await t.w(500);t.ok(await t.has(/^로그인된 기기 1대$/)&&!await t.has(/iPad/),'로그인 기기 1대')};
+F['계좌 선택']=async t=>{const b3=[{n:'하나은행',l:'3107'},{n:'국민은행',l:'3756'},{n:'신한은행',l:'5126'},{n:'카카오뱅크',l:'7777',m:'333-***-**7777'}];
+  await t.at('P-013');await t.tap('변경');await t.on('P-164');t.ok(await t.has(/^국민은행 3756$/)&&!await t.has(/^신한은행/),'연결한 2개만');await t.shot('계좌2');await t.tap('국민은행 3756');await t.w(900);t.ok(await t.id()==='P-013'&&await t.has(/^국민은행/)&&await t.has(/680,000/),'국민은행으로 바뀜');
+  await t.at('P-013',{banks:b3});await t.tap('변경');await t.on('P-164');await t.shot('계좌4');await t.tap('카카오뱅크 7777');await t.w(900);t.ok(await t.id()==='P-013'&&await t.has(/^카카오뱅크/),'추가한 계좌로 바뀜');await t.at('P-014');await t.shot('계좌전체');
+};
 (async()=>{const b=await chromium.launch(),names=Object.keys(F).filter(k=>k.includes(only));let bad=0;
 const res=await Promise.all(names.map(async k=>{const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true,deviceScaleFactor:1.5}),p=await c.newPage(),out=[],errs=[];p.on('pageerror',e=>errs.push(e.message));let last=null;
   const pt=(re,nth)=>p.evaluate(([s,rx,nth])=>{const r=document.querySelector('#stage .ov')||document.querySelector('.pg:not(.off)'),R=rx&&new RegExp(s);const f=x=>[...x.querySelectorAll('p,span,div,button')].filter(e=>e.getClientRects().length&&(e.tagName!=='DIV'||!e.children.length)).filter(e=>{const v=e.textContent.replace(/\u2060/g,'').trim();return rx?R.test(v):v===s});let L=f(r);if(!L.length)L=f(document.querySelector('#stage'));if(!L.length)return null;const e=L[nth||0].tagName?(L.filter(e=>e.closest('[data-go],[data-act]'))[nth||0]||L[0]):L[0];e.scrollIntoView({block:'center'});const q=e.getBoundingClientRect();return [q.x+q.width/2,q.y+q.height/2]},[re.source||re,!!re.source,nth]);
