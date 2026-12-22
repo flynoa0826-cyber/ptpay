@@ -642,7 +642,7 @@ function amountCtl(P){
   ap._ctl=1;if(sub)sub._ctl=1;
   var col=ap.style.color,scol=sub?sub.style.color:'',st0=sub?txt(sub):'',pre=st0.replace(/[\d,]+(원|P)?$/,''),suf=(/(원|P)$/.exec(st0)||[''])[0];
   var T=tx(f),v=T.amt||0,cta=null,sub2=null;
-  if(f==='charge'&&sub){sub2=sub.cloneNode(true);sub2._ctl=1;sub2.style.top=(px(sub,'top')+20)+'px';sub.parentNode.insertBefore(sub2,sub.nextSibling);sub.parentNode.style.overflow='visible';grow(sub.parentNode,20)}
+  if(f==='charge'&&sub){sub2=sub.cloneNode(true);sub2._ctl=1;sub2.style.top=(px(sub,'top')+24)+'px';sub2.style.fontSize='14px';sub2.style.fontWeight=500;sub2.style.color='#707070';sub.parentNode.insertBefore(sub2,sub.nextSibling);sub.parentNode.style.overflow='visible';grow(sub.parentNode,30)}
   function acc(){return accBal(bankOf(P))}
   function mid(p){p.style.left=((px(p.parentNode,'width')-mw(p))/2)+'px'}
   $$('[data-go]',P.el).forEach(function(e){if(px(e,'height')>=44&&px(e,'width')>=200)cta=e});
@@ -655,8 +655,9 @@ function amountCtl(P){
     if(sub){
       if(full()){setText(sub,'보유 한도 200만원을 모두 채웠습니다.');sub.style.color=scol}
       else if(over()){setText(sub,f==='charge'?(v>acc()?bankOf(P)+' 계좌 잔액이 부족합니다.':'보유 한도 200만원을 넘을 수 없습니다.'):f==='point'?'보유하신 '+fmt(max())+(ptk()==='K'?'마일':'P')+'까지 전환하실 수 있습니다.':'보유 머니가 부족합니다. 현재 '+fmt(S.bal)+'원');sub.style.color='#e5484d'}
-      else{setText(sub,pre+fmt(/후/.test(pre)?S.bal+d.sign*v:S.bal)+suf);sub.style.color=scol}
-      if(sub2){sub2.textContent=full()?'송금하거나 사용하신 뒤 충전하실 수 있습니다.':over()?(v>acc()?'현재 계좌 잔액 '+fmt(acc())+'원':'최대 '+fmt(max())+'원까지 충전하실 수 있습니다.'):'충전 후 계좌 잔액 '+fmt(acc()-v)+'원';sub2.style.color=scol;mid(sub2);mid(sub)}
+      else{setText(sub,(!v&&/후/.test(pre)?'보유 머니 ':pre)+fmt(/후/.test(pre)?S.bal+d.sign*v:S.bal)+suf);sub.style.color=scol}
+      if(sub2){sub2.textContent=full()?'송금하거나 사용하신 뒤 충전하실 수 있습니다.':over()?(v>acc()?'현재 계좌 잔액 '+fmt(acc())+'원':'최대 '+fmt(max())+'원까지 충전하실 수 있습니다.'):(v?'충전 후 계좌 잔액 ':'계좌 잔액 ')+fmt(acc()-v)+'원';mid(sub2)}
+      mid(sub);
     }
     if(cta){var cb=cta;cb.style.background=full()?'#d5d9e0':'#1c2340'}
     T.amt=v;if(f==='charge'||f==='withdraw')T.bank=bankOf(P);save();
