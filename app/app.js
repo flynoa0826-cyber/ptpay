@@ -88,7 +88,12 @@ function grow(node,dh){
 var ACC={'하나은행 3107':'하나은행 391-******-33107','국민은행 3756':'국민은행 482102-**-***756','신한은행 5126':'신한은행 110-***-**5126'};
 var BR=[['하나은행 ***-1234','하나은행 ***-4821'],['하나은행 1234','하나은행 3107'],['국민은행 5678','국민은행 3756'],['신한은행 9012','신한은행 5126'],['끝자리 1234','끝자리 3107'],['끝자리 5678','끝자리 3756'],['끝자리 9012','끝자리 5126'],['제휴 포인트 A','SSG MONEY'],['제휴 포인트 B','NPAY 포인트'],['제휴 마일리지 C','대한항공 마일리지'],['모아편의점','GS25'],['카페 아메리카노 할인 쿠폰','스타벅스 아메리카노 할인 쿠폰'],['제휴 카페 전 매장','스타벅스 전 매장'],['편의점 할인 쿠폰','GS25 할인 쿠폰'],['편의점 1,000원 할인','GS25 1,000원 할인'],['카페 쿠폰 12종','카페 쿠폰 12종']];
 function tokenize(P){
-  var f=P.flow,d=DEF[f],T=[['128,500','bal'],['86,400','used'],['150,000','charged']];
+  var f=P.flow,d=DEF[f],T=[['128,500','bal']];
+  /* 같은 금액이 우연히 다른 뜻으로 쓰인 화면(경조사 150,000원 등)에 섞이지 않게, 값마다 쓰는 화면을 정해 둠 */
+  if(/^P-(007|069|097|170)$/.test(P.id))T.push(['86,400','used']);
+  if(P.id==='P-069')T.push(['150,000','charged']);
+  if(/^P-(007|170)$/.test(P.id))T.push(['38,200','food'],['12,300','dif'],['적게 사용','few'],['원 감소','dn'],['44%','c0'],['25%','c1'],['21%','c2'],['10%','c3']);
+  if(P.id==='P-170')T.push(['총 28건','n28'],['9건','n9'],['17,000','gs'],['식비 · 5회','gn']);
   if(d){T.push([fmt(d.amt),'amt'],[fmt(128500+d.sign*d.amt),'after']);if(f==='send')T.push(['이서연','name'],['010-****-1234','sub'])}
   if(f==='point')T.push(['12,000','pt']);
   if(f==='pay')T.push(['-2,000','disc']);
@@ -112,8 +117,11 @@ function tokenize(P){
     if(t!==s)P.tp.push({n:n,p:p,t:t});
   }
 }
+function payLog(){return (S.log||[]).filter(function(e){return e.f==='pay'})}
 function values(P){
   var f=P.flow,d=DEF[f],t=S.tx&&S.tx.flow===f?S.tx:null,v={bal:fmt(S.bal),used:fmt(S.used||86400),charged:fmt(S.charged||150000),LA:'S',LB:'N',LC:'K'};BR.forEach(function(b,i){v['br'+i]=b[1]});
+  var U=S.used||86400,ex=U-86400,pn=payLog().length,F=38200+ex,df=98700-U;v.food=fmt(F);v.dif=fmt(Math.abs(df));v.few=df>=0?'적게 사용':'더 사용';v.dn=df>=0?'원 감소':'원 증가';
+  [F,21500,17900,8800].forEach(function(a,i){v['c'+i]=(ex?Math.round(a/U*100):[44,25,21,10][i])+'%'});v.n28='총 '+(28+pn)+'건';v.n9=(9+pn)+'건';v.gs=fmt(17000+ex);v.gn='식비 · '+(5+pn)+'회';
   if(d){var a=(t&&t.amt)||d.amt;if(f==='pay'){var dc=S.disc==null?2000:S.disc;a=5600-dc;v.disc='-'+fmt(dc)}v.amt=fmt(a);v.after=fmt(t&&t.done?t.after:Math.max(0,S.bal+d.sign*a));
     var to=(t&&t.to)||{name:'이서연',sub:'010-****-1234'};v.name=to.name;v.sub=to.sub;v.now=(t&&t.at)||nowStr();v.pt=fmt(12000-(t&&t.done&&f==='point'?t.amt:0))}
   return v;
@@ -1619,6 +1627,10 @@ function spendList(P){
     var big=$$('p',P.scr).filter(function(p){return px(p,'fontSize')>=26})[0];if(big)setText(big,fmt(sum));
     $$('p',P.scr).forEach(function(p){var t=txt(p);if(/^전체의 \d+%$/.test(t))setText(p,'전체의 '+PCT[P.id]+'%');else if(t==='이번 달 사용 금액')setText(p,m+'월 사용 금액');else if(/ · \d+회$/.test(t))setText(p,t.replace(/\d+회/,n+'회'))});
   }
+  if(m===12&&/^P-(173|179)$/.test(P.id)){var L=payLog(),k=L.length,ex=(S.used||86400)-86400;if(k){
+    var gsr=rows.filter(function(r){return /GS25/.test(txt(r))})[0]||rows[0],sh=k*69;[].forEach.call(list.children,function(c){c.style.top=(px(c,'top')+sh)+'px'});
+    L.forEach(function(e,i){var r=gsr.cloneNode(true),p=$$('p',r);r.style.top=(i*69)+'px';p[1].textContent=txt(p[1]).replace(/\d\d\.\d\d \d\d:\d\d/,e.at.slice(5));list.appendChild(r);setAt(p[2],'-'+fmt(e.amt)+'원',true);var ln=line.cloneNode(true);ln.style.top=(i*69+68)+'px';list.appendChild(ln)});
+    grow(list,sh);var bs=P.id==='P-173'?[9,38200]:[5,17000];setText(cntP,'거래 '+(bs[0]+k)+'건');$$('p',P.scr).forEach(function(p){var t=txt(p);if(t===fmt(bs[1]))setText(p,fmt(bs[1]+ex));else if(t==='식비 · 5회')setText(p,'식비 · '+(5+k)+'회');else if(t==='전체의 44%')setText(p,'전체의 '+Math.round((38200+ex)/(86400+ex)*100)+'%')})}}
   var ar=$$('i',ttl.parentNode).filter(function(i){return bgUrl(i)}).sort(function(a,b){return px(a,'left')-px(b,'left')});
   ar.forEach(function(a,i){var to=m+(i?1:-1),h=el('div');h.style.cssText='left:'+(px(a,'left')-10)+'px;top:-10px;width:40px;height:40px';ttl.parentNode.style.overflow='visible';ttl.parentNode.appendChild(h);h.setAttribute('data-act','1');h.setAttribute('aria-label',i?'다음 달':'이전 달');
     a.style.opacity=to>12||to<10?.35:1;
