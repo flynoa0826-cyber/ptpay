@@ -57,6 +57,7 @@ body>.scr{visibility:hidden}
 
 /* 입력칸 */
 .fld{border:0;outline:0;background:transparent;font-family:inherit;padding:0;margin:0;line-height:1.4;resize:none;-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none;border-radius:0}
+.fld.otp{letter-spacing:2px}.fld.otp:placeholder-shown{letter-spacing:-.16px}
 .fld::placeholder{color:#8a8a8a}
 
 /* 카드 선택 표시: 검정 50% */

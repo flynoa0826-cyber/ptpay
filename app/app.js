@@ -1139,12 +1139,24 @@ SCR['P-169']=function(P){
 
 
 /* ───── 입력칸: 실제로 글자를 입력 ───── */
+/* 인증번호 칸: 처음부터 실제 입력칸으로 두어 누르면 바로 숫자 키보드가 뜨고, 문자로 온 번호가 자동 제안됨 */
+function otp(b,p){
+  var i=el('input'),t=txt(p),sh=b.style.boxShadow;i.className='fld otp';i.type='text';i.inputMode='numeric';i.pattern='[0-9]*';i.maxLength=6;i.autocomplete='one-time-code';
+  i.setAttribute('aria-label','인증번호 6자리');i.placeholder='6자리 입력';if(/^\d+$/.test(t))i.value=t;
+  i.style.cssText='position:absolute;left:0;top:0;width:'+(px(b,'width')-62)+'px;height:'+px(b,'height')+'px;padding-left:'+px(p,'left')+'px;font-size:'+p.style.fontSize+';font-weight:'+p.style.fontWeight+';color:#1f1f1f';
+  i.addEventListener('focus',function(){b.style.boxShadow='inset 0 0 0 1.5px #1c2340'});
+  i.addEventListener('blur',function(){b.style.boxShadow=sh});
+  i.addEventListener('input',function(){var v=i.value.replace(/\D/g,'');if(v!==i.value)i.value=v;var er=b.nextElementSibling;if(er&&/일치하지 않습니다/.test(txt(er))){er.style.visibility='hidden';sh='inset 0 0 0 1px #d9d9d9'}if(v.length===6){i.blur();toast('인증번호를 확인했습니다.')}});
+  b.addEventListener('click',function(e){if(e.target!==i)i.focus()});
+  b.replaceChild(i,p);b._inp=i;
+}
 function inputs(P){
   $$('div',P.el).forEach(function(b){
     var h=px(b,'height'),w=px(b,'width');
     if(w<120||h<40||!/inset/.test(b.style.boxShadow)||b.hasAttribute('data-go')||b.closest('[data-go]')||b.querySelector('[data-go],div'))return;
     var ps=[].filter.call(b.children,function(c){return c.tagName==='P'});if(!ps.length||ps.length>2)return;
     var p=ps[0],t=txt(p),cnt=ps[1]&&/^\d+ \/ [\d,]+$/.test(txt(ps[1]))?ps[1]:null;
+    if(ps.length===2&&/^(6자리 입력|\d{6})$/.test(t)&&/^\d\d:\d\d$/.test(txt(ps[1]))){otp(b,p);return}
     if(ps.length===2&&!cnt)return;
     if(!/px$/.test(p.style.width)||/선택$|^\d{4}\.\d\d\.\d\d|^\d{4}년/.test(t))return;
     var fs=px(p,'fontSize');if(bgUrl(b)||fs<14||fs>16||px(p,'left')>22||(h>60&&h<=72))return;
@@ -1499,7 +1511,6 @@ var WIRE={
   [/^도착 인정 범위/,function(P,e){var p=$$('p',e).filter(function(x){return /반경/.test(txt(x))})[0];sheet(P,{title:'도착 인정 범위를 선택해 주세요.',body:'약속 장소에서 선택한 거리 안에 들어오면 도착으로 인정됩니다.',cur:p?txt(p):'',items:[{t:'장소 반경 50m',s:'건물 입구까지 와야 인정됩니다.'},{t:'장소 반경 100m',s:'가장 많이 사용하는 범위입니다.'},{t:'장소 반경 200m',s:'넓은 공원·광장에 적합합니다.'},{t:'장소 반경 300m',s:'주차 후 이동이 필요한 장소에 적합합니다.'}],onPick:function(it){if(p){p.style.width='max-content';var w0=mw(p);setText(p,it.t);var d=mw(p)-w0;if(/px$/.test(p.style.left)&&d)p.style.left=(px(p,'left')-d)+'px'}}})}],
   [/^지도에서 선택$/,function(P,e){var p=e.querySelector('p');sheet(P,{title:'약속 장소를 선택해 주세요.',body:'강남역 주변 검색 결과',items:PLACES,onPick:function(it){p.textContent=it.t;p.style.color='#1f1f1f'}})}],
   [/^받는 분에게 표시/,function(P,e){var ps=$$('p',e),p=ps[ps.length-1];sheet(P,{title:'받는 분에게 표시할 이름',input:{value:txt(p),max:10,help:'받는 분의 내역에 표시되는 이름입니다. 최대 10자까지 입력하실 수 있습니다.'},ok:'확인',onOk:function(v){if(!v){toast('이름을 입력해 주세요.');return false}p.style.width='max-content';var w0=mw(p);setText(p,v);var d=mw(p)-w0;if(d&&px(p,'left')>100)p.style.left=(px(p,'left')-d)+'px'}})}],
-  [/^(6자리 입력|123456)\d\d:\d\d$/,function(P,e){var p=e.querySelector('p');if(e._inp)return e._inp.focus();var i=el('input');i.className='fld';i.inputMode='numeric';i.maxLength=6;i.placeholder='6자리 입력';if(/^\d+$/.test(txt(p)))i.value=txt(p);i.style.cssText='position:absolute;left:'+px(p,'left')+'px;top:0;width:'+(px(e,'width')-px(p,'left')-70)+'px;height:'+px(e,'height')+'px;font-size:'+p.style.fontSize+';font-weight:'+p.style.fontWeight+';letter-spacing:2px;color:#1f1f1f';e.replaceChild(i,p);e._inp=i;i.focus();i.addEventListener('input',function(){i.value=i.value.replace(/\D/g,'');if(i.value.length===6){i.blur();toast('인증번호를 확인했습니다.')}})}],
   [/^선택$/,function(P,e){var p=e.querySelector('p');sheet(P,{title:'거래 목적을 선택해 주세요.',items:['생활비 결제','가족·지인 송금','저축·투자','모임 회비 관리','사업 자금'],cur:txt(p),onPick:function(it){p.textContent=it;p.style.color='#1f1f1f'}})}],
   [/^0 \/ 3$|^[123] \/ 3$/,function(P,e){var p=$$('p',e)[0],n=+txt(p)[0];if(n>=3){toast('사진은 최대 3장까지 첨부하실 수 있습니다.');return}
     sheet(P,{title:'사진 첨부',items:[{t:'사진 촬영',s:'카메라로 바로 촬영합니다.',mi:'camera'},{t:'앨범에서 선택',s:'저장된 사진에서 선택합니다.',mi:'album'}],onPick:function(){var t=el('div'),g=['linear-gradient(160deg,#f7f3ea,#e3dccb)','linear-gradient(160deg,#eaf1f7,#cbd7e3)','linear-gradient(160deg,#f1eaf7,#d9cbe3)'][n];t.style.cssText='left:'+px(e,'left')+'px;top:'+px(e,'top')+'px;width:72px;height:72px;border-radius:12px;background:'+g+';box-shadow:inset 0 0 0 1px #d9d9d9;overflow:hidden';
