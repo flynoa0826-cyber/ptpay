@@ -34,7 +34,9 @@ function anim(e,kf,o){
   return new Promise(function(res){var f=function(){var i=anims.indexOf(a);if(i>=0)anims.splice(i,1);try{if(o.keep)a.commitStyles();}catch(e){}try{a.cancel()}catch(e){}res()};a.onfinish=f;a.oncancel=function(){res()}});
 }
 /* 끝난 절차는 뒤로 돌아가지 않음: CLR은 앞 화면을 모두, FIN은 메인·탭 화면 다음부터 지우고 들어감 */
-var CLR={'P-001':1,'P-006':1,'P-085':1},FIN={'P-011':1,'P-021':1,'P-025':1,'P-029':1,'P-033':1,'P-036':1,'P-043':'P-042'},hop=null,sbCut=null,edgeT=0;
+/* 인트로(P-001) 사용 여부. 다시 켤 때는 CLAUDE.md의 '인트로' 항목을 봄 */
+var INTRO=false;
+var CLR={'P-001':1,'P-002':!INTRO,'P-006':1,'P-085':1},FIN={'P-011':1,'P-021':1,'P-025':1,'P-029':1,'P-033':1,'P-036':1,'P-043':'P-042'},hop=null,sbCut=null,edgeT=0;
 function hopTo(id,cur){
   if(!idx)return -1;if(CLR[id])return 0;var j;
   if(ROOT[id]){for(j=0;j<idx;j++)if(stack[j]&&!stack[j].ov&&ROOT[stack[j].id])return -1;return ROOT[cur.id]&&!cur.ov?-1:0}
@@ -330,6 +332,7 @@ function st(id){return {i:idx,id:id}}
 function done(){busy=Math.max(0,busy-1)}
 function go(id,opt){
   opt=opt||{};if(busy)return;
+  if(id==='P-001'&&!INTRO)id='P-002';
   if(id==='P-060'&&prod('card'))id='P-158';/* 이미 카드가 있으면 안내가 있는 신청 화면으로 */
   var cur=top(),host=hostOf(cur),j;
   if(COMMIT[id])commit(COMMIT[id]);
@@ -1494,7 +1497,7 @@ function boot(){
   var vp=D.querySelector('meta[name=viewport]');if(vp)vp.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
   stage=el('div');stage.id='stage';D.body.appendChild(stage);fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,60)});window.addEventListener('load',fit);window.addEventListener('pageshow',fit);if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(stage);[50,250,800].forEach(function(t){setTimeout(fit,t)});
   var hs=history.state;
-  if(id==='P-001'&&!(hs&&hs.i)){S=fresh();save()}
+  if(id===(INTRO?'P-001':'P-002')&&!(hs&&hs.i)){S=fresh();save()}
   scr.setAttribute('data-title',D.title);cache[boot.n?fileOf(id):id]=scr.cloneNode(true);
   acctRows(id,scr);var ov=splitOv(scr),P=build(id,scr);if(ROOT[id])roots[id]=P;P.ovBase=!!ov;
   idx=(hs&&hs.i)||0;stack[idx]=P;history.replaceState(st(id),'');
