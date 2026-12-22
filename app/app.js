@@ -685,6 +685,15 @@ function amountCtl(P){
   var FULL='보유 한도 200만원을 모두 채워 충전하실 수 없습니다.';
   function full(){return f==='charge'&&S.bal>=2000000}
   function over(){return v>max()}
+  /* 넘치는 금액은 최대 금액으로 맞추고 이유를 안내 */
+  function capMsg(){
+    var m=max(),w=fmt(m);
+    if(f==='point')return m?'보유하신 '+w+(ptk()==='K'?'마일':'P')+'까지 전환하실 수 있습니다.':'전환하실 포인트가 없습니다.';
+    if(f==='charge')return acc()<=0?bankOf(P)+' 계좌에 잔액이 없습니다. 다른 계좌를 선택해 주세요.':acc()<=2000000-S.bal?'계좌 잔액 '+w+'원까지 충전하실 수 있습니다.':'보유 한도까지 '+w+'원 충전하실 수 있습니다.';
+    return m?'보유 머니 '+w+'원까지 '+d.label+'하실 수 있습니다.':'보유 머니가 없습니다. 먼저 충전해 주세요.';
+  }
+  /* 송금은 부족한 만큼 충전하고 이어 가는 창(P-090)이 있어 금액을 그대로 둠 */
+  function put(n){var x=n>max(),big=n>99999999;if(f==='send'){if(!big)v=n}else v=x?max():n;paint();if(x){shake(ap.parentNode);if(f!=='send'||big)toast(capMsg())}}
   function paint(){
     setText(ap,fmt(v));ap.style.color=v?col:'#c4c4c4';if(unit)unit.style.color=v?col:'#c4c4c4';
     if(sub){
@@ -700,13 +709,12 @@ function amountCtl(P){
   P.onKey=function(k){
     var n=k==='del'?Math.floor(v/10):parseInt(String(v)+k,10);
     if(full()&&k!=='del'){shake(ap.parentNode);toast(FULL);return}
-    if(n>(f==='charge'?2000000:99999999)){shake(ap.parentNode);return}
-    v=n;paint();if(over())shake(ap.parentNode);
+    if(k==='del'){v=n;paint()}else put(n);
   };
   $$('p',P.scr).forEach(function(p){
     var t=txt(p),m=/^\+(\d+)만$/.exec(t),c=p.parentNode;
     if(!m&&t!=='전액')return;
-    c.setAttribute('data-act','1');c._act=function(){if(full()){toast(FULL);return}v=m?v+m[1]*10000:max();paint();if(over())shake(ap.parentNode);buzz(6)};
+    c.setAttribute('data-act','1');c._act=function(){if(full()){toast(FULL);return}if(m||max()<=0)put(m?v+m[1]*10000:1);else{v=max();paint()}buzz(6)};
   });
   P.before=function(id,e){
     if(e!==cta)return;
