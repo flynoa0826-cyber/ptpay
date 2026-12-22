@@ -1,4 +1,4 @@
-@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("../assets/fonts/PretendardVariable.woff2") format("woff2-variations")}
+@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("../assets/fonts/PretendardVariable.sub.woff2") format("woff2-variations")}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 html{background:#e9ebef}
@@ -78,3 +78,7 @@ body>.scr{visibility:hidden}
 /* 움직이는 캐릭터: 움직임 줄이기 설정이면 정지 그림 */
 @media (prefers-reduced-motion:reduce){.mo-otter{background-image:url(../assets/motion/otter-poster.webp?v=2)!important}}
 .mo-otter{pointer-events:none}
+
+/* 키보드로 이동할 때만 테두리 표시 */
+[role]:focus{outline:none}
+[role]:focus-visible{outline:2px solid #2563c9;outline-offset:2px}
