@@ -6,7 +6,7 @@ for(const s of path){if(s==='<')await swipe(6);else if(s==='<<')await swipe(6,1)
 else{const k=s.slice(1);const e=p.locator('.pg:not(.off) [data-go="'+k+'"]').last();if(await e.count()&&s[0]==='>'){await e.scrollIntoViewIfNeeded();const r=await e.boundingBox();await p.touchscreen.tap(r.x+r.width/2,r.y+r.height/2)}else await p.evaluate(k=>{const e=document.createElement('div');e.setAttribute('data-go',k);e.style.cssText='position:absolute;left:0;top:0;width:9px;height:9px';const P=[...document.querySelectorAll('.pg:not(.off)')].pop();P.appendChild(e);e.click();e.remove()},k);await p.waitForTimeout(1100)}
 await id(s)}
 const ok=last===want;if(!ok)bad++;console.log((ok?'○ ':'✕ ')+name+' (기대 '+want+', 실제 '+last+')'+(ok&&!process.env.V?'':'\n    '+o.join('\n    ')));await c.close()};
-const J=['P-002','+P-003','+P-004','+P-005','+P-084','+P-085'];
+const J=['P-003','+P-004','+P-005','+P-084','+P-085'];
 await Promise.all([
 run('가입→메인→전체→충전→밀기',[...J,'>P-007','>P-009','>P-013','<'],'P-009'),
 run('가입→메인→전체→충전→밀기(겹침)',[...J,'>P-007','>P-009','>P-013','<<'],'P-009'),
@@ -18,4 +18,4 @@ run('가입→메인→새로고침→밀기',[...J,'>P-007','새로고침','<']
 run('가입→메인→전체→충전→새로고침→밀기',[...J,'>P-007','>P-009','>P-013','새로고침','<'],'P-009'),
 run('가입→메인→전체→충전→밀기 두 번',[...J,'>P-007','>P-009','>P-013','<','<'],'P-009'),
 run('메인→충전→밀기',['P-007','>P-013','<'],'P-007'),
-run('가입 중 밀기',['P-002','+P-003','<'],'P-002'),run('메인→송금 완료→밀기',['P-007','+P-015','+P-019','+P-020','+P-021','<'],'P-007'),run('메인→QR 완료→밀기',['P-007','+P-024','+P-025','<'],'P-007'),run('메인→출금 완료→밀기',['P-007','+P-034','+P-035','+P-036','<'],'P-007'),run('로그아웃→밀기',['P-007','+P-073','+P-074','+P-006','<'],'P-006'),run('로그아웃→메인→밀기',['P-007','+P-073','+P-006','+P-007','<'],'P-007'),run('밀기 겹침(일반)',['P-007','+P-073','+P-074','<<'],'P-073')]);console.log('문제',bad);await b.close()})()
+run('가입 중 밀기',['P-003','+P-004','<'],'P-003'),run('메인→송금 완료→밀기',['P-007','+P-015','+P-019','+P-020','+P-021','<'],'P-007'),run('메인→QR 완료→밀기',['P-007','+P-024','+P-025','<'],'P-007'),run('메인→출금 완료→밀기',['P-007','+P-034','+P-035','+P-036','<'],'P-007'),run('로그아웃→밀기',['P-007','+P-073','+P-074','+P-006','<'],'P-006'),run('로그아웃→메인→밀기',['P-007','+P-073','+P-006','+P-007','<'],'P-007'),run('밀기 겹침(일반)',['P-007','+P-073','+P-074','<<'],'P-073')]);console.log('문제',bad);await b.close()})()

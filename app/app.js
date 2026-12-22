@@ -1497,7 +1497,7 @@ function boot(){
   var vp=D.querySelector('meta[name=viewport]');if(vp)vp.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
   stage=el('div');stage.id='stage';D.body.appendChild(stage);fit();window.addEventListener('resize',fit);window.addEventListener('orientationchange',function(){setTimeout(fit,60)});window.addEventListener('load',fit);window.addEventListener('pageshow',fit);if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);if(window.ResizeObserver)new ResizeObserver(fit).observe(stage);[50,250,800].forEach(function(t){setTimeout(fit,t)});
   var hs=history.state;
-  if(id===(INTRO?'P-001':'P-002')&&!(hs&&hs.i)){S=fresh();save()}
+  if(id==='P-001'&&!(hs&&hs.i)){S=fresh();save()}
   scr.setAttribute('data-title',D.title);cache[boot.n?fileOf(id):id]=scr.cloneNode(true);
   acctRows(id,scr);var ov=splitOv(scr),P=build(id,scr);if(ROOT[id])roots[id]=P;P.ovBase=!!ov;
   idx=(hs&&hs.i)||0;stack[idx]=P;history.replaceState(st(id),'');
