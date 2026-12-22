@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
   const b=await chromium.launch({args:['--no-sandbox']});
   const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const p=await c.newPage();
   const from=+process.argv[2],to=+process.argv[3];const out={};
-  for(let i=from;i<=to;i++){const id='P-'+String(i).padStart(3,'0');
+  for(let i=from;i<=to;i++){const id='P-'+String(i).padStart(3,'0');if(!require('fs').existsSync(__dirname+'/../app/'+id+'.html'))continue;
     await p.goto('http://localhost:8765/app/'+id+'.html');await p.waitForTimeout(550);
     const r=await p.evaluate(()=>{
       const T=e=>(e.textContent||'').replace(/\u2060/g,'').trim().slice(0,24),px=(e,k)=>parseFloat(e.style[k])||0;
