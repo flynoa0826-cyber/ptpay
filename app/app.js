@@ -669,15 +669,23 @@ function pinCtl(P,dots){
   P.onShow=function(){v='';first=null;lock=0;paint();if(two)say(h0,m0)};
   paint();
 }
+/* 충전: 출금 계좌 상자 안에 그 계좌의 현재 잔액을 표시 */
+function balRow(P){
+  var a=findP(P.scr,/은행 [\d*-]{6,}/);if(!a)return null;
+  var box=a.parentNode,card=box.parentNode,h0=px(card,'height'),b=a.cloneNode(true),t=px(a,'top')+22;
+  b._ctl=1;b.style.top=t+'px';b.style.fontWeight=500;b.style.color='#707070';b.textContent='잔액 '+fmt(accBal(bankOf(P)))+'원';box.appendChild(b);box.style.height=(t+14)+'px';
+  var h=t+14+24;grow(card,h-h0);
+  [].forEach.call(card.children,function(c){if(!c.classList.contains('kf'))c.style.top=(h-px(c,'height'))/2+'px'});return b;
+}
 function amountCtl(P){
   var ap=null;$$('p',P.scr).forEach(function(p){if(!ap&&px(p,'fontSize')>=28&&/^[\d,]+$/.test(txt(p)))ap=p});
+  var row=/^P-(013|164)$/.test(P.id)?balRow(P):null;
   if(!ap||!P.flow)return;
   var f=P.flow,d=DEF[f],unit=ap.nextElementSibling,blk=ap.parentNode.parentNode,sub=null;
   $$('p',blk).forEach(function(p){if(!sub&&p!==ap&&p!==unit&&/[\d,]{3,}(원|P)?$/.test(txt(p)))sub=p});
   ap._ctl=1;if(sub)sub._ctl=1;
   var col=ap.style.color,scol=sub?sub.style.color:'',st0=sub?txt(sub):'',pre=st0.replace(/[\d,]+(원|P)?$/,''),suf=(/(원|P)$/.exec(st0)||[''])[0];
-  var T=tx(f),v=T.amt||0,cta=null,sub2=null;
-  if(f==='charge'&&sub){sub2=sub.cloneNode(true);sub2._ctl=1;sub2.style.top=(px(sub,'top')+24)+'px';sub2.style.fontSize='14px';sub2.style.fontWeight=500;sub2.style.color='#707070';sub.parentNode.insertBefore(sub2,sub.nextSibling);sub.parentNode.style.overflow='visible';grow(sub.parentNode,30)}
+  var T=tx(f),v=T.amt||0,cta=null;
   function acc(){return accBal(bankOf(P))}
   function mid(p){p.style.left=((px(p.parentNode,'width')-mw(p))/2)+'px'}
   $$('[data-go]',P.el).forEach(function(e){if(px(e,'height')>=44&&px(e,'width')>=200)cta=e});
@@ -696,11 +704,11 @@ function amountCtl(P){
   function put(n){var x=n>max(),big=n>99999999;if(f==='send'){if(!big)v=n}else v=x?max():n;paint();if(x){shake(ap.parentNode);if(f!=='send'||big)toast(capMsg())}}
   function paint(){
     setText(ap,fmt(v));ap.style.color=v?col:'#c4c4c4';if(unit)unit.style.color=v?col:'#c4c4c4';
+    if(row)row.textContent='잔액 '+fmt(acc())+'원';
     if(sub){
       if(full()){setText(sub,'보유 한도 200만원을 모두 채웠습니다.');sub.style.color=scol}
       else if(over()){setText(sub,f==='charge'?(v>acc()?bankOf(P)+' 계좌 잔액이 부족합니다.':'보유 한도 200만원을 넘을 수 없습니다.'):f==='point'?'보유하신 '+fmt(max())+(ptk()==='K'?'마일':'P')+'까지 전환하실 수 있습니다.':'보유 머니가 부족합니다. 현재 '+fmt(S.bal)+'원');sub.style.color='#e5484d'}
       else{setText(sub,(!v&&/후/.test(pre)?'보유 머니 ':pre)+fmt(/후/.test(pre)?S.bal+d.sign*v:S.bal)+suf);sub.style.color=scol}
-      if(sub2){sub2.textContent=full()?'송금하거나 사용하신 뒤 충전하실 수 있습니다.':over()?(v>acc()?'현재 계좌 잔액 '+fmt(acc())+'원':'최대 '+fmt(max())+'원까지 충전하실 수 있습니다.'):(v?'충전 후 계좌 잔액 ':'계좌 잔액 ')+fmt(acc()-v)+'원';mid(sub2)}
       mid(sub);
     }
     if(cta){var cb=cta;cb.style.background=full()?'#d5d9e0':'#1c2340'}
