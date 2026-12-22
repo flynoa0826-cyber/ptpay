@@ -1,6 +1,6 @@
-const {chromium}=require('/opt/npm-tools/node_modules/playwright');
+const {chromium}=require('playwright');
 (async()=>{
-  const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});
+  const b=await chromium.launch({args:['--no-sandbox']});
   const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const p=await c.newPage();
   const from=+process.argv[2],to=+process.argv[3];const out={};
   for(let i=from;i<=to;i++){const id='P-'+String(i).padStart(3,'0');

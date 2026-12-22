@@ -1,6 +1,6 @@
 // 전 화면: 탭·칩을 하나씩 눌러 글자 겹침 검출
-const {chromium}=require('/opt/npm-tools/node_modules/playwright');
-(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--no-sandbox']});const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,120)));
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--no-sandbox']});const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,120)));
  const from=+process.argv[2],to=+process.argv[3];const out={};
  const overlap=()=>p.evaluate(()=>{const T=e=>e.textContent.replace(/\u2060/g,'').trim();const root=document.querySelector('#stage .ov .ab')||document.querySelector('#stage .pg:not(.off) .scr');if(!root)return ['noroot'];
   const ps=[...root.querySelectorAll('p')].filter(e=>{if(!T(e))return false;const r=e.getBoundingClientRect();if(r.width<4||r.height<4)return false;for(let n=e;n&&n!==root;n=n.parentNode){const s=getComputedStyle(n);if(s.visibility==='hidden'||s.display==='none'||+s.opacity<.05)return false}return true}).map(e=>({e,r:e.getBoundingClientRect()}));
