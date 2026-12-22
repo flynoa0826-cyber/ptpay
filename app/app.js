@@ -1682,7 +1682,7 @@ function consents(P){
   });
   if(!list.length)return;P.consents=list;var bf=P.before;
   P.before=function(id,e){
-    if(e&&px(e,'height')===48&&px(e,'width')>=200&&list.some(function(o){return o.req&&!o.on})){toast('필수 항목에 동의해 주세요.');list.forEach(function(o){if(o.req&&!o.on)shake(o.row)});return false}
+    if(e&&px(e,'height')===48&&px(e,'width')>=200&&/1c2340|28, 35, 64/i.test(e.style.background)&&list.some(function(o){return o.req&&!o.on})){toast('필수 항목에 동의해 주세요.');list.forEach(function(o){if(o.req&&!o.on)shake(o.row)});return false}
     return bf?bf(id,e):undefined};
 }
 /* ───── 카드 전체가 눌리게: 화살표가 있는 줄인데 글자에만 이동이 걸린 경우 ───── */
