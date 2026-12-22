@@ -20,6 +20,13 @@ body>.scr{visibility:hidden}
 .pg-b{padding-bottom:env(safe-area-inset-bottom)}
 .pg-s{touch-action:pan-y;flex:1 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none}
 .pg-s::-webkit-scrollbar{display:none}
+/* 키패드 화면: 한 화면에 고정. 아주 작은 화면(pad-one)만 전체가 함께 스크롤 */
+.pad-fit .pg-s{overflow-y:hidden;touch-action:none}
+.pad-fit .pg-b{touch-action:none}
+.pg.pad-one{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+.pg.pad-one::-webkit-scrollbar{display:none}
+.pad-one .pg-s{flex:none;overflow:hidden;overscroll-behavior:auto}
+.pad-one .pg-t{position:sticky;top:0;z-index:6}
 .pg-z{zoom:var(--z);position:relative}
 .pg-sh{position:absolute;left:0;top:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;z-index:20}
 

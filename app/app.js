@@ -249,13 +249,13 @@ function liveDate(P){
 }
 function mount(P){
   if(P.m)return;P.m=1;
-  [function(){liveDate(P)},function(){widen(P)},respace,loosen,datePick,hotspots,keypad,switches,carousels,inputs,segs,tabs,timers,pageOptions,function(){if(SCR[P.id]&&!P.ovBase)SCR[P.id](P)},function(){if(!P.ovBase)calendar(P)},function(){if(!P.ovBase)consents(P)},function(){gauges(P)},function(){if(!P.ovBase)wire(P)},function(){leading(P)},function(){reflowText(P)},function(){if(!P.tp)tokenize(P)}].forEach(function(f){try{f(P)}catch(e){console.error(P.id,e)}});
+  [function(){liveDate(P)},function(){widen(P)},respace,loosen,datePick,hotspots,keypad,switches,carousels,inputs,segs,tabs,timers,pageOptions,function(){if(SCR[P.id]&&!P.ovBase)SCR[P.id](P)},function(){if(!P.ovBase)calendar(P)},function(){if(!P.ovBase)consents(P)},function(){gauges(P)},function(){if(!P.ovBase)wire(P)},function(){leading(P)},function(){reflowText(P)},function(){if(!P.tp)tokenize(P)},fitPad].forEach(function(f){try{f(P)}catch(e){console.error(P.id,e)}});
 }
 function shown(P){
   try{hydrate(P)}catch(e){console.error(e)}
   try{if(P.id==='P-007')rollMoney(P)}catch(e){console.error(e)}
   try{if(P.id==='P-007')otterLoop(P)}catch(e){console.error(e)}
-  try{P.onShow&&P.onShow()}catch(e){console.error(e)}
+  try{P.onShow&&P.onShow();fitPad(P)}catch(e){console.error(e)}
   if(NOTE&&(NOTE.id===P.id||NOTE.id==='*')){var nt=NOTE.m;NOTE=null;later(P,function(){if(top()!==P)return;if(typeof nt==='string')toast(nt);else ask(P,Object.assign({cancel:'확인'},nt))},300)}
   D.title=P.title||'PTPAY';prefetch(P);
 }
@@ -605,7 +605,42 @@ function keypad(P){
     var ks=[].slice.call(g.children);if(dots||ks.length<4||ks.length>8)return;
     if(ks.every(function(k){return px(k,'width')<=18&&px(k,'width')===px(k,'height')&&/50%/.test(k.style.borderRadius)}))dots=ks;
   });
+  P.kp=pad;
   if(dots)pinCtl(P,dots);else amountCtl(P);
+}
+/* 키패드 화면을 한 화면에 맞춤: 높이가 모자라면 숫자 줄과 위쪽 여백을 줄이고, 위아래가 따로 움직이지 않게 고정 */
+function fitPad(P){
+  var pad=P&&P.kp;if(!pad||!P.bar.contains(pad)||!P.el.isConnected||P.el.style.display==='none')return;
+  var z=stage.clientWidth/W,scr=P.scr,box=pad.parentNode,rows=[].slice.call(pad.children).filter(function(r){return r.querySelector('[data-key]')});
+  if(!rows.length||!P.sc.clientWidth)return;
+  if(!P.kf0)P.kf0={h:px(rows[0],'height'),box:px(box,'height'),pad:px(pad,'height')};
+  var o=P.kf0,after=[].slice.call(box.children).filter(function(c){return c!==pad&&px(c,'top')>=o.pad-1}),last=after[after.length-1];
+  function rowH(h,trim){
+    rows.forEach(function(r,i){r.style.top=i*h+'px';r.style.height=h+'px';
+      [].forEach.call(r.children,function(c){c.style.height=h+'px';[].forEach.call(c.children,function(k){if(!k.classList.contains('kf'))k.style.marginTop=(h-o.h)/2+'px'})})});
+    var d=(o.h-h)*rows.length;pad.style.height=(o.pad-d)+'px';after.forEach(function(c){c.style.marginTop=-d+'px'});box.style.height=(o.box-d-trim)+'px';
+  }
+  /* 위쪽 내용을 위에서부터 덩어리로 나눔 */
+  var bl=[];[].forEach.call(scr.children,function(c){if(c.tagName!=='DIV')return;var ks=[].filter.call(c.children,function(k){return /^(DIV|P)$/.test(k.tagName)&&k.getClientRects().length});(ks.length?ks:[c]).forEach(function(k){k.style.marginTop='';bl.push(k)})});
+  var y1=P.el.scrollTop;rowH(o.h,0);P.el.classList.remove('pad-one');P.el.classList.add('pad-fit');P.sc.scrollTop=0;P.sc.style.height='';scr.style.transform='';
+  var R=scr.getBoundingClientRect(),k=R.width/W,cut=-(parseFloat(scr.style.marginTop)||0);if(!k)return;
+  bl=bl.map(function(e){var r=e.getBoundingClientRect();return {e:e,t:(r.top-R.top)/k-cut,b:(r.bottom-R.top)/k-cut}}).filter(function(b){return b.b>b.t}).sort(function(a,b){return a.t-b.t});
+  if(!bl.length)return;
+  var low=Math.max.apply(null,bl.map(function(b){return b.b})),need=low+8-P.sc.clientHeight/z;
+  if(need<=0)return;
+  var sh=0,n=rows.length,h=o.h-Math.min(10,Math.ceil(need/n));need-=(o.h-h)*n;
+  if(need>0){
+    var edge=0,room=0;bl.forEach(function(b){b.g=Math.max(0,b.t-edge-6);edge=Math.max(edge,b.b);room+=b.g});
+    var q=room?Math.min(1,need/room):0;sh=0;bl.forEach(function(b){sh+=b.g*q;if(sh)b.e.style.marginTop=-sh+'px'});need-=sh;
+  }
+  if(need>.5){var m=Math.min(6,Math.ceil(need/n));h-=m;need-=m*n}
+  var trim=0;if(need>.5&&last){trim=Math.min(8,need);need-=trim}
+  rowH(h,trim);
+  if(need<=.5)return;
+  /* 그래도 모자라면 위쪽 내용을 조금 축소하고, 가로로 돌린 화면처럼 너무 낮으면 전체가 함께 움직이게 함 */
+  var end=low-sh,q2=(end-need)/end;
+  if(q2>=.8){scr.style.transformOrigin='50% '+cut+'px';scr.style.transform='scale('+q2+')';return}
+  P.el.classList.remove('pad-fit');P.el.classList.add('pad-one');P.sc.style.height=(end+8)*z+'px';P.el.scrollTop=y1;
 }
 function pinCtl(P,dots){
   var v='',first=null,lock=0,ON='#1c2340',OFF='#e8e8e8',two=/설정|재설정/.test(P.title)&&P.id!=='P-006';
@@ -1369,7 +1404,7 @@ SCR['P-081']=function(P){
 };
 
 /* ───── 시작 ───── */
-function fit(){stage.style.setProperty('--z',stage.clientWidth/W)}
+function fit(){stage.style.setProperty('--z',stage.clientWidth/W);for(var i in stack)if(stack[i]&&stack[i].kp)fitPad(stack[i])}
 function boot(){
   var scr=D.querySelector('body>.scr'),id=D.body.getAttribute('data-screen');if(!scr)return;
   var vp=D.querySelector('meta[name=viewport]');if(vp)vp.setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
