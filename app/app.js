@@ -99,7 +99,7 @@ function tokenize(P){
   if(/^P-(007|170)$/.test(P.id))T.push(['38,200','food'],['12,300','dif'],['적게 사용','few'],['원 감소','dn'],['44%','c0'],['25%','c1'],['21%','c2'],['10%','c3']);
   if(P.id==='P-170')T.push(['총 28건','n28'],['9건','n9'],['17,000','gs'],['식비 · 5회','gn']);
   if(d){T.push([fmt(d.amt),'amt'],[fmt(128500+d.sign*d.amt),'after']);if(f==='send')T.push(['이서연','name'],['010-****-1234','sub'])}
-  if(f==='point')T.push(['12,000','pt'],['SSG MONEY','ptn']);
+  if(f==='point'&&!P.made)T.push(['12,000','pt'],['SSG MONEY','ptn']);
   if(f==='pay')T.push(['-2,000','disc']);
   BR.forEach(function(b,i){T.push([b[0],'br'+i])});
   var LT=/^P-(031|032|106)$/.test(P.id);
@@ -379,7 +379,7 @@ function openOv(host,ov,id){
   [respace,loosen,inputs,segs,switches].forEach(function(f){try{f(OP)}catch(e){console.error(e)}});
   /* 코드로 만든 창(ask·sheet)은 버튼 동작이 이미 있으므로 선택 항목이나 화면 동작을 다시 걸지 않음 */
   try{if(!ov.made)options(E,box)}catch(e){console.error(e)}
-  try{OP.flow=FLOW[id]||null;tokenize(OP);hydrate(OP)}catch(e){console.error(e)}
+  try{OP.flow=FLOW[id]||null;OP.made=ov.made;tokenize(OP);hydrate(OP)}catch(e){console.error(e)}
   try{if(!ov.made&&SCR[id])SCR[id](OP)}catch(e){console.error(e)}
   try{if(!ov.made){calendar(OP);wire(OP)}}catch(e){console.error(e)}
   D.title=ov.title||D.title;
@@ -1424,7 +1424,7 @@ function ask(P,o){
 function sheet(P,o){
   P=hostOf(P);var m=mk('background:#ffffff;border-radius:20px 20px 0 0;overflow:hidden');
   var items=(o.items||[]).map(function(it,i){var t=typeof it==='string'?it:it.t,s=it.s,on=o.cur!=null&&(o.cur===t||o.cur===i);
-    return '<div class="rw" data-pick="'+i+'" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;margin-top:8px;border-radius:12px;'+(on?'background:#fffaeb;box-shadow:inset 0 0 0 1.5px #1f1f1f':'background:#fff;box-shadow:inset 0 0 0 1px #e4e7eb')+'">'+(it.ic||it.mi?'<div style="flex:none;width:36px;height:36px;border-radius:50%;background:'+(it.bg||'#eef0f3')+' '+(it.img?'url('+it.img+') center/cover':'')+';display:flex;align-items:center;justify-content:center">'+(it.mi?mi(it.mi,20):'<p style="font-size:14px;font-weight:700;color:#3c3f44">'+(it.img?'':esc(it.ic))+'</p>')+'</div>':'')+
+    return '<div class="rw" data-pick="'+i+'" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:10px 16px;margin-top:8px;border-radius:12px;'+(on?'background:#fffaeb;box-shadow:inset 0 0 0 1.5px #1f1f1f':'background:#fff;box-shadow:inset 0 0 0 1px #e4e7eb')+'">'+(it.ic||it.mi?'<div style="flex:none;width:36px;height:36px;border-radius:'+(it.img?'11px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)':'50%')+';background:'+(it.bg||'#eef0f3')+' '+(it.img?'url('+it.img+') center/cover':'')+';display:flex;align-items:center;justify-content:center">'+(it.mi?mi(it.mi,20):'<p style="font-size:14px;font-weight:700;color:#3c3f44">'+(it.img?'':esc(it.ic))+'</p>')+'</div>':'')+
       '<div style="flex:1;min-width:0"><p style="font-size:15px;font-weight:600;letter-spacing:-.15px;color:#1f1f1f;line-height:1.35">'+esc(t)+'</p>'+(s?'<p style="font-size:13px;font-weight:500;color:#707070;line-height:1.4;margin-top:2px">'+esc(s)+'</p>':'')+'</div>'+(it.r?'<p style="flex:none;font-size:14px;font-weight:600;color:#1f1f1f">'+esc(it.r)+'</p>':'')+'</div>'}).join('');
   m.innerHTML='<div class="fl" style="padding:10px 16px 20px"><div style="width:36px;height:4px;border-radius:2px;background:#d9d9d9;margin:0 auto 18px"></div>'+
     '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px"><p style="'+T1+'">'+esc(o.title)+'</p><div data-x="1" style="flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center">'+mi('close',24,'#1f1f1f')+'</div></div>'+
@@ -1483,7 +1483,7 @@ var WIRE={
   [/^로그인 기기 관리/,function(P){sheet(P,{title:'로그인 기기 관리',body:'로그인된 기기 2대',items:[{t:'Galaxy S25 · 현재 기기',s:'서울 강남구 · 방금 전',ic:'S'},{t:'iPad Air (5세대)',s:'서울 서초구 · 12.14 21:08 로그인',ic:'i',r:'로그아웃'}],onPick:function(it,k){if(k===1)ask(P,{title:'이 기기에서 로그아웃하시겠습니까?',body:'iPad Air (5세대)에서 다시 사용하시려면 본인 인증이 필요합니다.',ok:'로그아웃',done:'iPad Air (5세대)에서 로그아웃되었습니다.'});else toast('현재 사용 중인 기기입니다.')}})}],
   [/^청구 내역/,function(P){ask(P,{title:'청구 내역',body:'아직 보험금을 청구한 내역이 없습니다.\n착오송금이 발생하면 보험금 청구를 이용해 주세요.'})}],
   [/^오늘 출석하고 10머니 받기$/,'P-066'],[/^로그아웃$/,'P-006'],
-  [/^제휴사 연결 추가$/,function(P){sheet(P,{title:'연결할 제휴사를 선택해 주세요.',body:'연결하면 보유 포인트를 머니로 전환하실 수 있습니다.',items:[{t:'L.POINT',s:'롯데 멤버스',ic:'L',bg:'#ffe1e6'},{t:'OK캐쉬백',s:'SK플래닛',ic:'O',bg:'#ffe9cc'},{t:'해피포인트',s:'SPC',ic:'H',bg:'#fff0c2'},{t:'아시아나 마일리지',s:'아시아나항공',ic:'A',bg:'#e3e8ff'}],onPick:function(it){ask(P,{title:it.t+' 계정을 연결하시겠습니까?',body:'본인 명의의 '+it.t+' 계정 정보를 조회합니다.',ok:'연결',done:it.t+' 연결을 요청했습니다. 본인 확인 후 목록에 표시됩니다.'})}})}],
+  [/^제휴사 연결 추가$/,function(P){sheet(P,{title:'연결할 제휴사를 선택해 주세요.',body:'연결하면 보유 포인트를 머니로 전환하실 수 있습니다.',items:[{t:'L.POINT',s:'롯데 멤버스',ic:'L',img:'../i/ptn-l.png'},{t:'OK캐쉬백',s:'SK플래닛',ic:'O',img:'../i/ptn-o.png'},{t:'해피포인트',s:'SPC',ic:'H',img:'../i/ptn-h.png'},{t:'아시아나 마일리지',s:'아시아나항공',ic:'A',img:'../i/ptn-a.png'}],onPick:function(it){ask(P,{title:it.t+' 계정을 연결하시겠습니까?',body:'본인 명의의 '+it.t+' 계정 정보를 조회합니다.',ok:'연결',done:it.t+' 연결을 요청했습니다. 본인 확인 후 목록에 표시됩니다.'})}})}],
   [/^(초대 링크 복사|코드 복사)$/,function(P,e){var cd=findP(P.scr,/^PTPAY[A-Z0-9]{4,}$/);copy(/코드/.test(txt(e))?(cd?txt(cd):'PTPAY7K2P'):'https://pt-pay.vercel.app/app/P-110.html');toast(/코드/.test(txt(e))?'초대 코드를 복사했습니다.':'초대 링크를 복사했습니다.')}],
   [/^(친구 초대하기|초대 링크 보내기|공유)$/,function(P){sheet(P,{title:'공유 방법을 선택해 주세요.',items:[{t:'카카오톡',s:'대화방을 선택해 보냅니다.',mi:'chat',bg:'#ffe812'},{t:'문자',s:'연락처를 선택해 보냅니다.',mi:'sms',bg:'#d9f2e6'},{t:'링크 복사',s:'복사한 링크를 원하는 곳에 붙여 넣습니다.',mi:'link',bg:'#eef0f3'}],onPick:function(it){if(it.t==='링크 복사')copy('https://pt-pay.vercel.app/app/'+(P.id==='P-046'?'P-114':'P-110')+'.html');toast(it.t==='링크 복사'?'링크를 복사했습니다.':it.t+'(으)로 보낼 화면을 열었습니다.')}})}],
   [/^입금 알림 보내기$/,function(P){ask(P,{title:'아직 입금하지 않은 분에게 알림을 보내시겠습니까?',body:'약속금 입금 안내가 알림으로 전송됩니다.',ok:'알림 보내기',done:'입금 알림을 보냈습니다.'})}],
@@ -1934,7 +1934,8 @@ SCR['P-105']=function(P){
 };
 
 /* ── 포인트 전환: 제휴사별 잔액 ── */
-var PT={S:{n:'SSG MONEY',h:12000,bg:'#ffe08a'},N:{n:'NPAY 포인트',h:3400,bg:'#c9ebdd'},K:{n:'대한항공 마일리지',h:800,bg:'#dce4ff'}};
+var PT={S:{n:'SSG MONEY',h:12000,img:'../i/ptn-s.png'},N:{n:'NPAY 포인트',h:3400,img:'../i/ptn-n.png'},K:{n:'대한항공 마일리지',h:800,img:'../i/ptn-k.png'}};
+function ptBg(k){return 'url('+PT[k].img+') center/cover no-repeat'}
 function ptk(){return PT[S.ptk]?S.ptk:'S'}
 function ptHave(k){return S.pts&&S.pts[k]!=null?S.pts[k]:PT[k].h}
 function ptUsed(){return Object.keys(PT).reduce(function(s,k){return s+PT[k].h-ptHave(k)},0)}
@@ -1943,15 +1944,15 @@ SCR['P-031']=function(P){
   settle(P);Object.keys(PT).forEach(function(k){var p=findP(P.scr,new RegExp('^'+PT[k].n+'$'));if(!p)return;var v=$$('p',p.parentNode).filter(function(x){return /^[\d,]+$/.test(txt(x))})[0];if(v&&num(txt(v))!==ptHave(k)){drop(P,v);numL(v,fmt(ptHave(k)))}act(up(p,320),function(){S.ptk=k;S.tx=null;save();go('P-032')})});
 };
 SCR['P-032']=function(P){
-  function unit(){$$('p',P.scr).forEach(function(p){var t=txt(p);if(p._pu||t==='P'){p._pu=1;setText(p,ptU(ptk()))}else if(/^1(P|마일) = 1머니$/.test(t))setText(p,'1'+ptU(ptk())+' = 1머니')});var c=ltr&&ltr.parentNode;if(c)c.style.background=PT[ptk()].bg;if(ltr)ltr.style.left=((px(c,'width')-mw(ltr))/2)+'px'}
+  function unit(){$$('p',P.scr).forEach(function(p){var t=txt(p);if(p._pu||t==='P'){p._pu=1;setText(p,ptU(ptk()))}else if(/^1(P|마일) = 1머니$/.test(t))setText(p,'1'+ptU(ptk())+' = 1머니')});var c=ltr&&ltr.parentNode;if(c)c.style.background=ptBg(ptk());if(ltr)ltr.style.left=((px(c,'width')-mw(ltr))/2)+'px'}
   settle(P);var ltr=$$('p',P.scr).filter(function(p){return /^[SNK]$/.test(txt(p))&&px(p,'fontSize')===16})[0],card=ltr&&up(ltr.parentNode,320);
-  act(card,function(){sheet(P,{title:'전환할 포인트를 선택해 주세요.',cur:PT[ptk()].n,items:Object.keys(PT).map(function(k){return {t:PT[k].n,s:'보유 '+fmt(ptHave(k))+ptU(k),ic:k,bg:PT[k].bg,k:k}}),onPick:function(it){S.ptk=it.k;S.tx=null;save();hydrate(P);unit();P.onShow()}})});
+  act(card,function(){sheet(P,{title:'전환할 포인트를 선택해 주세요.',cur:PT[ptk()].n,items:Object.keys(PT).map(function(k){return {t:PT[k].n,s:'보유 '+fmt(ptHave(k))+ptU(k),ic:k,img:PT[k].img,k:k}}),onPick:function(it){S.ptk=it.k;S.tx=null;save();hydrate(P);unit();P.onShow()}})});
   var s0=P.onShow;P.onShow=function(){s0&&s0();hydrate(P);unit()};unit();
 };
 SCR['P-106']=function(P){
   settle(P);var L=(S.log||[]).filter(function(e){return e.f==='point'});if(!L.length)return;
   var rows=$$('p',P.scr).filter(function(p){return /^\d\d\.\d\d \d\d:\d\d$/.test(txt(p))}).map(function(p){return up(p,320)});
-  var ref=rows[0];L.slice().reverse().forEach(function(e){var k=e.pk||'S',r=ref=insTop(k==='N'?rows[1]:rows[0],ref,69),q=$$('p',r);if(k==='K'){q[0].parentNode.style.background=PT.K.bg;q[0].textContent='K'}setText(q[1],PT[k].n);q[2].textContent=e.at.slice(5);amtBox(q[3],'+'+fmt(e.amt))});
+  var ref=rows[0];L.slice().reverse().forEach(function(e){var k=e.pk||'S',r=ref=insTop(k==='N'?rows[1]:rows[0],ref,69),q=$$('p',r);if(k==='K'){q[0].parentNode.style.background=ptBg('K');q[0].textContent='K'}setText(q[1],PT[k].n);q[2].textContent=e.at.slice(5);amtBox(q[3],'+'+fmt(e.amt))});
 };
 
 /* ── 선물하기 ── */
