@@ -33,6 +33,21 @@ function anim(e,kf,o){
   anims.push(a);
   return new Promise(function(res){var f=function(){var i=anims.indexOf(a);if(i>=0)anims.splice(i,1);try{if(o.keep)a.commitStyles();}catch(e){}try{a.cancel()}catch(e){}res()};a.onfinish=f;a.oncancel=function(){res()}});
 }
+/* 끝난 절차는 뒤로 돌아가지 않음: CLR은 앞 화면을 모두, FIN은 메인·탭 화면 다음부터 지우고 들어감 */
+var CLR={'P-001':1,'P-006':1,'P-085':1},FIN={'P-011':1,'P-021':1,'P-025':1,'P-029':1,'P-033':1,'P-036':1,'P-043':'P-042'},hop=null,sbCut=null,edgeT=0;
+function hopTo(id,cur){
+  if(!idx)return -1;if(CLR[id])return 0;var j;
+  if(ROOT[id]){for(j=0;j<idx;j++)if(stack[j]&&!stack[j].ov&&ROOT[stack[j].id])return -1;return ROOT[cur.id]&&!cur.ov?-1:0}
+  if(!FIN[id]||(FIN[id]!==1&&hostOf(cur).id!==FIN[id]))return -1;
+  for(j=idx-1;j>=0;j--){if(!stack[j])return -1;if(!stack[j].ov&&ROOT[stack[j].id])return j+1}
+  return 0;
+}
+function hopLand(){
+  var h=hop,cur=top(),from=hostOf(cur),dead=stack.slice(h.i),P=h.P;hop=null;
+  if(cur.ov)closeOv(cur);stack.length=h.i;idx=h.i;stack[idx]=P;history.replaceState(st(P.id),'',P.id+EXT);
+  stage.appendChild(P.el);reveal(P);mount(P);try{hydrate(P)}catch(e){}
+  (ROOT[P.id]||CLR[P.id]?fade(from,P):push(from,P)).then(function(){dead.forEach(function(d){if(d&&!d.ov&&d!==P)kill(d)});if(from!==P&&dead.indexOf(from)<0)hide(from);shown(P);done()});
+}
 function finishAnims(){anims.slice().forEach(function(a){try{a.finish()}catch(e){}})}
 function shake(e){if(e)e.animate([{transform:'translateX(0)'},{transform:'translateX(-7px)'},{transform:'translateX(6px)'},{transform:'translateX(-4px)'},{transform:'translateX(3px)'},{transform:'translateX(0)'}],{duration:340,easing:'ease-out'});buzz(18)}
 function copy(s){try{var c=navigator.clipboard&&navigator.clipboard.writeText(s);if(c)c.catch(function(){})}catch(e){}}
@@ -318,9 +333,11 @@ function go(id,opt){
     for(j=0;j<idx;j++){if(stack[j]&&!stack[j].ov&&ROOT[stack[j].id]){pend=id;history.go(j-idx);return}}
     opt.replace=true;opt.kind='fade';
   }
+  var to=hopTo(id,cur);
   busy++;
   fetchScr(id).then(function(scr){
     var ov=splitOv(scr);
+    if(!ov&&to>=0){var Q=ROOT[id]&&roots[id]?roots[id]:build(id,scr);if(ROOT[id])roots[id]=Q;hop={i:to,P:Q};busy++;if(to===idx)hopLand();else history.go(to-idx);return}
     if(ov){
       if(cur.ov){closeOv(cur);stack[idx]=openOv(host,ov,id);history.replaceState(st(id),'',id+EXT)}
       else{idx++;stack[idx]=openOv(host,ov,id);history.pushState(st(id),'',id+EXT)}
@@ -352,7 +369,7 @@ function popTo(j,id){
     if(!T.hold&&(T.stale||(LIVE[T.id]&&T.rev!==REV))){var N=renew(T);if(from===T)from=N;T=N}
     stack[j]=T;dead.forEach(function(d){if(!d.ov&&d!==from&&d!==T)kill(d)});
     var fin=function(){shown(T);if(pend){var p=pend;pend=null;if(T.id!==p)go(p)}};
-    if(T===from){fin();return}
+    if(T===from){swiped=0;fin();return}
     if(swiped){swiped=0;reveal(T);kill(from);from.el.style.visibility='';from.el.style.transform='';from.el.style.zIndex='';fin();return}
     reveal(T);busy++;pop(from,T).then(function(){kill(from);done();fin()});
   }
@@ -360,7 +377,10 @@ function popTo(j,id){
   else{busy++;fetchScr(id).then(function(scr){var ov=splitOv(scr),P=build(id,scr);P.ovBase=!!ov;if(ROOT[id])roots[id]=P;stage.insertBefore(P.el,stage.firstChild);mount(P);done();run(P);if(ov)openOv(P,ov,id)},function(){done();location.reload()})}
 }
 window.addEventListener('popstate',function(e){
-  var s=e.state;if(!s||s.i==null)return;finishAnims();
+  var s=e.state;if(!s||s.i==null)return;
+  if(hop){if(s.i===hop.i)hopLand();else history.go(hop.i-s.i);return}
+  if(sbCut)sbCut();finishAnims();
+  if(s.i<idx&&!top().ov&&(e.hasUAVisualTransition||Date.now()-edgeT<1500))swiped=1;edgeT=0;
   if(s.i<idx)popTo(s.i,s.id);
   else if(s.i>idx){
     var cur=top(),host=hostOf(cur),id=s.id;idx=s.i;busy++;
@@ -549,9 +569,16 @@ function bindInput(){
   stage.addEventListener('pointermove',function(e){if(pe&&(Math.abs(e.clientX-px0)>9||Math.abs(e.clientY-py0)>9))off()});
   ['pointerup','pointercancel','pointerleave'].forEach(function(n){stage.addEventListener(n,function(){if(pe){var x=pe;clearTimeout(timer);x.classList.add('on');setTimeout(function(){x.classList.remove('on')},110);pe=null}})});
   /* 화면을 오른쪽으로 밀면 이전 화면으로 */
-  var sb=null;
+  /* 아이폰은 화면 맨 왼쪽에서 밀면 브라우저가 직접 뒤로 가므로, 그때는 함께 움직이지 않음(두 번 뒤로 가는 것 방지) */
+  var sb=null,sbA=null,IOS=(/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1))&&(/Safari\//.test(navigator.userAgent)||navigator.standalone);
+  sbCut=function(){
+    var g=sb&&sb.on?sb:sbA;sb=sbA=null;if(!g)return;g.cut=1;setTimeout(function(){stage._noclick=0},80);
+    g.cur.el.style.transform='';g.cur.el.style.zIndex='';g.cur.el.style.boxShadow='';
+    if(g.prev){g.prev.el.style.transform='';g.prev.sh.style.opacity=0;hide(g.prev)}
+  };
   stage.addEventListener('pointerdown',function(e){
     if(busy||idx<1||top().ov||e.target.closest('.car,.fld,[data-key],.ov'))return;
+    if(IOS&&e.pointerType!=='mouse'&&e.clientX<24){edgeT=Date.now();return}
     sb={x:e.clientX,y:e.clientY,on:0,t:Date.now(),k:0};
   },true);
   window.addEventListener('pointermove',function(e){
@@ -567,7 +594,7 @@ function bindInput(){
     if(sb.prev){sb.prev.el.style.transform='translateX('+(-26*(1-k))+'%)';sb.prev.sh.style.opacity=.12*(1-k)}
   });
   var sbEnd=function(e){
-    if(!sb)return;var g=sb;sb=null;if(!g.on)return;
+    if(!sb)return;var g=sb;sb=null;if(!g.on)return;sbA=g;
     setTimeout(function(){stage._noclick=0},80);
     var k=g.k,v=(e&&e.clientX!=null?e.clientX-g.x:0)/Math.max(1,Date.now()-g.t),ok=e&&e.type==='pointerup'&&(k>.33||(v>.45&&k>.06)),d=Math.max(120,(ok?1-k:k)*300);
     busy++;
@@ -575,7 +602,7 @@ function bindInput(){
     if(g.prev){ps.push(anim(g.prev.el,[{transform:'translateX('+(-26*(1-k))+'%)'},{transform:'translateX('+(ok?0:-26)+'%)'}],{duration:d,easing:'ease-out'}));ps.push(anim(g.prev.sh,[{opacity:.12*(1-k)},{opacity:ok?0:.12}],{duration:d}))}
     g.cur.el.style.transform='translateX('+(ok?100:0)+'%)';
     Promise.all(ps).then(function(){
-      done();g.cur.el.style.boxShadow='';
+      done();if(g.cut)return;if(sbA===g)sbA=null;g.cur.el.style.boxShadow='';
       if(ok){swiped=1;g.cur.el.style.visibility='hidden';if(g.prev){g.prev.el.style.transform='';g.prev.sh.style.opacity=0}history.back()}
       else{g.cur.el.style.transform='';g.cur.el.style.zIndex='';if(g.prev){hide(g.prev);g.prev.el.style.transform=''}}
     });
