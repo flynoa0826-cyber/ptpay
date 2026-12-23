@@ -2663,17 +2663,17 @@ more('P-007',function(P){
     s0&&s0();
   };
 });
-/* 홈 위쪽: 실시간 3D 체크카드(cards3d.js). 메인을 열 때만 불러옴. 안 되는 기기에서는 정지 그림(poster.webp) */
+/* 홈 위쪽: 실시간 3D 체크카드 1장(cards3d.js). 메인을 열 때만 불러옴. 안 되는 기기에서는 정지 그림(poster.webp) */
 var C3L=0;
 more('P-007',function(P){
-  var h=P.scr.querySelector('[data-c3]'),b=P.scr.querySelector('[data-c3p]');if(!h)return;var nm=h.querySelector('p'),dest=h.getAttribute('data-c3'),on=0;
-  var ICO=function(d){return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#6b4a00">'+d+'</svg>')+'") center/24px 24px no-repeat'},I1=ICO('<rect x="7" y="6" width="3.4" height="12" rx="1.2"/><rect x="13.6" y="6" width="3.4" height="12" rx="1.2"/>'),I2=ICO('<path d="M8 6.8v10.4c0 .8.9 1.3 1.6.8l8-5.2a1 1 0 0 0 0-1.6l-8-5.2c-.7-.5-1.6 0-1.6.8z"/>');
-  if(RM)b.style.display='none';
-  h._act=function(){if(!window.C3D||C3D.act())go(dest)};
-  b._act=function(){window.C3D&&C3D.auto()};
-  var o={name:function(n,i,t){nm.textContent=n;h.setAttribute('aria-label','해달 체크카드 '+t+'종 중 '+(i+1)+'번째, '+n+'. 누르면 카드 화면으로 이동. 좌우 방향키로 넘기기')},auto:function(v){b.style.background=v?I1:I2;b.setAttribute('aria-label',v?'카드 자동 넘김 멈추기':'카드 자동 넘김 시작')},say:say2};
-  var start=function(){if(on&&window.C3D){if(!C3D.on(h,o))b.style.display='none'}},s0=P.onShow,h0=P.onHide;
-  P.onShow=function(){on=1;s0&&s0();if(window.C3D)return start();if(C3L){C3L.addEventListener('load',start);return}C3L=el('script');C3L.src='cards3d.js?v=1';C3L.addEventListener('load',start);C3L.onerror=function(){C3L=0;b.style.display='none'};D.head.appendChild(C3L)};
+  var h=P.scr.querySelector('[data-c3]'),on=0,b=0;if(!h)return;
+  h._act=function(){if(!window.C3D||C3D.act())go(h.getAttribute('data-c3'))};
+  var o={side:function(n,f){h.setAttribute('aria-label',n+' '+(f?'뒷면':'앞면')+'. 누르면 카드 화면으로 이동. 좌우 방향키로 뒤집기')},say:say2,
+    /* 기울기 허용 버튼(아이폰, 최신 크롬) */
+    ask:function(){if(b)return;b=el('div');b.setAttribute('data-act','1');b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-label','휴대폰을 기울여 카드 움직이기');b.style.cssText='left:320px;top:184px;width:30px;height:30px;border-radius:15px;cursor:pointer;box-shadow:0 2px 8px rgba(110,78,0,.22);background:#fff url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1c2340" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4.6 9.2a6 6 0 0 0 0 5.6M19.4 9.2a6 6 0 0 1 0 5.6"/></svg>')+'") center/20px 20px no-repeat';
+      b._act=function(){C3D.allow(function(ok){b.remove();toast(ok?'휴대폰을 기울이면 카드가 움직여요':'손가락으로 밀어서 카드를 돌려 보세요')})};h.parentNode.insertBefore(b,h.nextSibling)}};
+  var start=function(){on&&window.C3D&&C3D.on(h,o)},s0=P.onShow,h0=P.onHide;
+  P.onShow=function(){on=1;s0&&s0();if(window.C3D)return start();if(C3L){C3L.addEventListener('load',start);return}C3L=el('script');C3L.src='cards3d.js?v=2';C3L.addEventListener('load',start);C3L.onerror=function(){C3L=0};D.head.appendChild(C3L)};
   P.onHide=function(){on=0;window.C3D&&C3D.off();h0&&h0()};
 });
 /* 새 회원 홈 */
