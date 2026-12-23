@@ -260,7 +260,7 @@ function build(id,scr){
   return P;
 }
 /* Material Symbols Rounded */
-var MI={bill:'M240-80q-50 0-85-35t-35-85v-80q0-17 11.5-28.5T160-320h80v-536q0-7 6-9.5t11 2.5l29 29q6 6 14 6t14-6l32-32q6-6 14-6t14 6l32 32q6 6 14 6t14-6l32-32q6-6 14-6t14 6l32 32q6 6 14 6t14-6l32-32q6-6 14-6t14 6l32 32q6 6 14 6t14-6l32-32q6-6 14-6t14 6l32 32q6 6 14 6t14-6l29-29q5-5 11-2.5t6 9.5v656q0 50-35 85t-85 35H240Zm480-80q17 0 28.5-11.5T760-200v-560H320v440h320q17 0 28.5 11.5T680-280v80q0 17 11.5 28.5T720-160ZM400-680h160q17 0 28.5 11.5T600-640q0 17-11.5 28.5T560-600H400q-17 0-28.5-11.5T360-640q0-17 11.5-28.5T400-680Zm0 120h160q17 0 28.5 11.5T600-520q0 17-11.5 28.5T560-480H400q-17 0-28.5-11.5T360-520q0-17 11.5-28.5T400-560Zm280-40q-17 0-28.5-11.5T640-640q0-17 11.5-28.5T680-680q17 0 28.5 11.5T720-640q0 17-11.5 28.5T680-600Zm0 120q-17 0-28.5-11.5T640-520q0-17 11.5-28.5T680-560q17 0 28.5 11.5T720-520q0 17-11.5 28.5T680-480ZM240-160h360v-80H200v40q0 17 11.5 28.5T240-160Zm-40 0v-80 80Z',pay:'M560-440q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM280-320q-33 0-56.5-23.5T200-400v-320q0-33 23.5-56.5T280-800h560q33 0 56.5 23.5T920-720v320q0 33-23.5 56.5T840-320H280Zm80-80h400q0-33 23.5-56.5T840-480v-160q-33 0-56.5-23.5T760-720H360q0 33-23.5 56.5T280-640v160q33 0 56.5 23.5T360-400Zm400 240H120q-33 0-56.5-23.5T40-240v-400q0-17 11.5-28.5T80-680q17 0 28.5 11.5T120-640v400h640q17 0 28.5 11.5T800-200q0 17-11.5 28.5T760-160ZM280-400v-320 320Z',flag:'M280-400v240q0 17-11.5 28.5T240-120q-17 0-28.5-11.5T200-160v-600q0-17 11.5-28.5T240-800h287q14 0 25 9t14 23l10 48h184q17 0 28.5 11.5T800-680v320q0 17-11.5 28.5T760-320H553q-14 0-25-9t-14-23l-10-48H280Zm306 0h134v-240H543q-14 0-25-9t-14-23l-10-48H280v240h257q14 0 25 9t14 23l10 48Zm-86-160Z',chat:'M240-240 131-131q-14 14-32.5 6.5T80-152v-668q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H240Z',sms:'M240-240 131-131q-14 14-32.5 6.34Q80-132.31 80-152v-668q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H240Zm94.5-294.5Q346-546 346-563t-11.5-28.5Q323-603 306-603t-28.5 11.5Q266-580 266-563t11.5 28.5Q289-523 306-523t28.5-11.5Zm177 0Q523-546 523-563t-11.5-28.5Q500-603 483-603t-28.5 11.5Q443-580 443-563t11.5 28.5Q466-523 483-523t28.5-11.5Zm170 0Q693-546 693-563t-11.5-28.5Q670-603 653-603t-28.5 11.5Q613-580 613-563t11.5 28.5Q636-523 653-523t28.5-11.5Z',link:'M280-280q-83 0-141.5-58.5T80-480q0-83 58.5-141.5T280-680h140q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H280q-58.33 0-99.17 40.76-40.83 40.77-40.83 99Q140-422 180.83-381q40.84 41 99.17 41h140q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H280Zm75-170q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h250q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H355Zm185 170q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h140q58.33 0 99.17-40.76 40.83-40.77 40.83-99Q820-538 779.17-579q-40.84-41-99.17-41H540q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h140q83 0 141.5 58.5T880-480q0 83-58.5 141.5T680-280H540Z',camera:'M480-267q72 0 121-49t49-121q0-73-49-121.5T480-607q-73 0-121.5 48.5T310-437q0 72 48.5 121T480-267Zm0-60q-48 0-79-31.5T370-437q0-48 31-79t79-31q47 0 78.5 31t31.5 79q0 47-31.5 78.5T480-327ZM140-120q-24 0-42-18t-18-42v-513q0-23 18-41.5t42-18.5h147l55-66q8-11 20-16t26-5h184q14 0 26 5t20 16l55 66h147q23 0 41.5 18.5T880-693v513q0 24-18.5 42T820-120H140Z',album:'M345-377h391L609-548 506-413l-68-87-93 123Zm-85 177q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h560q24 0 42 18t18 42v560q0 24-18 42t-42 18H260Zm0-60h560v-560H260v560ZM140-80q-24 0-42-18t-18-42v-620h60v620h620v60H140Zm120-740h560v560H260v-560Z',close:'M480-438 270-228q-9 9-21 9t-21-9q-9-9-9-21t9-21l210-210-210-210q-9-9-9-21t9-21q9-9 21-9t21 9l210 210 210-210q9-9 21-9t21 9q9 9 9 21t-9 21L522-480l210 210q9 9 9 21t-9 21q-9 9-21 9t-21-9L480-438Z'};
+var MI={expand_more:'M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z',bill:'M240-80q-50 0-85-35t-35-85v-80q0-17 11.5-28.5T160-320h80v-536q0-7 6-9.5t11 2.5l29 29q6 6 14 6t14-6l32-32q6-6 14-6t14 6l32 32q6 6 14 6t14-6l32-32q6-6 14-6t14 6l32 32q6 6 14 6t14-6l32-32q6-6 14-6t14 6l32 32q6 6 14 6t14-6l32-32q6-6 14-6t14 6l32 32q6 6 14 6t14-6l29-29q5-5 11-2.5t6 9.5v656q0 50-35 85t-85 35H240Zm480-80q17 0 28.5-11.5T760-200v-560H320v440h320q17 0 28.5 11.5T680-280v80q0 17 11.5 28.5T720-160ZM400-680h160q17 0 28.5 11.5T600-640q0 17-11.5 28.5T560-600H400q-17 0-28.5-11.5T360-640q0-17 11.5-28.5T400-680Zm0 120h160q17 0 28.5 11.5T600-520q0 17-11.5 28.5T560-480H400q-17 0-28.5-11.5T360-520q0-17 11.5-28.5T400-560Zm280-40q-17 0-28.5-11.5T640-640q0-17 11.5-28.5T680-680q17 0 28.5 11.5T720-640q0 17-11.5 28.5T680-600Zm0 120q-17 0-28.5-11.5T640-520q0-17 11.5-28.5T680-560q17 0 28.5 11.5T720-520q0 17-11.5 28.5T680-480ZM240-160h360v-80H200v40q0 17 11.5 28.5T240-160Zm-40 0v-80 80Z',pay:'M560-440q-50 0-85-35t-35-85q0-50 35-85t85-35q50 0 85 35t35 85q0 50-35 85t-85 35ZM280-320q-33 0-56.5-23.5T200-400v-320q0-33 23.5-56.5T280-800h560q33 0 56.5 23.5T920-720v320q0 33-23.5 56.5T840-320H280Zm80-80h400q0-33 23.5-56.5T840-480v-160q-33 0-56.5-23.5T760-720H360q0 33-23.5 56.5T280-640v160q33 0 56.5 23.5T360-400Zm400 240H120q-33 0-56.5-23.5T40-240v-400q0-17 11.5-28.5T80-680q17 0 28.5 11.5T120-640v400h640q17 0 28.5 11.5T800-200q0 17-11.5 28.5T760-160ZM280-400v-320 320Z',flag:'M280-400v240q0 17-11.5 28.5T240-120q-17 0-28.5-11.5T200-160v-600q0-17 11.5-28.5T240-800h287q14 0 25 9t14 23l10 48h184q17 0 28.5 11.5T800-680v320q0 17-11.5 28.5T760-320H553q-14 0-25-9t-14-23l-10-48H280Zm306 0h134v-240H543q-14 0-25-9t-14-23l-10-48H280v240h257q14 0 25 9t14 23l10 48Zm-86-160Z',chat:'M240-240 131-131q-14 14-32.5 6.5T80-152v-668q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H240Z',sms:'M240-240 131-131q-14 14-32.5 6.34Q80-132.31 80-152v-668q0-24 18-42t42-18h680q24 0 42 18t18 42v520q0 24-18 42t-42 18H240Zm94.5-294.5Q346-546 346-563t-11.5-28.5Q323-603 306-603t-28.5 11.5Q266-580 266-563t11.5 28.5Q289-523 306-523t28.5-11.5Zm177 0Q523-546 523-563t-11.5-28.5Q500-603 483-603t-28.5 11.5Q443-580 443-563t11.5 28.5Q466-523 483-523t28.5-11.5Zm170 0Q693-546 693-563t-11.5-28.5Q670-603 653-603t-28.5 11.5Q613-580 613-563t11.5 28.5Q636-523 653-523t28.5-11.5Z',link:'M280-280q-83 0-141.5-58.5T80-480q0-83 58.5-141.5T280-680h140q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H280q-58.33 0-99.17 40.76-40.83 40.77-40.83 99Q140-422 180.83-381q40.84 41 99.17 41h140q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H280Zm75-170q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h250q12.75 0 21.38 8.68 8.62 8.67 8.62 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H355Zm185 170q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h140q58.33 0 99.17-40.76 40.83-40.77 40.83-99Q820-538 779.17-579q-40.84-41-99.17-41H540q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h140q83 0 141.5 58.5T880-480q0 83-58.5 141.5T680-280H540Z',camera:'M480-267q72 0 121-49t49-121q0-73-49-121.5T480-607q-73 0-121.5 48.5T310-437q0 72 48.5 121T480-267Zm0-60q-48 0-79-31.5T370-437q0-48 31-79t79-31q47 0 78.5 31t31.5 79q0 47-31.5 78.5T480-327ZM140-120q-24 0-42-18t-18-42v-513q0-23 18-41.5t42-18.5h147l55-66q8-11 20-16t26-5h184q14 0 26 5t20 16l55 66h147q23 0 41.5 18.5T880-693v513q0 24-18.5 42T820-120H140Z',album:'M345-377h391L609-548 506-413l-68-87-93 123Zm-85 177q-24 0-42-18t-18-42v-560q0-24 18-42t42-18h560q24 0 42 18t18 42v560q0 24-18 42t-42 18H260Zm0-60h560v-560H260v560ZM140-80q-24 0-42-18t-18-42v-620h60v620h620v60H140Zm120-740h560v560H260v-560Z',close:'M480-438 270-228q-9 9-21 9t-21-9q-9-9-9-21t9-21l210-210-210-210q-9-9-9-21t9-21q9-9 21-9t21 9l210 210 210-210q9-9 21-9t21 9q9 9 9 21t-9 21L522-480l210 210q9 9 9 21t-9 21q-9 9-21 9t-21-9L480-438Z'};
 function mi(n,sz,c){return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 -960 960 960" fill="'+(c||'#3c3f44')+'" aria-hidden="true"><path d="'+MI[n]+'"/></svg>'}
 /* 오늘 날짜: 인사말, 출석 칸, D-day, 출석 달력을 실제 날짜에 맞춤 (화면 원본은 2026.12.21 기준) */
 var WK=['일','월','화','수','목','금','토'];
@@ -1744,12 +1744,29 @@ function wire(P){
 /* ───── 소비 분석 · 분류별/가맹점별 내역 · 환율 (P-170 ~ P-186) ───── */
 var SIB=[['P-170','P-174','P-175'],['P-173','P-176','P-177','P-178'],['P-172','P-182','P-183','P-184','P-185']];
 function sibling(a,b){return a!==b&&SIB.some(function(g){return g.indexOf(a)>=0&&g.indexOf(b)>=0})}
+/* 거래 목록 정렬: 화면마다 고른 순서. 상세에 다녀오거나 달을 바꿔도 유지, 소비 분석에서 새로 들어오면 최신순 */
+var SPSORT={},SORTS=[['최신순','최근 거래부터 보여 드립니다.'],['금액순','금액이 큰 거래부터 보여 드립니다.'],['이름순','가나다 순으로 보여 드립니다.']];
+function spendSort(P,list){
+  var lb=findP(P.scr,/^최신순$/);if(!lb)return;
+  var rows=$$('[data-act]',list).filter(function(r){return r.parentNode===list}).map(function(r){var p=$$('p',r);return {r:r,n:txt(p[0]),a:num(txt(p[2])),d:(/\d+\.\d\d \d\d:\d\d/.exec(txt(p[1]))||[''])[0]}});
+  var bt=el('div'),h=lb.parentNode;
+  function put(k){
+    var late=function(a,b){return a.d<b.d?1:a.d>b.d?-1:0};
+    rows.slice().sort(function(a,b){return (k===1?b.a-a.a:k===2?a.n.localeCompare(b.n,'ko'):0)||late(a,b)}).forEach(function(x,i){x.r.style.top=(i*69)+'px';list.appendChild(x.r)});
+    bt.firstChild.textContent=SORTS[k][0];bt.setAttribute('aria-label','정렬 '+SORTS[k][0]+', 바꾸기');
+  }
+  bt.style.cssText='right:-3px;left:auto;top:-2px;height:18px;width:max-content;display:flex;align-items:center;gap:1px';
+  bt.innerHTML='<p style="position:static;width:max-content;height:auto;font-size:13px;font-weight:600;line-height:1;letter-spacing:-.04px;color:#3c3f44;white-space:pre"></p>'+mi('expand_more',18,'#3c3f44');
+  h.style.overflow='visible';h.parentNode.style.overflow='visible';h.replaceChild(bt,lb);
+  act(bt,function(){sheet(P,{title:'정렬 순서를 선택해 주세요.',cur:SPSORT[P.id]||0,items:SORTS.map(function(x){return {t:x[0],s:x[1]}}),onPick:function(it,k){SPSORT[P.id]=k;put(k)}})});
+  put(SPSORT[P.id]||0);
+}
 var SPM={'P-170':12,'P-174':11,'P-175':10};
 /* 달별 [건수, 금액] */
 var SPEND={11:{'P-173':[15,58300],'P-176':[22,31200],'P-177':[4,29800],'P-178':[3,13600],'P-179':[8,24600],'P-180':[22,31200],'P-181':[4,19800]},
            10:{'P-173':[11,45900],'P-176':[17,26400],'P-177':[3,21600],'P-178':[2,10600],'P-179':[6,19600],'P-180':[17,26400],'P-181':[3,15800]}};
 ['P-170','P-174','P-175'].forEach(function(id){SCR[id]=function(P){
-  P.before=function(to){if(SPEND[11][to])S.spm=SPM[id]};
+  P.before=function(to){if(SPEND[11][to]){S.spm=SPM[id];SPSORT={}}};
 }});
 function setAt(p,s,right){if(!p)return;var l=px(p,'left'),w=mw(p);p.textContent=s;p.style.width='max-content';if(right)p.style.left=(l+w-mw(p))+'px'}
 function spendList(P){
@@ -1779,10 +1796,11 @@ function spendList(P){
     a.style.opacity=to>12||to<10?.35:1;
     h._act=function(){if(to>12){toast('이번 달 내역까지 조회하실 수 있습니다.');return}if(to<10){toast('최근 3개월 내역만 조회하실 수 있습니다.');return}S.spm=to;go(P.id,{replace:true,kind:'fade'})}});
   $$('[data-go="P-071"]',P.scr).forEach(function(r){r.removeAttribute('data-go');r.setAttribute('data-act','1');r._act=function(){var p=$$('p',r),d=/(\d+)\.(\d\d) (\d\d:\d\d)/.exec(txt(p[1]));S.dt={name:txt(p[0]),amt:num(txt(p[2])),m:+d[1],d:+d[2],t:d[3]};go('P-071')}});
+  spendSort(P,list);
 }
 ['P-173','P-176','P-177','P-178','P-179','P-180','P-181'].forEach(function(id){SCR[id]=spendList});
 SCR['P-071']=function(P){
-  var x=S.dt;S.dt=null;if(!x)return;
+  var x=S.dt;S.dt=null;if(!x)return;heroIc(P,mchIc(x.name));
   $$('p',P.scr).forEach(function(p){var t=txt(p);if(t==='GS25 역삼점')setText(p,x.name);else if(t==='-5,600')setText(p,'-'+fmt(x.amt));else if(/^2026\.12\.18 21:44$/.test(t))setText(p,'2026.'+p2(x.m)+'.'+p2(x.d)+' '+x.t);else if(t==='28머니')setText(p,Math.floor(x.amt*.005)+'머니')});
 };
 /* 환율: 기간 탭을 누르면 같은 화면에서 그래프·날짜·최고/최저가 바뀜 */
@@ -2050,7 +2068,7 @@ function enter(id,P,t){
 var SIGN={att:1,evt:1,charge:1,send:-1,withdraw:-1,pay:-1,point:1,gift:-1,giftin:1,fund:-1,fundin:1,cele:-1,sav:-1,savin:1,meet:-1,meetin:1};
 var KINDN={att:'출석 적립',evt:'이벤트 적립',charge:'머니 충전',send:'머니 송금',withdraw:'머니 출금',pay:'QR 결제',point:'포인트 전환',gift:'선물하기',giftin:'선물 받기',fund:'모금 참여',fundin:'모금 정산',cele:'경조사 보내기',sav:'적금 납입',savin:'적금 해지',meet:'약속금 보관',meetin:'약속금 반환',fx:'환전'};
 var CHIPK={'충전':['charge'],'송금':['send','gift','cele'],'결제':['pay'],'환전':['fx']};
-var TXIC={att:'fop52xi',evt:'fop52xi',charge:'f1d644s4',send:'f1itxp30',pay:'f1goitvm',withdraw:'fnbz32c',point:'fa1gr38',fx:'f1nxhde3',sav:'f1ebejsb',savin:'f1ebejsb',meet:'f16odk07',meetin:'f16odk07'};
+var TXIC={att:'fop52xi',evt:'fop52xi',charge:'f1d644s4',send:'f1itxp30',pay:'ic-store',withdraw:'fnbz32c',point:'fa1gr38',fx:'f1nxhde3',sav:'f1ebejsb',savin:'f1ebejsb',meet:'f16odk07',meetin:'f16odk07'};
 /* 거래 한 건의 제목·설명·부호·그림 */
 function txInfo(e){
   var s=e.f==='fx'?(e.m==='s'?1:-1):SIGN[e.f]||-1,t=(e.at||'').slice(-5),bk=BK[e.bank]||BK['하나은행'];
@@ -2058,7 +2076,14 @@ function txInfo(e){
   var sub=(e.f==='charge'||e.f==='withdraw'?bk:e.f==='fx'?(e.m==='b'?'살 때':'팔 때'):e.f==='point'?e.to||'SSG MONEY':/^(fund|fundin|sav|savin|meet|meetin)$/.test(e.f)?e.to:KINDN[e.f])+' · '+t;
   return {title:title,sub:sub,s:s,t:t,ic:TXIC[e.f]||'f9yo9p5',unit:/^(point|att)$/.test(e.f)?'머니':'원'};
 }
-function icBg(k,z){return 'url(../i/'+k+'.png) center/'+z+'px '+z+'px no-repeat #f5f5f5'}
+/* 가맹점 이름에 맞는 그림. 새 그림(ic-*)은 투명 바탕 webp */
+var MCH=[[/GS25|^CU|편의점/,'ic-store'],[/스타벅스|카페/,'ic-coffee'],[/김밥|식당/,'ic-gimbap'],[/지하철/,'ic-subway'],[/버스/,'ic-bus'],[/올리브영/,'ic-cosmetic'],[/문고|서점/,'ic-books'],[/다이소/,'ic-basket'],[/크린토피아|세탁/,'ic-laundry'],[/우체국|택배/,'ic-parcel']];
+function mchIc(n){for(var i=0;i<MCH.length;i++)if(MCH[i][0].test(n))return MCH[i][1];return 'f10ov6ec'}
+function icU(k){return '../i/'+k+(k.indexOf('ic-')?'.png':'.webp')}
+/* 거래 상세 위쪽의 큰 그림(84px). 작은 목록 그림을 늘리면 흐려져 큰 그림을 따로 씀 */
+var HIC={send:'fcvxw3a',charge:'f784bse',withdraw:'fnbz32c',point:'f134l02m',fx:'f1nxhde3',att:'fmuluu3',evt:'fmuluu3',sav:'f8zaqir',savin:'f8zaqir',meet:'f19wvpip',meetin:'f19wvpip',fund:'f1swfkvw',fundin:'f1swfkvw',cele:'f1dj9dop'};
+function heroIc(P,k){var i=P.scr.querySelector('[data-hic]');if(!i||!k)return;i.style.background='url('+icU(k)+') center/70% 70% no-repeat #f5f5f5';i.style.backgroundBlendMode='multiply'}
+function icBg(k,z){return 'url('+icU(k)+') center/'+z+'px '+z+'px no-repeat #f5f5f5'}
 SCR['P-069']=function(P){
   settle(P);
   var seg=$$('div',P.scr).filter(function(x){return x._seg})[0];if(!seg)return;var list=seg.parentNode;
@@ -2092,8 +2117,8 @@ SCR['P-069']=function(P){
     if(r.k==='send'){S.dt={send:1,e:r.e};go('P-022');return}
     S.dt=detail(r,r.title,r.k==='charge'||r.k==='withdraw'?BK[r.e.bank]||BK['하나은행']:r.e.to||r.title,r.e.after==null?'':fmt(r.e.after)+'원');go('P-071');
   }
-  function detail(r,title,who,after){var L=r.k==='charge'?'출금 계좌':r.k==='withdraw'?'입금 계좌':r.k==='pay'?'가맹점':/^(gift|cele)$/.test(r.k)?'받는 사람':r.k==='giftin'?'보낸 사람':'내용',ic=$$('i,div',r.src||r.el).filter(function(x){return bgUrl(x)})[0];
-    return {ic:r.ic?icBg(r.ic,40):ic?ic.style.background:'',title:title,n:r.n,at:r.day+' '+r.t,ok:(KINDN[r.k]||'거래').split(' ').pop()+' 완료',rows:[['구분',KINDN[r.k]],[L,who],['거래 일시',r.day+' '+r.t],['수수료','0원'],['거래 후 보유 머니',after||'-']]}}
+  function detail(r,title,who,after){var L=r.k==='charge'?'출금 계좌':r.k==='withdraw'?'입금 계좌':r.k==='pay'?'가맹점':/^(gift|cele)$/.test(r.k)?'받는 사람':r.k==='giftin'?'보낸 사람':'내용';
+    return {ic:r.k==='pay'?mchIc(title):HIC[r.k]||'f14ya67p',title:title,n:r.n,at:r.day+' '+r.t,ok:(KINDN[r.k]||'거래').split(' ').pop()+' 완료',rows:[['구분',KINDN[r.k]],[L,who],['거래 일시',r.day+' '+r.t],['수수료','0원'],['거래 후 보유 머니',after||'-']]}}
   function render(){
     made.forEach(function(g){g.remove()});made=[];emp.remove();
     var R=shownRows(),y=x0,cur=null,box=null,k=0;
@@ -2135,7 +2160,7 @@ SCR['P-070']=function(P){
 var S071=SCR['P-071'];
 SCR['P-071']=function(P){
   var x=S.dt;if(!x||!x.rows){S071(P);return}S.dt=null;settle(P);
-  var ic=$$('i',P.scr).filter(function(i){return px(i,'width')===64})[0];if(ic&&x.ic)ic.style.background=x.ic;
+  heroIc(P,x.ic);
   say(P,/^결제 완료$/,x.ok);var a=findP(P.scr,/^-5,600$/),lab=findP(P.scr,/^구분$/),rows=[].slice.call(lab.parentNode.parentNode.children).filter(function(r){return r.querySelector('p')});
   put(P,findP(P.scr,/^GS25 역삼점$/),x.title);put(P,a,(x.n>0?'+':'-')+fmt(Math.abs(x.n)));
   rows.forEach(function(r,i){var p=$$('p',r),v=x.rows[i];if(!v)return;r.removeAttribute('data-go');r._w=1;var l=p[0],vp=p[1];l.style.width='max-content';lay(P,l,v[0]);var L=mw(l)+16;vp.style.left=L+'px';vp.style.width=(px(r,'width')-L)+'px';lay(P,vp,v[1]);vp.style.textAlign='right'});
@@ -2359,6 +2384,8 @@ SCR['P-116']=function(P){P.before=function(id){if(id!=='P-046')return;var b=P.sc
 
 /* ── 경조사 장부 ── */
 var CE0=[{o:1,n:'김민지',k:'결혼',amt:100000,at:'2026.12.12'},{o:1,n:'최도윤',k:'부친상',amt:50000,at:'2026.11.28'},{o:0,n:'이서연',k:'돌잔치',amt:50000,at:'2026.10.03'},{o:0,n:'김민지',k:'집들이',amt:50000,at:'2025.05.10'}];
+/* 경조사 종류에 맞는 그림(부친상 등은 봉투) */
+var CEI={'결혼':'ic-rings','집들이':'ic-house','돌잔치':'f9yo9p5'};
 function celes(){return (S.cele||[]).concat(S.nw?[]:CE0)}
 var CEP={'결혼':'결혼을 진심으로 축하드립니다.','장례':'삼가 고인의 명복을 빕니다.','돌잔치':'첫돌을 진심으로 축하드립니다.','기타':'진심으로 마음을 전합니다.'};
 SCR['P-050']=function(P){
@@ -2372,7 +2399,7 @@ SCR['P-053']=function(P){
   var nm=findP(P.scr,/^김민지$/),av=$$('div',P.scr).filter(function(d){return px(d,'width')===56&&d.querySelector('p')})[0];$$('p',P.el).forEach(function(p){if(txt(p)==='김민지')lay(P,p,n)});if(av&&n!=='김민지'){av.style.background=avBg(n);var ap=av.querySelector('p');ap.textContent=n.charAt(0);ap.style.left=((56-mw(ap))/2)+'px'}
   say(P,/^주고받은 기록 \d+건$/,'주고받은 기록 '+L.length+'건');[['내가 보낸 금액',1],['내가 받은 금액',0]].forEach(function(x){numL($$('p',findP(P.scr,new RegExp('^'+x[0]+'$')).parentNode)[1],fmt(sum(x[1])))});
   var ro=up(findP(P.scr,/^결혼$/),320),ri=up(findP(P.scr,/^집들이$/),320),box=ro.parentNode,ln=[].filter.call(box.children,function(k){return px(k,'height')===1})[0];ln=ln&&ln.cloneNode(true);[].slice.call(box.children).forEach(function(k){k.remove()});
-  L.forEach(function(x,i){var r=(x.o?ro:ri).cloneNode(true),q=$$('p',r);r.style.top=(i*69)+'px';box.appendChild(r);q[0].textContent=x.k;q[2].textContent=x.at;amtBox(q[3],fmt(x.amt));if(ln&&i<L.length-1){var l=ln.cloneNode(true);l.style.top=(i*69+68)+'px';box.appendChild(l)}});
+  L.forEach(function(x,i){var r=(x.o?ro:ri).cloneNode(true),q=$$('p',r);r.style.top=(i*69)+'px';box.appendChild(r);var ci=r.querySelector('i');if(ci){ci.style.background=icBg(CEI[x.k]||'f1mptv6h',27);ci.style.backgroundBlendMode='multiply'}q[0].textContent=x.k;q[2].textContent=x.at;amtBox(q[3],fmt(x.amt));if(ln&&i<L.length-1){var l=ln.cloneNode(true);l.style.top=(i*69+68)+'px';box.appendChild(l)}});
   grow(box,Math.max(1,L.length)*69-1-px(box,'height'));P.before=function(id){if(id==='P-051')S.cn=n};
 };
 SCR['P-051']=function(P){
@@ -3019,8 +3046,8 @@ setInterval(function(){var T=top();if(!T||busy||Date.now()-idleAt<IDLE||NOIDLE.t
 SCR['P-097']=function(P){if(!P.ov)return;var p=findP(P.scr,/60초 후/),end=Date.now()+6e4,iv=setInterval(function(){if(top().id!=='P-097'){clearInterval(iv);return}var n=Math.max(0,Math.ceil((end-Date.now())/1000));setText(p,'10분 동안 사용하지 않아 '+n+'초 후 자동으로 로그아웃됩니다.');if(!n)go('P-006')},500);
   act(up(findP(P.scr,/^로그아웃$/),90,40),function(){clearInterval(iv);go('P-006')});act(up(findP(P.scr,/^계속 이용$/),90,40),function(){clearInterval(iv);history.back()})};
 /* 검색 */
-var SRCH=[['매일모아 적금','금융상품','P-058','njhdgml','저축 이자 금리'],['정기예금','금융상품','P-057','n1llkemb','저축 예금 이자'],['외화 모으기 지갑','금융상품','P-030','f1nunp1f','달러 외화 환전'],['착오송금 안심 보험','금융상품','P-061','fviewop','잘못 보낸 송금'],['머니 체크카드','금융상품','P-060','f10ov6ec','카드 신청 해달'],['2026년 12월 쿠폰 모음전','기획전','P-125','n10v5z44','할인 편의점 카페'],
- ['충전','메뉴','P-013','n7n6lgp','입금 채우기'],['송금','메뉴','P-017','ny0cgck','보내기 이체'],['QR 결제','메뉴','P-023','n1f2i2mg','스캔 매장'],['환전','메뉴','P-027','nva6td0','달러 엔 유로 외화 여행'],['포인트 전환','메뉴','P-031','n19hiwvc','마일리지 SSG 네이버페이'],['출금','메뉴','P-034','ntkps3','인출 계좌로'],['이용내역','메뉴','P-069','nhvqc1z','거래 내역 기록'],['연결 계좌','메뉴','P-073','nyxvybv','은행 계좌 관리'],['내 자산','메뉴','P-171','n10dbm2z','잔액 총액'],['소비 분석','메뉴','P-170','n1hfh8cv','지출 사용 금액'],['오늘의 환율','메뉴','P-172','n1yhmumr','달러 엔 외화'],['약속 머니','메뉴','P-037','n7c3dii','모임 지각 벌금'],['공개 장부 모금','메뉴','P-044','nxp98ed','회비 모임 장부'],['경조사 장부','메뉴','P-050','n1ereuo9','축의금 조의금 결혼 부의'],['혜택·이벤트','메뉴','P-063','n1w57d5s','이벤트 적립'],['출석체크','메뉴','P-066','ne68xgk','출석 머니 적립'],['쿠폰함','메뉴','P-067','n14jescf','쿠폰 할인'],['선물하기','메뉴','P-062','f9yo9p5','쿠폰 선물 기프티콘'],['예약 송금','메뉴','P-108','f1itxp30','자동이체 정기 송금'],['체크카드 10종','메뉴','P-187','f10ov6ec','카드 디자인 해달 혜택'],['고객센터','메뉴','P-077','fgkiut3','문의 상담 전화 도움말 자주 묻는 질문'],['보안 설정','설정','P-076','n1j4q1q9','비밀번호 생체 인증 한도'],['알림 설정','설정','P-075','n1j4q1q9','푸시 소리'],['이용 한도','설정','P-099','n1j4q1q9','한도 충전 송금']];
+var SRCH=[['매일모아 적금','금융상품','P-058','njhdgml','저축 이자 금리'],['정기예금','금융상품','P-057','ic-safe','저축 예금 이자'],['외화 모으기 지갑','금융상품','P-030','f1nunp1f','달러 외화 환전'],['착오송금 안심 보험','금융상품','P-061','fviewop','잘못 보낸 송금'],['머니 체크카드','금융상품','P-060','f10ov6ec','카드 신청 해달'],['2026년 12월 쿠폰 모음전','기획전','P-125','n10v5z44','할인 편의점 카페'],
+ ['충전','메뉴','P-013','n7n6lgp','입금 채우기'],['송금','메뉴','P-017','ny0cgck','보내기 이체'],['QR 결제','메뉴','P-023','n1f2i2mg','스캔 매장'],['환전','메뉴','P-027','nva6td0','달러 엔 유로 외화 여행'],['포인트 전환','메뉴','P-031','n19hiwvc','마일리지 SSG 네이버페이'],['출금','메뉴','P-034','ntkps3','인출 계좌로'],['이용내역','메뉴','P-069','nhvqc1z','거래 내역 기록'],['연결 계좌','메뉴','P-073','nyxvybv','은행 계좌 관리'],['내 자산','메뉴','P-171','n10dbm2z','잔액 총액'],['소비 분석','메뉴','P-170','n1hfh8cv','지출 사용 금액'],['오늘의 환율','메뉴','P-172','n1yhmumr','달러 엔 외화'],['약속 머니','메뉴','P-037','n7c3dii','모임 지각 벌금'],['공개 장부 모금','메뉴','P-044','nxp98ed','회비 모임 장부'],['경조사 장부','메뉴','P-050','n1ereuo9','축의금 조의금 결혼 부의'],['혜택·이벤트','메뉴','P-063','n1w57d5s','이벤트 적립'],['출석체크','메뉴','P-066','ne68xgk','출석 머니 적립'],['쿠폰함','메뉴','P-067','n14jescf','쿠폰 할인'],['선물하기','메뉴','P-062','f9yo9p5','쿠폰 선물 기프티콘'],['예약 송금','메뉴','P-108','ic-alarm','자동이체 정기 송금'],['체크카드 10종','메뉴','P-187','f10ov6ec','카드 디자인 해달 혜택'],['고객센터','메뉴','P-077','fgkiut3','문의 상담 전화 도움말 자주 묻는 질문'],['보안 설정','설정','P-076','n1j4q1q9','비밀번호 생체 인증 한도'],['알림 설정','설정','P-075','n1j4q1q9','푸시 소리'],['이용 한도','설정','P-099','n1j4q1q9','한도 충전 송금']];
 SCR['P-010']=function(P){
   var f=P.scr.querySelector('.fld'),lab=findP(P.scr,/^추천 결과$/),r0=up(findP(P.scr,/^매일모아 적금$/),320,60),box=r0.parentNode,ln=[].filter.call(box.children,function(k){return px(k,'height')===1})[0],seed=[].slice.call(box.children),h0=px(box,'height'),btn=f.parentNode.parentNode.querySelector('i'),H=P.scr.style.height,add=[];
   r0=r0.cloneNode(true);ln=ln.cloneNode(true);f.type='search';f.setAttribute('enterkeyhint','search');f.setAttribute('aria-label','메뉴, 상품, 이벤트 검색');
@@ -3028,7 +3055,7 @@ SCR['P-010']=function(P){
   function draw(){
     var q=norm(f.value);add.forEach(function(e){e.remove()});add=[];seed.forEach(function(e){e.style.display=q?'none':''});lab.textContent=q?'검색 결과':'추천 결과';P.scr.style.height=H;box.style.height=h0+'px';if(!q)return 0;
     var L=SRCH.filter(function(x){return norm(x[0]).indexOf(q)>=0}).concat(SRCH.filter(function(x){return norm(x[0]).indexOf(q)<0&&norm(x[4]+x[1]).indexOf(q)>=0}));lab.textContent='검색 결과 '+L.length+'건';
-    L.forEach(function(x,i){var r=r0.cloneNode(true),p=$$('p',r),tg=p[1].parentNode;r.style.top=(i*69)+'px';r.removeAttribute('data-go');r._w=0;r.querySelector('i').style.background='url(../i/'+x[3]+'.png) center/100% 100% no-repeat';p[0].textContent=x[0];p[1].textContent=x[1];box.appendChild(r);act(r,function(){f.blur();go(x[2])});var w=mw(p[1])+16;tg.style.width=w+'px';tg.style.left=(296-w)+'px';one(p[0],296-w-64);add.push(r);if(i<L.length-1){var l=ln.cloneNode(true);l.style.top=(i*69+68)+'px';box.appendChild(l);add.push(l)}});
+    L.forEach(function(x,i){var r=r0.cloneNode(true),p=$$('p',r),tg=p[1].parentNode;r.style.top=(i*69)+'px';r.removeAttribute('data-go');r._w=0;r.querySelector('i').style.background=x[3].indexOf('ic-')?'url(../i/'+x[3]+'.png) center/100% 100% no-repeat':'url('+icU(x[3])+') center/68% 68% no-repeat #f5f5f5';r.querySelector('i').style.borderRadius=x[3].indexOf('ic-')?'':'14px';p[0].textContent=x[0];p[1].textContent=x[1];box.appendChild(r);act(r,function(){f.blur();go(x[2])});var w=mw(p[1])+16;tg.style.width=w+'px';tg.style.left=(296-w)+'px';one(p[0],296-w-64);add.push(r);if(i<L.length-1){var l=ln.cloneNode(true);l.style.top=(i*69+68)+'px';box.appendChild(l);add.push(l)}});
     if(!L.length){var m=mk('left:0;top:48px;width:328px;'+EMCSS,'검색 결과가 없습니다. 다른 낱말로 찾아 보세요.');box.appendChild(m);add.push(m)}
     var h=Math.max(h0,L.length*69);box.style.height=h+'px';box.style.overflow='visible';P.scr.style.height=(px({style:{height:H}},'height')+h-h0)+'px';return L.length}
   f.addEventListener('input',draw);f.addEventListener('keydown',function(e){if(e.key==='Enter'){f.blur();draw()}});
