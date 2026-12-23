@@ -25,7 +25,7 @@ function el(h,p){var d=document.createElement('div');d.innerHTML=h;d=d.firstElem
 /* ── 실시간 3D: 휴대폰(phone.js)과 아이콘(icon3d.js). 지원하지 않는 브라우저는 기존 그림을 씁니다 ── */
 var P3=window.Phone3D||{ok:false},I3=window.Icon3D||{ok:false};
 if(P3.ok)['s007','s019','s024','s028','s041','s046','s050','s170','s171','s172','s-bio'].forEach(function(n){P3.load(n,'/pc/i/'+n+'.webp?v=2')});
-if(I3.ok)I3.load('/pc/i/m-icons.bin?v=3').then(function(){return I3.load('/pc/i/m-deco.bin?v=1')});
+if(I3.ok)I3.load('/pc/i/m-icons.bin?v=4').then(function(){return I3.load('/pc/i/m-deco.bin?v=1')});
 /* 아이콘 하나: 3D면 캔버스, 아니면 그림 */
 function ico(n,cls,img,st,p){var e=el(I3.ok?'<canvas class="i3 '+cls+'" width="8" height="8" style="'+(st||'')+'"></canvas>':'<img class="'+cls+'" src="'+img+'" alt="" style="'+(st||'')+'">',p);e.n3=n;return e}
 /* 화면에 보일 때만 그림. px: 캔버스 크기(px) */
@@ -123,19 +123,22 @@ function act2(t){
 }
 
 /* ── 3. 겹쳐 쌓이는 세 화면 ── */
-var TR=$('#trust'),PN=[{h:'약속 머니',p:'모임 전에 약속금을 보관하고,<br>약속 장소에 도착하면 돌려받습니다.',l:['참여자 전원 입금 현황 공개','위치 기반 도착 인증','지각·불참 정산 기준 안내'],s:'s041',i:'promise',z:1.42,b:'#ffd45c',d:'#ffe59a',c:'#1c2340'},
+var TR=$('#trust'),PN=[{h:'약속 머니',p:'모임 전에 약속금을 보관하고,<br>약속 장소에 도착하면 돌려받습니다.',l:['참여자 전원 입금 현황 공개','위치 기반 도착 인증','지각·불참 정산 기준 안내'],s:'s041',i:'vault',z:1.36,b:'#ffd45c',d:'#ffe59a',c:'#1c2340'},
  {h:'공개 장부 모금',p:'회비와 모금의 입금·지출 내역을<br>참여자 모두가 확인합니다.',l:['앱 설치 없이 링크로 장부 열람','지출 시 영수증 첨부','목표 금액 달성률 표시'],s:'s046',i:'ledger',b:'#2f4bb8',d:'#4763d4',c:'#fff'},
  {h:'경조사 장부',p:'보낸 금액과 받은 금액을<br>사람별로 정리해 드립니다.',l:['봉투 문구와 함께 송금','연간 보낸·받은 금액 요약','받은 기록에서 답례 보내기'],s:'s050',i:'envelope',b:'#1f7a5c',d:'#34967a',c:'#fff'}];
 /* 서 있는 휴대폰: 3D 또는 기존 평면 */
 function flat(s,c){return P3.ok?'<canvas class="pcv fp '+c+'" style="--k:1.034"></canvas>':'<div class="flat '+c+'"><div class="scrn"><img src="/pc/i/'+s+'.webp" alt=""></div></div>'}
 PN.forEach(function(p){p.e=el('<div class="pn"><div class="pin" style="background:'+p.b+';color:'+p.c+'"><div class="a disc" style="background:'+p.d+'"></div><div class="a tx"><h2>'+p.h+'</h2><p>'+p.p+'</p><ul>'+p.l.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ul></div>'+flat(p.s,'a')+'</div></div>',TR);
  p.n=$('.pin',p.e);p.x=$('.tx',p.e);p.q=seq($$('h2,p,li',p.x));p.f=$(P3.ok?'.fp':'.flat',p.e);p.g=ico(p.i,'a big','/pc/i/d-'+p.i+'.webp','',p.n);if(p.z&&I3.ok)p.g.style.width='calc('+450*p.z+'*var(--u))';p.k=$('.disc',p.e);p.sh=el('<div class="shade"></div>',p.n)});el('<div class="gap"></div>',TR);
+/* 보관함: 나타난 뒤 금화 3개(입금한 3명)가 차례로 떨어지고 뚜껑이 닫힘 */
+function vst(e){var q=e.t0?NOW-e.t0:0,b=function(v){v=clamp(v,0,1);return v<.62?1-(v/.62)*(v/.62):v<.86?.07*(1-Math.pow((v-.74)/.12,2)):0};if(still)return{l:0,c:[0,0,0]};var v=clamp((q-3250)/760,0,1);
+ return{l:112*(1-v*v*(3-2*v))+(v>=1?5*Math.max(0,Math.sin(clamp((q-4010)/240,0,1)*Math.PI)):0),c:[0,1,2].map(function(i){return 2.6*b((q-1350-i*480)/760)})}}
 function trust(t){PN.forEach(function(p,i){var a=t-i*1.6,e=1-out(a,-.95,.25),b=ss(a,.6,1.6),d=i%2?-1:1,w=clamp(a,0,1.6);
   cover(p.n,p.sh,p.e,a,b,1);show(p.q,a>-.2&&a<1,a<-.8||a>1.45);var gp=pop(p.g,a>-.2&&a<1,a<-.95,620);
   put(p.k,320*d+mx*-14,40-w*40,{s:1-e*.5+w*.1});put(p.x,(d>0?-265:358)+mx*-6,e*260-w*30);
   put(p.f,330*d+mx*18,30+e*620-w*46,P3.ok?{}:{r:(6+e*24)*d-w*4*d,t:' perspective(1400px) rotateY('+(-14*d+mx*10)+'deg) rotateX('+(-my*8)+'deg)'});
   var on=a>-1.05&&a<1.75;if(P3.ok&&on)P3.draw(p.f,p.s,420,760,U*1.034,4-my*8+e*10,(-24+w*10)*d+mx*12-e*50*d,(5+e*20)*d-w*3*d,hex(p.d.slice(1)).join());
-  put(p.g,(d>0?(p.z?112:96):-150)+mx*64,250+e*980-w*170+Math.sin(T/1000+i)*10+my*36,{r:I3.ok?0:(-12+w*14)*d,s:.95*gp});if(on)turn(p.g,450*(p.z||1)*U,12-my*16+Math.sin(T/1300+i)*5,(20-w*24)*d+mx*26+Math.sin(T/1700+i)*9-e*70*d,(-5+w*5)*d)})}
+  put(p.g,(d>0?(p.z?104:96):-150)+mx*64,(p.z?146:250)+e*980-w*170+Math.sin(T/1000+i)*10+my*36,{r:I3.ok?0:(-12+w*14)*d,s:.95*gp});if(on&&p.z)I3.ok&&p.g.style.visibility!=='hidden'&&I3.vault(p.g,450*p.z*U,-13-my*10+Math.sin(T/1500)*2,(18-w*18)*d+mx*18+Math.sin(T/1900)*5-e*50,-3+w*3,vst(p.g));else if(on)turn(p.g,450*(p.z||1)*U,12-my*16+Math.sin(T/1300+i)*5,(20-w*24)*d+mx*26+Math.sin(T/1700+i)*9-e*70*d,(-5+w*5)*d)})}
 
 /* ── 4. 내 자산 ── */
 var fans=$('.fans'),FN=[['소비 분석','s170',-1],['내 자산','s171',0],['오늘의 환율','s172',1]].map(function(f){return{d:f[2],e:el('<div class="a fan">'+(P3.ok?flat(f[1],''):'<div class="flat"><div class="scrn"><img src="/pc/i/'+f[1]+'.webp" alt=""></div></div>')+'</div>',fans),s:f[1]}});
