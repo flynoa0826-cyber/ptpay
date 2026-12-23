@@ -6,12 +6,12 @@
 <meta name="robots" content="noindex">
 <title>Payotter</title>
 <meta name="description" content="약속과 기록을 지키는 모바일 금융 서비스">
-<script>if(innerWidth<768)location.replace('/start.html')</script>
+<script>/* 휴대폰은 모바일 시작 화면으로 */if(innerWidth<600&&matchMedia('(pointer:coarse)').matches||innerWidth<480)location.replace('/start.html')</script>
 <script>/* 그림을 못 받으면 최대 4번까지 다시 받기 */
 addEventListener('error',function(e){var i=e.target;if(i.tagName!=='IMG')return;var n=(+i.dataset.n||0)+1;if(n>4)return;i.dataset.n=n;setTimeout(function(){i.src=i.src.split('?')[0]+'?r='+n},250*n)},true)</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/PretendardVariable.sub.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/pc/pc.css?v=2">
+<link rel="stylesheet" href="/pc/pc.css?v=3">
 </head>
 <body>
 <header class="nav" id="nav">
@@ -85,6 +85,6 @@ addEventListener('error',function(e){var i=e.target;if(i.tagName!=='IMG')return;
   <p>(00000) 서울특별시 ○○구 ○○로 00 ㈜페이오터<br>고객센터 1588-0000 (평일 09:00 ~ 18:00) · 팩스 02-000-0000<br>금리와 우대율은 고시 시점에 따라 달라질 수 있습니다.<br>© 2026 PAYOTTER. ALL RIGHTS RESERVED.</p></div>
   <p class="lk"><b>개인정보 처리방침</b><span>이용약관</span><span>전자금융거래 약관</span><span>고객센터</span></p>
 </footer>
-<script src="/pc/pc.js?v=2"></script>
+<script src="/pc/pc.js?v=3"></script>
 </body>
 </html>
