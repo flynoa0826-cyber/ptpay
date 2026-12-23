@@ -539,13 +539,15 @@ function applyPick0(host,old,now){
 }
 
 /* ───── 안내 토스트 ───── */
-function toast(msg,bottom){
+/* Material Symbols touch_app */
+var TAPI='<svg width="22" height="22" viewBox="0 0 24 24"><path fill="#fff" d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74c-3.6-.76-3.54-.75-3.67-.75-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>';
+function toast(msg,bottom,o){
   $$('.tst',stage).forEach(function(t){t.remove()});
-  var t=el('div','tst'),s=el('span');s.textContent=msg;t.appendChild(s);t.setAttribute('aria-hidden','true');say2(msg);
+  var t=el('div','tst'),s=el('span');s.textContent=msg;if(o&&o.ic){s.className='tap';s.insertAdjacentHTML('afterbegin',TAPI)}t.appendChild(s);t.setAttribute('aria-hidden','true');say2(msg);
   var cur=hostOf(top()),bh=cur.bar?cur.bar.getBoundingClientRect().height:0;
   t.style.bottom=(bh+(bottom||20)*Z())+'px';stage.appendChild(t);
   anim(t,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:220});
-  setTimeout(function(){anim(t,[{opacity:1},{opacity:0}],{duration:220,easing:'ease-in'}).then(function(){t.remove()});t.style.opacity=0},1900);
+  t._off=function(){if(t._x)return;t._x=1;anim(t,[{opacity:1},{opacity:0}],{duration:220,easing:'ease-in'}).then(function(){t.remove()});t.style.opacity=0};setTimeout(t._off,o&&o.ms||1900);return t;
 }
 
 /* 접근성: 누르는 요소에 역할·이름·키보드 이동 */
@@ -2671,7 +2673,7 @@ more('P-007',function(P){
 });
 /* ── 해달 가족 체크카드 10종: 메인의 작은 카드 1장(무작위)과 카드 전용 화면(P-187). 3D는 cards3d.js ── */
 /* 키, 이름, 소개, 배경 밝은 쪽, 배경 진한 쪽, 그림자 색 */
-var C3N=[['family','해달 가족 카드','온 가족이 층층이 올라탄 카드입니다.','FFF0E8','F8BFA8','7a2410'],['dad','물 위의 아빠 카드','물 위에 누워 느긋하게 쉬는 아빠 해달입니다.','EAFBFB','9EDDE1','0c5059'],['holo','투명 홀로그램 카드','뒤가 비치는 카드에 무지갯빛이 흐릅니다.','F6F3FF','C6BFF0','372f78'],['cu','CU 제휴 카드','풍선을 잡고 CU로 놀러 가는 딸 해달입니다.','F6ECFD','CDB0E6','3a145c'],['moon','달밤 그림책 카드','바다에 비친 달빛을 그물로 건져 올립니다.','EBF0FD','A8B8E2','101d52'],['mom','춤추는 엄마 카드','노란 스카프를 휘날리며 춤추는 엄마 해달입니다.','EAF7EE','A2CEB6','0a3a2c'],['kal','대한항공 제휴 카드','기장이 된 해달이 여행길을 안내합니다.','EEF8FF','ABD3F1','14406a'],['son','메롱 해달 카드','장난꾸러기 막내 해달의 메롱입니다.','FFF8EA','EACB9E','5e380e'],['npay','네이버페이 제휴 카드','휴대폰을 든 해달 가족을 만화로 그렸습니다.','EAFCEF','A0E3B8','05502a'],['kelp','바다 이불 그림책 카드','해초 이불을 덮고 꼭 안은 채 잠들었습니다.','ECF5F1','A7C8BE','1a4540']];
+var C3N=[['family','페이오터 패밀리 체크카드','온 가족이 층층이 올라탄 카드입니다.','FFF0E8','F8BFA8','7a2410'],['dad','페이오터 위켄드 체크카드','물 위에 누워 느긋하게 쉬는 아빠 해달입니다.','EAFBFB','9EDDE1','0c5059'],['holo','페이오터 글로벌 체크카드','뒤가 비치는 카드에 무지갯빛이 흐릅니다.','F6F3FF','C6BFF0','372f78'],['cu','페이오터 CU 체크카드','풍선을 잡고 CU로 놀러 가는 딸 해달입니다.','F6ECFD','CDB0E6','3a145c'],['moon','페이오터 나이트 체크카드','바다에 비친 달빛을 그물로 건져 올립니다.','EBF0FD','A8B8E2','101d52'],['mom','페이오터 컬처 체크카드','노란 스카프를 휘날리며 춤추는 엄마 해달입니다.','EAF7EE','A2CEB6','0a3a2c'],['kal','페이오터 대한항공 체크카드','기장이 된 해달이 여행길을 안내합니다.','EEF8FF','ABD3F1','14406a'],['son','페이오터 틴즈 체크카드','장난꾸러기 막내 해달의 메롱입니다.','FFF8EA','EACB9E','5e380e'],['npay','페이오터 네이버페이 체크카드','휴대폰을 든 해달 가족을 만화로 그렸습니다.','EAFCEF','A0E3B8','05502a'],['kelp','페이오터 홈 체크카드','해초 이불을 덮고 꼭 안은 채 잠들었습니다.','ECF5F1','A7C8BE','1a4540']];
 /* 카드별 혜택: 한 줄 소개, 설명, [값, 이름, 조건] 3개. 모두 시연용 예시 */
 var C3B={family:['가족 생활비를 돌려받는 카드','장보기부터 외식, 통신비까지 온 가족이 함께 쓰는 생활비를 머니로 돌려드립니다.',[['5%','대형마트 적립','대형마트·슈퍼마켓 결제 시, 월 5,000머니까지'],['3%','주말 외식 적립','토·일요일 음식점 결제 시, 월 3,000머니까지'],['1,000머니','통신비 적립','통신비 자동이체 시, 월 1회']]],
  dad:['쉬는 날이 더 즐거워지는 카드','커피 한 잔과 영화 한 편처럼, 쉬는 시간에 쓰는 돈을 아껴 드립니다.',[['10%','카페 할인','커피 전문점 결제 시, 1회 최대 1,000원'],['3,000원','영화 할인','영화 예매 10,000원 이상 결제 시, 월 2회'],['5%','영상 구독 적립','영상·음악 정기 결제 시, 월 2,000머니까지']]],
@@ -2685,7 +2687,7 @@ var C3B={family:['가족 생활비를 돌려받는 카드','장보기부터 외�
  kelp:['집과 건강을 챙기는 편안한 카드','포근한 집과 편안한 잠을 위해 침구와 가구, 병원·약국 혜택을 담았습니다.',[['5%','가구·침구 할인','가구·침구 매장 결제 시, 월 1회 최대 10,000원'],['5%','병원·약국 적립','병원·약국 결제 시, 월 3,000머니까지'],['1,000머니','관리비 적립','아파트 관리비 자동이체 시, 월 1회']]]};
 var C3L=0,C3K=0,C3P=null,C3keep=0,C3A=null;
 function c3of(k){return C3N.filter(function(c){return c[0]===k})[0]||C3N[2]}
-function c3load(ok,no){if(window.C3D)return ok();if(!C3L){C3L=el('script');C3L.src='cards3d.js?v=5';D.head.appendChild(C3L)}C3L.addEventListener('load',ok);C3L.addEventListener('error',function(){C3L=0;no&&no()})}
+function c3load(ok,no){if(window.C3D)return ok();if(!C3L){C3L=el('script');C3L.src='cards3d.js?v=6';D.head.appendChild(C3L)}C3L.addEventListener('load',ok);C3L.addEventListener('error',function(){C3L=0;no&&no()})}
 /* 메인을 열 때마다 무작위로 1장(바로 앞에 나온 카드는 제외) */
 function c3pick(){var l=null;try{l=localStorage.getItem('ptpay.c3')}catch(e){}var a=C3N.filter(function(c){return c[0]!==(C3P||l)});C3P=a[Math.floor(Math.random()*a.length)][0];try{localStorage.setItem('ptpay.c3',C3P)}catch(e){}return C3P}
 /* 카드 신청·관리 화면의 네모 칸에 고른 카드를 그림 */
@@ -2706,7 +2708,7 @@ more('P-007',function(P){
   P.onHide=function(){on=0;window.C3D&&C3D.off(h);h0&&h0()};
 });
 SCR['P-187']=function(P){
-  var S0=P.scr,h=S0.querySelector('.c3'),tx=S0.querySelector('[data-c3t]'),q=$$('p',tx),nm=q[0],ds=q[1],ct=q[2],btn=$$('[data-c3b]',P.el)[0],bt=btn.querySelector('p'),i=0,live=0,side=0,dead=0,img=null,ask=0,first=1,sh=tx.querySelector('[data-c3s]');
+  var S0=P.scr,h=S0.querySelector('.c3'),tx=S0.querySelector('[data-c3t]'),q=$$('p',tx),nm=q[0],ds=q[1],dt=tx.querySelector('[data-c3d]'),btn=$$('[data-c3b]',P.el)[0],bt=btn.querySelector('p'),i=0,live=0,side=0,dead=0,img=null,ask=0,first=1,sh=tx.querySelector('[data-c3s]');
   var lay=el('div'),bg=el('div'),b2=null;lay.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;z-index:2;pointer-events:none;overflow:hidden';bg.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none';
   P.el.style.background=S0.style.background=btn.parentNode.style.background=P.top.style.background=P.bar.style.background='transparent';P.el.insertBefore(bg,P.el.firstChild);P.el.insertBefore(lay,P.sh);P.sc.style.zIndex=1;P.sc.style.position='relative';
   /* 위로 올리면 카드는 제목 줄과 아래 버튼 뒤로 지나감 */
@@ -2716,7 +2718,18 @@ SCR['P-187']=function(P){
   var par=/[?&]card=(\w+)/.exec(location.search);if(par&&!C3P)C3P=c3of(par[1])[0];if(!C3P)C3P='holo';
   /* 배경: 조명과 같은 왼쪽 위가 밝고 오른쪽 아래로 갈수록 카드 색 */
   function paint(c){var n=el('div');n.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;background:radial-gradient(130% 95% at 12% 4%,#'+c[3]+' 0%,#'+c[4]+' 100%)';bg.appendChild(n);var o=b2;b2=n;if(o)anim(n,[{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'}).then(function(){o.remove()});window.C3D&&C3D.tone(c[4],c[5])}
-  function set(k){var c=c3of(k),n=C3N.indexOf(c),ch=n!==i||first;i=n;C3P=k;nm.textContent=c[1];ds.textContent=c[2];ct.textContent=(n+1)+' / '+C3N.length;if(ch){paint(c);tint();ben(c);if(!first){anim(nm,[{opacity:0},{opacity:1}],{duration:260});anim(ds,[{opacity:0},{opacity:1}],{duration:260});say2(c[1]+'. '+c[2]+' '+C3N.length+'장 중 '+(n+1)+'번째')}}else window.C3D&&C3D.tone(c[4],c[5]);first=0;label()}
+  /* 원형 표시: 지금 카드만 진하게. 누른 점의 카드로 바로 감 */
+  C3N.forEach(function(){var e=el('i');e.style.cssText='position:static;flex:none;width:8px;height:8px;border-radius:4px;background:#1c2340;transition:opacity .25s';dt.appendChild(e)});
+  function dots(n){[].forEach.call(dt.children,function(e,j){e.style.opacity=j===n?1:.24});dt.setAttribute('aria-valuenow',n+1);dt.setAttribute('aria-valuetext',C3N[n][1])}
+  function goTo(n){var L=C3N.length,d=((n-i)%L+L)%L;if(d>L/2)d-=L;if(d)step(d)}
+  dt.addEventListener('click',function(e){var best=0,bd=1e9;[].forEach.call(dt.children,function(x,j){var r=x.getBoundingClientRect(),v=Math.abs(e.clientX-r.left-r.width/2);if(v<bd){bd=v;best=j}});goTo(best)});
+  dt.addEventListener('keydown',function(e){var d=/^Arrow(Right|Up)$/.test(e.key)?1:/^Arrow(Left|Down)$/.test(e.key)?-1:0;if(d){e.preventDefault();e.stopPropagation();step(d)}});
+  /* 들어왔을 때 한 번: 누르면 뒷면을 볼 수 있다는 안내. 카드를 만지면 바로 사라짐 */
+  var tip=null,tipT=0;
+  function tipOff(){clearTimeout(tipT);var t=tip;tip=null;if(t&&t.isConnected)t._off()}
+  function tipOn(){clearTimeout(tipT);tipT=setTimeout(function(){if(!live||top()!==P||side)return;tip=toast('터치하면 뒷면을 보실 수 있어요',0,{ms:2600,ic:1});var r=h.getBoundingClientRect(),g=stage.getBoundingClientRect();tip.style.bottom=(g.bottom-r.bottom+18*Z())+'px'},1100)}
+  h.addEventListener('pointerdown',tipOff);
+  function set(k){var c=c3of(k),n=C3N.indexOf(c),ch=n!==i||first;i=n;C3P=k;nm.textContent=c[1];ds.textContent=c[2];dots(n);if(ch){paint(c);tint();ben(c);if(!first){anim(nm,[{opacity:0},{opacity:1}],{duration:260});anim(ds,[{opacity:0},{opacity:1}],{duration:260});say2(c[1]+'. '+c[2]+' '+C3N.length+'장 중 '+(n+1)+'번째')}}else window.C3D&&C3D.tone(c[4],c[5]);first=0;label()}
   /* 카드 아래 흰 판: 주요 혜택, 카드 소개, 이용 조건, 이용 안내 */
   function ben(c){var b=C3B[c[0]],H3='font-size:16px;font-weight:700;letter-spacing:-.16px;line-height:1;color:#1f1f1f',M='font-size:14px;font-weight:500;letter-spacing:-.14px;line-height:1.5;color:';
     sh.innerHTML='<div class="fl" style="padding:20px 16px 28px"><p style="font-size:17px;font-weight:700;letter-spacing:-.2px;line-height:1;color:#1f1f1f">'+b[0]+'</p><div style="display:flex;gap:8px;margin-top:14px">'+b[2].map(function(x){return '<div style="flex:1;height:80px;border-radius:12px;background:#'+c[3]+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px"><p style="font-size:20px;font-weight:700;letter-spacing:-.4px;line-height:1;color:#1c2340;white-space:nowrap">'+x[0]+'</p><p style="font-size:13px;font-weight:600;letter-spacing:-.2px;line-height:1;color:#33384f;white-space:nowrap">'+x[1]+'</p></div>'}).join('')+'</div>'+
@@ -2724,14 +2737,13 @@ SCR['P-187']=function(P){
       '<p style="'+H3+';margin-top:28px">이용 안내</p>'+hKV([['기본 적립','모든 가맹점 0.5%'],['전월 실적','조건 없음'],['연회비','없음']])+'<p style="font-size:12px;font-weight:500;letter-spacing:-.04px;line-height:1.5;color:#696969;margin-top:12px">카드 혜택과 제휴 내용은 시연을 위한 예시입니다.</p></div>';if(live)size()}
   function label(){h.setAttribute('aria-label',C3N[i][1]+' '+(side?'뒷면':'앞면')+'. 누르면 뒤집기, 좌우 방향키로 다른 카드 보기')}
   /* 3D가 안 되는 기기: 카드 그림 한 장으로 */
-  function flat(){dead=1;if(!img){img=el('div');h.appendChild(img)}var H=Math.min(px(h,'height')*.9,418),w=H*5.398/8.56;img.style.cssText='left:'+(360-w)/2+'px;top:'+(px(h,'height')-H)/2+'px;width:'+w+'px;height:'+H+'px;border-radius:16px;background:url(../i/c3/'+C3N[i][0]+(side?'-b':'')+'-l.webp) center/100% 100% no-repeat;filter:drop-shadow(9px 13px 18px rgba(20,24,50,.28))'}
+  function flat(){dead=1;if(!img){img=el('div');h.appendChild(img)}var H=Math.min(px(h,'height')*.93,360*.78*8.56/5.398),w=H*5.398/8.56;img.style.cssText='left:'+(360-w)/2+'px;top:'+(px(h,'height')-H)/2+'px;width:'+w+'px;height:'+H+'px;border-radius:16px;background:url(../i/c3/'+C3N[i][0]+(side?'-b':'')+'-l.webp) center/100% 100% no-repeat;filter:drop-shadow(9px 13px 18px rgba(20,24,50,.28))'}
   function step(d){if(dead||!window.C3D){side=0;set(C3N[(i+d+C3N.length)%C3N.length][0]);if(dead)flat()}else C3D.move(d)}
   function flip(){if(dead||!window.C3D){side=side?0:1;label();if(dead)flat();say2(side?'카드 뒷면':'카드 앞면')}else C3D.flip()}
-  function size(){var z=stage.clientWidth/W,A=P.sc.clientHeight/z,H=Math.min(454,Math.max(205,A-238)),T=88+Math.max(mh(sh.firstChild),A-H-88);h.style.height=H+'px';sh.style.height=(T-88)+'px';tx.style.height=T+'px';tx.style.top=(95+H)+'px';S0.style.height=(95+H+T)+'px';if(dead)flat();else window.C3D&&C3D.size()}
+  function size(){var z=stage.clientWidth/W,A=P.sc.clientHeight/z,H=Math.min(520,Math.max(205,A-156)),T=92+Math.max(mh(sh.firstChild),A-H-92);h.style.height=H+'px';sh.style.height=(T-92)+'px';tx.style.height=T+'px';tx.style.top=(95+H)+'px';S0.style.height=(95+H+T)+'px';if(dead)flat();else window.C3D&&C3D.size()}
   var o={layer:lay,dead:flat,say:say2,card:function(k){side=0;set(k)},side:function(n,f){if(side!==f)say2(f?'카드 뒷면':'카드 앞면');side=f;label()},
-    ask:function(){if(!ask)P.top.querySelector('[data-c3m]').parentNode.appendChild(ask=c3ask('left:222px;top:8px;width:34px;height:34px;border-radius:17px;box-shadow:0 2px 8px rgba(28,35,64,.16)'))}};
+    ask:function(){if(!ask)P.top.querySelector('[data-back]').parentNode.appendChild(ask=c3ask('left:314px;top:8px;width:34px;height:34px;border-radius:17px;box-shadow:0 2px 8px rgba(28,35,64,.16)'))}};
   function begin(from,quick){size();live=1;o.pick=C3P;o.from=from;o.quick=quick;c3load(function(){if(!live)return;if(!C3D.show(h,o))flat()},flat)}
-  $$('[data-c3m]',P.el).forEach(function(b){b.setAttribute('data-act','1');b._act=function(){var m=b.getAttribute('data-c3m');if(m==='f')flip();else step(+m)}});
   h.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();e.stopPropagation();step(d)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();flip()}});
   h.addEventListener('click',function(){if(dead)flip()});
   btn._act=function(){if(prod('card'))go('P-122');else{C3A=C3N[i][0];go('P-060')}};
@@ -2742,8 +2754,8 @@ SCR['P-187']=function(P){
   P.leave=function(T){C3keep=1;if(!T.c3set)return null;T.c3set(C3P);var f=T.c3box();if(!f||dead||RM||!window.C3D)return null;P.el.style.zIndex=3;T.scr.querySelector('[data-c3]').style.backgroundSize='0 0';return new Promise(function(res){var t=setTimeout(res,900);C3D.leave(f,function(){clearTimeout(t);res()});anim(bg,[{opacity:1},{opacity:0}],{duration:400,easing:'ease-in-out',keep:1}).then(function(){bg.style.opacity=0});Promise.all(chrome(0)).then(function(){P.top.style.opacity=tx.style.opacity=P.bar.style.opacity=0})})};
   function btxt(){bt.textContent=prod('card')?'카드 관리':'이 카드 신청하기'}
   var rs=function(){if(live)size()};window.addEventListener('resize',rs);if(window.ResizeObserver)new ResizeObserver(rs).observe(P.sc);
-  P.onShow=function(){C3keep=1;btxt();if(!live)begin(null,P.seen);P.seen=1};
-  P.onHide=function(){live=0;window.C3D&&C3D.off(h);if(ask){ask.remove();ask=0}};
+  P.onShow=function(){C3keep=1;btxt();if(!live)begin(null,P.seen);if(!P.seen)tipOn();P.seen=1};
+  P.onHide=function(){live=0;tipOff();window.C3D&&C3D.off(h);if(ask){ask.remove();ask=0}};
 };
 /* 새 회원 홈 */
 more('P-007',function(P){
