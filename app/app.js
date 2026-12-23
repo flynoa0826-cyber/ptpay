@@ -1955,28 +1955,40 @@ SCR['P-104']=function(P){
     list.appendChild(e);setFlag(e.children[0],c);var b=e.lastElementChild;b._w=1;b.setAttribute('data-act','1');b._act=function(){S.cur=Object.assign({code:c},CUR[c]);S.fxm='b';save();go('P-028')};grow(list,Math.max(0,230-h0))}
 };
 SCR['P-028']=function(P){
-  var top1=findP(P.scr,/^13,389$/),top2=findP(P.scr,/^10\.00$/);if(!top1||!top2)return;
-  var c=(S.cur&&S.cur.code)||'USD',R0=FXR[c],t0=Date.now(),mode='b',v=0,u1=top1.nextElementSibling,u2=top2.nextElementSibling,l1=findP(P.scr,/^바꿀 금액/),l2=findP(P.scr,/^받는 외화/),i1=l1.parentNode.querySelector('i'),i2=l2.parentNode.querySelector('i'),won=i1.style.background,col=top1.style.color;
-  var rt=findP(P.scr,/^1 USD =/);if(rt)setText(rt,CUR[c].unit+' = '+fxRate(c,R0));
-  function flag(i){i.style.boxShadow='';i.style.borderRadius='';setFlag(i,c)}
+  var q=function(k){return P.scr.querySelector('[data-fx="'+k+'"]')},c=(S.cur&&S.cur.code)||'USD',R0=FXR[c],t0=Date.now(),mode='b',v=0,top1=q('a1'),i1=q('i1'),won=i1.style.background,col=top1.style.color,all=q('all'),swap=q('swap'),rt=findP(P.scr,/^1 USD =/);
   /* 외화 줄: 이름과 아래 화살표를 두고, 누르면 외화를 바꿈 */
-  var nm=el('p'),ch=el('i'),hb=el('div'),L0=l1.style.cssText,L2=l2.style.cssText;nm.style.cssText='left:68px;top:36px;width:max-content;font-size:16px;font-weight:700;line-height:1;letter-spacing:-.16px;color:#1f1f1f;white-space:pre';ch.style.cssText='top:34px;width:20px;height:20px;background:url(../s/s1hd6f9e.svg) center/100% 100% no-repeat';hb.style.cssText='left:0;top:0;width:326px;height:68px';hb.setAttribute('data-act','1');hb.style.setProperty('--ps',1);
-  function useCur(x){c=x;R0=FXR[c];t0=Date.now();v=0;setCur(c);if(rt)setText(rt,CUR[c].unit+' = '+fxRate(c,R0));paint()}
+  var ch=el('i'),hb=el('div');ch.style.cssText='top:34px;width:20px;height:20px;background:url(../s/s1hd6f9e.svg) center/100% 100% no-repeat';hb.style.cssText='left:0;top:0;width:328px;height:66px';hb.setAttribute('data-act','1');hb.style.setProperty('--ps',1);
+  function rate(){setText(rt,CUR[c].unit+' = '+fxRate(c,R0));q('time').style.left=(mw(rt)+6)+'px'}
+  function useCur(x){c=x;R0=FXR[c];t0=Date.now();v=0;setCur(c);rate();paint()}
   hb._act=function(){var L=Object.keys(CUR).filter(function(k){return mode==='b'||fxHave(k)>0});if(!L.length){toast('원화로 바꿀 외화가 없습니다.');return}
     sheet(P,{title:mode==='b'?'받을 외화를 선택해 주세요.':'바꿀 외화를 선택해 주세요.',body:mode==='b'?'':'보유하신 외화만 표시됩니다.',cur:L.indexOf(c),items:L.map(function(k){return {t:CUR[k].name,s:mode==='b'?CUR[k].unit+' = '+fxRate(k,FXR[k]):'보유 '+fxNum(k,fxHave(k))+' '+k,r:k,ic:' ',img:flagSrc(k),rd:1,k:k}}),onPick:function(it){useCur(it.k)}})};
-  function put(p,u,a,b){p.textContent=a;u.textContent=b;var bx=p.parentNode,w=mw(p),R=310;u.style.left=(w+2)+'px';var W1=w+2+mw(u);bx.style.width=W1+'px';bx.style.left=(R-W1)+'px'}
+  function put(n,a,b){var p=q('a'+n),u=q('u'+n),bx=p.parentNode,w,fs=22;p.textContent=a;u.textContent=b;p.style.fontSize='22px';while((w=mw(p))+mw(u)>150&&fs>14)p.style.fontSize=(--fs)+'px';p.style.top=(22-fs)*.7+'px';u.style.left=(w+3)+'px';var W1=w+3+mw(u);bx.style.width=W1+'px';bx.style.left=(312-W1)+'px'}
+  function bold(p,a,b,z){var e=el('b');e.style.cssText='position:static;display:inline;font-weight:700;color:#1c2340';e.textContent=b;p.textContent=a;p.appendChild(e);p.appendChild(document.createTextNode(z))}
+  /* 바꿀 수 있는 최대: 살 때는 보유 머니, 팔 때는 가진 외화 */
+  function most(){return mode==='b'?S.bal:Math.floor(fxHave(c)*100+1e-6)/100}
   function paint(){
-    var buy=mode==='b';if(buy){i1.style.background=won;i1.style.boxShadow='';flag(i2)}else{flag(i1);i2.style.background=won;i2.style.boxShadow=''}
-    l1.textContent=buy?'바꿀 금액 (원)':'바꿀 외화';l2.textContent=buy?'받는 외화':'받는 금액 (원)';
-    l1.style.cssText=L0;l2.style.cssText=L2;var fl=buy?l2:l1;fl.style.top='16px';fl.style.fontSize='12px';fl.style.width='120px';nm.textContent=CUR[c].name;fl.parentNode.appendChild(nm);fl.parentNode.appendChild(ch);fl.parentNode.appendChild(hb);ch.style.left=(68+mw(nm)+2)+'px';hb.setAttribute('aria-label',fl.textContent+' '+CUR[c].name+', 외화 바꾸기');
-    if(buy){put(top1,u1,fmt(v),'원');put(top2,u2,fxNum(c,v/R0),c)}else{put(top1,u1,fmt(v),c);put(top2,u2,fmt(Math.floor(v*R0)),'원')}
-    top1.style.color=v?col:'#70757b';u1.style.color=v?col:'#70757b';
+    var buy=mode==='b',mx=most(),f=buy?2:1,o=3-f,card=q('card'+f),nm=q('n'+f);
+    setFlag(q('i'+f),c);var w=q('i'+o);w.style.background=won;w.style.boxShadow='';w.style.borderRadius='';
+    q('l1').textContent=buy?'바꿀 금액':'바꿀 외화';q('l2').textContent=buy?'받는 외화':'받는 금액';nm.textContent=CUR[c].name;q('n'+o).textContent='원화';
+    card.appendChild(ch);card.insertBefore(hb,swap.parentNode===card?swap:null);ch.style.left=(68+mw(nm)+2)+'px';hb.setAttribute('aria-label',q('l'+f).textContent+' '+CUR[c].name+', 외화 바꾸기');
+    if(buy){put(1,fmt(v),'원');put(2,fxNum(c,v/R0),c)}else{put(1,v%1?fxNum(c,v):fmt(v),c);put(2,fmt(Math.floor(v*R0)),'원')}
+    bold(q('h1'),buy?'보유 머니 ':'보유 외화 ',buy?fmt(S.bal)+'원':fxNum(c,fxHave(c))+' '+c,'');
+    if(!mx)q('h2').textContent=buy?'머니를 충전하시면 살 수 있습니다.':'원화로 바꿀 외화가 없습니다.';else bold(q('h2'),'최대 ',buy?fxNum(c,S.bal/R0)+' '+c:fmt(Math.floor(mx*R0))+'원',buy?'까지 살 수 있습니다.':'까지 받을 수 있습니다.');
+    all.firstElementChild.textContent=buy&&!mx?'충전':'전액';all.style.display=buy||mx?'':'none';
+    top1.style.color=q('u1').style.color=v?col:'#70757b';
   }
-  P.onKey=function(k){var n=k==='del'?Math.floor(v/10):parseInt(String(v)+k,10),mx=mode==='b'?S.bal:Math.floor(fxHave(c));
-    if(n>mx){shake(top1.parentNode.parentNode);toast(mode==='b'?'보유 머니 '+fmt(S.bal)+'원까지 환전하실 수 있습니다.':mx?'보유하신 '+fxNum(c,fxHave(c))+' '+c+'까지 바꾸실 수 있습니다.':'보유한 '+c+'가 없습니다.');return}v=n;paint()};
-  P.onSeg=function(l){var m=/팔/.test(l)?'s':'b';if(m===mode)return;mode=m;v=0;if(m==='s'&&!fxHave(c)){var h=Object.keys(CUR).filter(function(k){return fxHave(k)>0})[0];if(h){useCur(h);return}}paint()};
-  P.before=function(id){if(id!=='P-029')return;if(v<=0||(mode==='b'&&v/R0<.01)){shake(top1.parentNode.parentNode);toast('바꿀 금액을 입력해 주세요.');return false}
-    if(Date.now()-t0>6e4){var r1=R0;R0=+(R0*1.0016).toPrecision(6);t0=Date.now();if(rt)setText(rt,CUR[c].unit+' = '+fxRate(c,R0));S.fxc={c:c,a:r1,b:R0,m:mode,v:mode==='b'?fxNum(c,v/R0):fmt(Math.floor(v*R0)),h:P};go('P-146');return false}
+  all.setAttribute('data-act','1');var ah=el('div');ah.style.cssText='left:-14px;top:-10px;width:76px;height:44px';all.appendChild(ah);
+  all._act=function(){if(mode==='b'&&!S.bal){go('P-013');return}v=most();paint();buzz(6)};
+  swap.setAttribute('data-act','1');swap.setAttribute('aria-label','살 때와 팔 때 바꾸기');var sh=el('div');sh.style.cssText='left:-6px;top:-6px;width:44px;height:44px';swap.appendChild(sh);
+  swap._act=function(){var t=mode==='b'?'팔 때':'살 때';$$('div',P.scr).forEach(function(k){if(k._sel&&txt(k)===t)k._sel()})};
+  /* 숫자판은 흰 판, 위쪽은 연한 배경 */
+  P.el.style.background='#e6ebfa';var pb=P.kp&&P.kp.parentNode;if(pb){pb.style.background='#ffffff';pb.style.borderRadius='20px 20px 0 0';for(var e=pb.parentNode;e&&e!==P.el;e=e.parentNode)e.style.background='transparent'}
+  rate();
+  P.onKey=function(k){var n=k==='del'?Math.floor(v/10):parseInt(String(Math.floor(v))+k,10),mx=most();
+    if(n>mx){shake(q('card1'));toast(mode==='b'?'보유 머니 '+fmt(S.bal)+'원까지 환전하실 수 있습니다.':mx?'보유하신 '+fxNum(c,fxHave(c))+' '+c+'까지 바꾸실 수 있습니다.':'보유한 '+c+'가 없습니다.');return}v=n;paint()};
+  P.onSeg=function(l){var m=/팔/.test(l)?'s':'b';if(m===mode)return;mode=m;v=0;if(m==='s'&&!fxHave(c)){var h=Object.keys(CUR).filter(function(k){return fxHave(k)>0})[0];if(h){toast('보유한 '+CUR[c].name+' 잔액이 없어 '+CUR[h].name+' 화면으로 바꿨습니다.');useCur(h);return}}paint()};
+  P.before=function(id){if(id!=='P-029')return;if(v<=0||(mode==='b'&&v/R0<.01)){shake(q('card1'));toast('바꿀 금액을 입력해 주세요.');return false}
+    if(Date.now()-t0>6e4){var r1=R0;R0=+(R0*1.0016).toPrecision(6);t0=Date.now();rate();S.fxc={c:c,a:r1,b:R0,m:mode,v:mode==='b'?fxNum(c,v/R0):fmt(Math.floor(v*R0)),h:P};go('P-146');return false}
     var fa=mode==='b'?Math.floor(v/R0*(c==='JPY'||c==='VND'?1:100)+1e-6)/(c==='JPY'||c==='VND'?1:100):v,kr=mode==='b'?v:Math.floor(v*R0);
     S.bal+=mode==='b'?-kr:kr;S.fxh=S.fxh||{};S.fxh[c]=Math.max(0,fxHave(c)+(mode==='b'?fa:-fa));S.fxl=S.fxl||{};(S.fxl[c]=S.fxl[c]||[]).unshift([mode,fa,nowStr().slice(5),R0]);S.fx={m:mode,krw:kr,usd:fxNum(c,fa),code:c,after:S.bal};
     S.log.unshift({f:'fx',m:mode,c:c,amt:kr,at:nowStr()});S.fxw=c;save()};
