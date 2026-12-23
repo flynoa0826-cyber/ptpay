@@ -24,8 +24,8 @@ function el(h,p){var d=document.createElement('div');d.innerHTML=h;d=d.firstElem
 
 /* ── 실시간 3D: 휴대폰(phone.js)과 아이콘(icon3d.js). 지원하지 않는 브라우저는 기존 그림을 씁니다 ── */
 var P3=window.Phone3D||{ok:false},I3=window.Icon3D||{ok:false};
-if(P3.ok)['s007','s019','s024','s028','s041','s046','s050','s170','s171','s172','s-bio'].forEach(function(n){P3.load(n,'/pc/i/'+n+'.webp?v=2')});
-if(I3.ok)I3.load('/pc/i/m-icons.bin?v=5').then(function(){return I3.load('/pc/i/m-deco.bin?v=1')});
+if(P3.ok)['s007','s019','s024','s028','s041','s046','s050','s170','s171','s172','s-bio'].forEach(function(n){P3.load(n,'/pc/i/'+n+'.webp?v=3')});
+if(I3.ok)I3.load('/pc/i/m-icons.bin?v=6').then(function(){return I3.load('/pc/i/m-deco.bin?v=2')});
 /* 아이콘 하나: 3D면 캔버스, 아니면 그림 */
 function ico(n,cls,img,st,p){var e=el(I3.ok?'<canvas class="i3 '+cls+'" width="8" height="8" style="'+(st||'')+'"></canvas>':'<img class="'+cls+'" src="'+img+'" alt="" style="'+(st||'')+'">',p);e.n3=n;return e}
 /* 화면에 보일 때만 그림. px: 캔버스 크기(px) */
@@ -194,7 +194,7 @@ var PR=$('#prod'),PS=$('.stage',PR),PD=[
  {n:'매일모아 적금',a:'최고 연',v:'4.5',u:'%',p:'하루 1,000원부터, 12개월 동안 모읍니다.',q:'기본 연 3.5% + 우대 최대 연 1.0%p, 세전',i:'pig'},
  {n:'외화 모으기 지갑',a:'환율 우대',v:'90',u:'%',p:'USD·JPY 등 5개 통화를 모읍니다.',q:'우대율은 고시 시점에 따라 달라질 수 있습니다.',i:'globe'},
  {n:'착오송금 안심 보험',a:'월',v:'990',u:'원',p:'최대 100만 원까지 보장합니다.',q:'가입일부터 1년 보장',i:'shield'}];
-PD.forEach(function(d){var L=$('.plist');d.t=el('<div class="a pt"><h2>'+d.n+'</h2><div class="bn"><small>'+d.a+'</small><b>'+d.v+'</b><small>'+d.u+'</small></div><p>'+d.p+'</p><p>'+d.q+'</p></div>',L);d.g=seq($$('h2,.bn,p',d.t));d.e=ico(d.i,'a pi','/pc/i/d-'+d.i+'.webp','',L)});
+PD.forEach(function(d){var L=$('.plist');d.t=el('<div class="a pt"><h2>'+d.n+'</h2><div class="bn"><small>'+d.a+'</small><b>'+d.v+d.u+'</b></div><p>'+d.p+'</p><p>'+d.q+'</p></div>',L);d.g=seq($$('h2,.bn,p',d.t));d.e=ico(d.i,'a pi','/pc/i/d-'+d.i+'.webp','',L)});
 var PC=[[-420,-250,60,.6],[180,-270,84,.9],[640,250,120,1.5],[1400,-240,70,.7],[1500,290,96,1.2],[1900,-210,140,1.6],[2350,270,80,.8],[2700,-250,64,.6]].map(function(c){c.e=ico('coin','','/pc/i/coin.webp','width:calc('+c[2]*(I3.ok?1.42:1)+'*var(--b))',$('.pcoins'));return c});
 function act7(t){var q=clamp((t-.35)/2.9*2,0,2),n=Math.floor(q),s=n+ss(q-n,.16,.84),e=1-out(t,-.8,.1),gp=Math.max(1500,VW/2/U+660);
  PS.style.background='radial-gradient(circle at 72% 50%,rgba(255,255,255,.7),rgba(255,255,255,0) 46%) '+ramp(['FFC2AC','C9C6F2','B4DBFA','BBD0F6','D8CBFB'],s*2);

@@ -1,4 +1,4 @@
-@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("../assets/fonts/PretendardVariable.sub.woff2") format("woff2-variations")}
+@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-style:normal;font-display:swap;src:url("../assets/fonts/PretendardVariable.sub.woff2?v=2") format("woff2-variations")}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 html{background:#e9ebef}

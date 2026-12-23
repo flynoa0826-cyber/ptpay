@@ -28,9 +28,9 @@ var pr;try{pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.
 var u={};['R','C','K','D','F','T','TN'].forEach(function(n){u[n]=gl.getUniformLocation(pr,n)});u.PL=gl.getUniformLocation(pr,'PL[0]');
 I3.ok=true;
 /* 저장된 '앞 값과의 차이'를 원래 값으로 */
-function dec(b,o,n){var l=new Uint8Array(b,o,n*2),r=new Int32Array(n),p=0;for(var i=0;i<n;i++){var z=l[i]|l[n+i]<<8;p+=z&1?-((z+1)>>1):z>>1;r[i]=p}return r}
-function vb(b,o,n){var a=new ArrayBuffer(n*12),S=new Int16Array(a),B=new Uint8Array(a),N=new Int8Array(a),C=[];for(var k=0;k<8;k++)C.push(dec(b,o+k*n*2,n));for(var i=0;i<n;i++){for(k=0;k<3;k++){S[i*6+k]=C[k][i]*8;N[i*12+8+k]=C[5+k][i]*2}B[i*12+6]=C[3][i];B[i*12+7]=C[4][i]*4}return a}
-function ib(b,o,n){var r=new Uint16Array(n*3),A=dec(b,o,n),B=dec(b,o+n*2,n),C=dec(b,o+n*4,n);for(var i=0;i<n;i++){r[i*3]=A[i];r[i*3+1]=A[i]+B[i];r[i*3+2]=A[i]+C[i]}return r}
+function dec(b,o,n,w){var l=new Uint8Array(b,o,n*(w?3:2)),r=new Int32Array(n),p=0;for(var i=0;i<n;i++){var z=l[i]|l[n+i]<<8|(w?l[n*2+i]<<16:0);p+=z&1?-((z+1)>>1):z>>1;r[i]=p}return r}
+function vb(b,o,n){var a=new ArrayBuffer(n*12),S=new Int16Array(a),B=new Uint8Array(a),N=new Int8Array(a),C=[];for(var k=0;k<8;k++)C.push(dec(b,o+k*n*2,n));for(var i=0;i<n;i++){for(k=0;k<3;k++){S[i*6+k]=C[k][i]*4;N[i*12+8+k]=C[5+k][i]}B[i*12+6]=C[3][i];B[i*12+7]=C[4][i]}return a}
+function ib(b,o,n){var r=new Uint16Array(n*3),A=dec(b,o,n,1),B=dec(b,o+n*3,n,1),C=dec(b,o+n*6,n,1);for(var i=0;i<n;i++){r[i*3]=A[i];r[i*3+1]=A[i]+B[i];r[i*3+2]=A[i]+C[i]}return r}
 I3.load=function(url,k){k=k||0;return fetch(url).then(function(r){if(!r.ok)throw 0;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}).then(function(b){
  var n=new DataView(b).getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),q=4+n;
  H.forEach(function(h){var va=gl.createVertexArray();gl.bindVertexArray(va);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,vb(b,q+h.o,h.v),gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ib(b,q+h.o+h.v*16,h.i/3),gl.STATIC_DRAW);

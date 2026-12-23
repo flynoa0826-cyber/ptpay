@@ -173,7 +173,7 @@ function hydrate(P){
   P.tp.forEach(function(o){
     if(o.hold)return;
     var s=o.t.replace(/\{(\w+)\}/g,function(m,k){return v[k]!=null?v[k]:m});
-    if(P.flow==='point'&&ptk()==='K')s=s.replace(/([\d,]+)P/g,'$1마일');
+    if(P.flow==='point'&&ptk()==='K')s=s.replace(/([\d,]+)(P|포인트)/g,'$1마일');
     if(o.mask&&S.hide)s='•••••••';
     if(o.acc==null){o.acc=0;for(var k in ACC)if(s===k)o.acc=1;if(o.acc){for(var a=o.p.parentNode;a&&a.style&&!a.classList.contains('scr')&&!a.classList.contains('ab');a=a.parentNode){var ah=px(a,'height');if(px(a,'width')>=300&&ah>=56&&ah<=76&&$$('i,div',a).some(function(x){var w=px(x,'width');return w>=18&&w<=26&&Math.abs(w-px(x,'height'))<1&&!x.children.length&&absLeft(x,a)>px(a,'width')*.8})){o.acc=2;break}}}}
     if(o.acc===1){var long=ACC[s];if(long){var snap=snapRow(o.p),old=o.n.nodeValue;if(old!==long)mutate(o.p,function(){o.n.nodeValue=long});if(!crowded(o.p))return;o.acc=2;o.n.nodeValue=old;snap()}}
@@ -1023,7 +1023,7 @@ SCR['P-007']=function(P){
     if(dh)grow(grid,dh);
   };
   /* 100만 원부터는 글자를 줄여 카드와 겹치지 않게 함 */
-  var am=P.scr.querySelector('[data-amt]');if(am){var fitA=function(){am.style.fontSize=txt(am).length>7?'34px':'44px'};fitA();new MutationObserver(fitA).observe(am,{childList:true,characterData:true,subtree:true})}
+  var am=P.scr.querySelector('[data-amt]');if(am){var fitA=function(){var L=txt(am).length>7,u=am.nextElementSibling;am.style.fontSize=L?'34px':'44px';if(u&&u.tagName==='P')u.style.fontSize=L?'22.5px':'29.5px'};fitA();new MutationObserver(fitA).observe(am,{childList:true,characterData:true,subtree:true})}
   /* 잔액 가리기 */
   var eye=null,lab=findP(P.scr,/^보유 머니$/);if(lab&&lab.nextElementSibling&&lab.nextElementSibling.tagName==='I')eye=lab.nextElementSibling;
   var balP=findP(P.scr,S.nw?/^1,000$/:/^128,500$/,S.nw?34:28);
@@ -1865,7 +1865,7 @@ function assetView(P){
   setText(rw(1)[1],!A[1]?'보유한 외화가 없습니다.':S.nw?'보유 중인 외화':full?'USD · JPY 2개 통화':fxNum('USD',fxHave('USD'))+'달러 · '+fxNum('JPY',fxHave('JPY'))+'엔');
   setText(rw(2)[1],sv?'매일모아 적금 · 연 '+sv.rate.toFixed(1)+'%':'가입한 적금이 없습니다.');setText(rw(3)[1],A[3]||!S.nw?fmt(A[3])+'P'+(full?' · 전환 가능':''):'연결한 포인트가 없습니다.');
   /* 금액이 길어지면 글자를 줄여 해달과 겹치지 않게 */
-  var tl=findP(P.scr,/^총 자산$/),tb=tl&&tl.nextElementSibling;if(tb&&tb.children.length===2){var tn=tb.children[0],tw=tb.children[1],big=T>=1e6;setText(tn,fmt(T));tn.style.fontSize=(big?32:38)+'px';tn.style.top=(big?4:0)+'px';tw.style.fontSize=(big?18:21)+'px';tw.style.top=(big?16:14)+'px';tw.style.left=(mw(tn)+3)+'px'}
+  var tl=findP(P.scr,/^총 자산$/),tb=tl&&tl.nextElementSibling;if(tb&&tb.children.length===2){var tn=tb.children[0],tw=tb.children[1],big=T>=1e6;setText(tn,fmt(T));tn.style.fontSize=(big?32:38)+'px';tn.style.top=(big?4:0)+'px';tw.style.fontSize=(big?21.5:25.5)+'px';tw.style.top=(big?13:11)+'px';tw.style.left=(mw(tn)+3)+'px'}
   var df=P.scr.querySelector('[data-dif]');if(df)df.innerHTML=d?'지난달보다 <b style="position:static;display:inline;font-weight:700;color:#231800">'+(Math.abs(d)<1e6?fmt(Math.abs(d))+'원':fmt(Math.floor(Math.abs(d)/1e4))+'만 원')+'</b> '+(d>0?'늘었습니다':'줄었습니다'):'지난달과 같습니다';
   /* 최근 3개월 막대: 가장 큰 달을 끝까지 */
   var M=B0.concat(T),mx=Math.max.apply(null,M)||1;$$('[data-tr]',P.scr).forEach(function(r,i){setText($$('p',r)[1],fmt(M[i])+'원');r.querySelector(':scope>div>div').style.width=Math.max(3,136*M[i]/mx)+'px'});
@@ -1962,7 +1962,7 @@ SCR['P-028']=function(P){
   function useCur(x){c=x;R0=FXR[c];t0=Date.now();v=0;setCur(c);rate();paint()}
   hb._act=function(){var L=Object.keys(CUR).filter(function(k){return mode==='b'||fxHave(k)>0});if(!L.length){toast('원화로 바꿀 외화가 없습니다.');return}
     sheet(P,{title:mode==='b'?'받을 외화를 선택해 주세요.':'바꿀 외화를 선택해 주세요.',body:mode==='b'?'':'보유하신 외화만 표시됩니다.',cur:L.indexOf(c),items:L.map(function(k){return {t:CUR[k].name,s:mode==='b'?CUR[k].unit+' = '+fxRate(k,FXR[k]):'보유 '+fxNum(k,fxHave(k))+' '+k,r:k,ic:' ',img:flagSrc(k),rd:1,k:k}}),onPick:function(it){useCur(it.k)}})};
-  function put(n,a,b){var p=q('a'+n),u=q('u'+n),bx=p.parentNode,w,fs=22;p.textContent=a;u.textContent=b;p.style.fontSize='22px';while((w=mw(p))+mw(u)>150&&fs>14)p.style.fontSize=(--fs)+'px';p.style.top=(22-fs)*.7+'px';u.style.left=(w+3)+'px';var W1=w+3+mw(u);bx.style.width=W1+'px';bx.style.left=(312-W1)+'px'}
+  function put(n,a,b){var p=q('a'+n),u=q('u'+n),bx=p.parentNode,w,fs=22;p.textContent=a;u.textContent=b;p.style.fontSize='22px';while((w=mw(p))+mw(u)>150&&fs>14)p.style.fontSize=(--fs)+'px';p.style.top=(22-fs)*.7+'px';u.style.fontSize=Math.max(12,Math.round(fs*2/3))+'px';u.style.left=(w+3)+'px';var W1=w+3+mw(u);bx.style.width=W1+'px';bx.style.left=(312-W1)+'px'}
   function bold(p,a,b,z){var e=el('b');e.style.cssText='position:static;display:inline;font-weight:700;color:#1c2340';e.textContent=b;p.textContent=a;p.appendChild(e);p.appendChild(document.createTextNode(z))}
   /* 바꿀 수 있는 최대: 살 때는 보유 머니, 팔 때는 가진 외화 */
   function most(){return mode==='b'?S.bal:Math.floor(fxHave(c)*100+1e-6)/100}
@@ -2224,7 +2224,7 @@ SCR['P-031']=function(P){
 SCR['P-032']=function(P){
   function unit(){$$('p',P.scr).forEach(function(p){var t=txt(p);if(p._pu||t==='P'){p._pu=1;setText(p,ptU(ptk()))}else if(/^1(P|마일) = 1머니$/.test(t))setText(p,'1'+ptU(ptk())+' = 1머니')});var c=ltr&&ltr.parentNode;if(c)c.style.background=ptBg(ptk());if(ltr)ltr.style.left=((px(c,'width')-mw(ltr))/2)+'px'}
   settle(P);var ltr=$$('p',P.scr).filter(function(p){return /^[SNK]$/.test(txt(p))&&px(p,'fontSize')===16})[0],card=ltr&&up(ltr.parentNode,320);
-  act(card,function(){sheet(P,{title:'전환할 포인트를 선택해 주세요.',cur:PT[ptk()].n,items:Object.keys(PT).map(function(k){return {t:PT[k].n,s:'보유 '+fmt(ptHave(k))+ptU(k),ic:k,img:PT[k].img,k:k}}),onPick:function(it){S.ptk=it.k;S.tx=null;save();hydrate(P);unit();P.onShow()}})});
+  act(card,function(){sheet(P,{title:'전환할 포인트를 선택해 주세요.',cur:PT[ptk()].n,items:Object.keys(PT).map(function(k){return {t:PT[k].n,s:'보유 '+fmt(ptHave(k))+(k==='K'?'마일':'포인트'),ic:k,img:PT[k].img,k:k}}),onPick:function(it){S.ptk=it.k;S.tx=null;save();hydrate(P);unit();P.onShow()}})});
   var s0=P.onShow;P.onShow=function(){s0&&s0();hydrate(P);unit()};unit();
 };
 SCR['P-106']=function(P){

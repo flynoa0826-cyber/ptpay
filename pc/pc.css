@@ -1,4 +1,4 @@
-@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-display:swap;src:url("/assets/fonts/PretendardVariable.sub.woff2") format("woff2-variations")}
+@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-display:swap;src:url("/assets/fonts/PretendardVariable.sub.woff2?v=2") format("woff2-variations")}
 :root{--u:min(calc(100vw/1240),calc(100vh/800),1.1009px);--b:min(calc(100vw/1440),calc(100vh/800));--nv:#1c2340;--yl:#ffc400;--tx:#33384f}
 *{box-sizing:border-box;margin:0}
 html{scrollbar-width:none;overscroll-behavior:none;touch-action:pan-x pinch-zoom}html::-webkit-scrollbar{display:none}
@@ -120,7 +120,7 @@ h1 .a{white-space:nowrap;font-size:calc(122*var(--u))}
 .pt{width:calc(700*var(--u));color:var(--nv)}
 .pt h2{font-size:calc(58*var(--u))}
 .pt .bn{display:flex;align-items:baseline;gap:calc(10*var(--u));font-weight:800;letter-spacing:-.06em;line-height:1;margin:calc(26*var(--u)) 0 calc(22*var(--u));white-space:nowrap}
-.pt .bn small{font-size:calc(40*var(--u));font-weight:700;letter-spacing:-.04em}.pt .bn b{font-size:calc(236*var(--u));font-weight:800;font-variant-numeric:tabular-nums}
+.pt .bn small{font-size:calc(40*var(--u));font-weight:700;letter-spacing:-.04em}.pt .bn b{font-size:calc(204*var(--u));font-weight:800;font-variant-numeric:tabular-nums}
 .pt p{font-size:calc(24*var(--u));font-weight:600;letter-spacing:-.02em;color:var(--tx);line-height:1.6}
 .pt p+p{font-size:calc(17*var(--u));font-weight:500;margin-top:calc(8*var(--u))}
 .pi{width:calc(430*var(--u))}.pi.i3{width:calc(600*var(--u))}
