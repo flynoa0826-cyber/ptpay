@@ -1,6 +1,6 @@
 // 신청·전환·등록한 결과가 잔액과 목록에 실제로 반영되는지 흐름별로 확인. 사용: node tools/check-state.js [흐름 이름 일부] [캡처 폴더]
 const {chromium}=require('playwright');const only=process.argv[2]||'',shots=process.argv[3]||'';
-const U='http://localhost:8765/app/',F={};
+const U=(process.env.B||'http://localhost:8765')+'/app/',F={};
 F['조회 조건']=async t=>{
   await t.at('P-069');const all=await t.rows();t.ok(all>=4,'예시 내역 '+all+'건');
   await t.tap('충전');await t.w(300);t.ok(await t.rows()===1,'충전 칩 → 1건');await t.tap('전체');
