@@ -1,4 +1,4 @@
-# PTPAY
+# Payotter
 
 Promise + Trust. 약속과 기록을 지키는 금융 서비스의 모바일 웹입니다.
 

@@ -1,4 +1,4 @@
-/* PTPAY 모바일 웹 — 화면 엔진
+/* Payotter 모바일 웹 — 화면 엔진
    화면 전환 · 누름 반응 · 팝업/시트 · 키패드 입력 · 탭/칩/스위치 · 가로 목록 · 잔액 상태 */
 (function(){
 'use strict';
@@ -300,7 +300,7 @@ function shown(P){
   try{if(P.id==='P-007')rollMoney(P)}catch(e){console.error(e)}
   try{P.onShow&&P.onShow();fitPad(P)}catch(e){console.error(e)}
   if(NOTE&&(NOTE.id===P.id||NOTE.id==='*')){var nt=NOTE.m;NOTE=null;later(P,function(){if(top()!==P)return;if(typeof nt==='string')toast(nt);else ask(P,Object.assign({cancel:'확인'},nt))},300)}
-  D.title=P.title||'PTPAY';prefetch(P);
+  D.title=P.title||'Payotter';prefetch(P);
   try{a11yPage(P)}catch(e){console.error(e)}
 }
 function hide(P){P.el.classList.add('off');stopTimers(P)}
@@ -594,7 +594,7 @@ function a11yPage(P){
   var h=P.el.querySelector('.pg-t p')||null;if(h&&!/[가-힣A-Z]{2}/.test(txt(h)))h=null;
   a11yHead(P.el,h);a11y(P.el);a11yState(P.el);
   if(a11yFirst){a11yFirst=0;return}
-  var n=(P.title||'').replace(/ · PTPAY$/,'').replace(/ \(.*\)$/,'');if(n)say2(n+' 화면');
+  var n=(P.title||'').replace(/ · Payotter$/,'').replace(/ \(.*\)$/,'');if(n)say2(n+' 화면');
   var a=D.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&P.el.contains(a))return;
   if(!P.el.hasAttribute('tabindex'))P.el.tabIndex=-1;P.el.focus({preventScroll:true});
 }
@@ -1674,7 +1674,7 @@ var WIRE={
   [/^청구 내역/,function(P){ask(P,{title:'청구 내역',body:'아직 보험금을 청구한 내역이 없습니다.\n착오송금이 발생하면 보험금 청구를 이용해 주세요.'})}],
   [/^오늘 출석하고 10머니 받기$/,'P-066'],[/^로그아웃$/,'P-006'],
   [/^제휴사 연결 추가$/,function(P){sheet(P,{title:'연결할 제휴사를 선택해 주세요.',body:'연결하면 보유 포인트를 머니로 전환하실 수 있습니다.',items:[{t:'L.POINT',s:'롯데 멤버스',ic:'L',img:'../i/ptn-l.png'},{t:'OK캐쉬백',s:'SK플래닛',ic:'O',img:'../i/ptn-o.png'},{t:'해피포인트',s:'SPC',ic:'H',img:'../i/ptn-h.png'},{t:'아시아나 마일리지',s:'아시아나항공',ic:'A',img:'../i/ptn-a.png'}],onPick:function(it){ask(P,{title:it.t+' 계정을 연결하시겠습니까?',body:'본인 명의의 '+it.t+' 계정 정보를 조회합니다.',ok:'연결',done:it.t+' 연결을 요청했습니다. 본인 확인 후 목록에 표시됩니다.'})}})}],
-  [/^(초대 링크 복사|코드 복사)$/,function(P,e){var cd=findP(P.scr,/^PTPAY[A-Z0-9]{4,}$/);copy(/코드/.test(txt(e))?(cd?txt(cd):'PTPAY7K2P'):'https://pt-pay.vercel.app/app/P-110.html');toast(/코드/.test(txt(e))?'초대 코드를 복사했습니다.':'초대 링크를 복사했습니다.')}],
+  [/^(초대 링크 복사|코드 복사)$/,function(P,e){var cd=findP(P.scr,/^OTTER[A-Z0-9]{4,}$/);copy(/코드/.test(txt(e))?(cd?txt(cd):'OTTER7K2P'):'https://pt-pay.vercel.app/app/P-110.html');toast(/코드/.test(txt(e))?'초대 코드를 복사했습니다.':'초대 링크를 복사했습니다.')}],
   [/^(친구 초대하기|초대 링크 보내기|공유)$/,function(P){sheet(P,{title:'공유 방법을 선택해 주세요.',items:[{t:'카카오톡',s:'대화방을 선택해 보냅니다.',mi:'chat',bg:'#ffe812'},{t:'문자',s:'연락처를 선택해 보냅니다.',mi:'sms',bg:'#d9f2e6'},{t:'링크 복사',s:'복사한 링크를 원하는 곳에 붙여 넣습니다.',mi:'link',bg:'#eef0f3'}],onPick:function(it){if(it.t==='링크 복사')copy('https://pt-pay.vercel.app/app/'+(P.id==='P-046'?'P-114':'P-110')+'.html');toast(it.t==='링크 복사'?'링크를 복사했습니다.':it.t+'(으)로 보낼 화면을 열었습니다.')}})}],
   [/^입금 알림 보내기$/,function(P){ask(P,{title:'아직 입금하지 않은 분에게 알림을 보내시겠습니까?',body:'약속금 입금 안내가 알림으로 전송됩니다.',ok:'알림 보내기',done:'입금 알림을 보냈습니다.'})}],
   [/^영수증 보기$/,function(P){ask(P,{title:'영수증',rows:[['사용처','모임공간 온더테이블 강남점'],['결제 일시','2026.12.18 14:00'],['결제 금액','100,000원'],['결제 수단','모금 장부 머니'],['승인 번호','30418827']],ok:'이미지 저장',done:'영수증을 사진첩에 저장했습니다.'})}],
@@ -1684,7 +1684,7 @@ var WIRE={
   [/^보험금 청구$/,function(P){var mine=(S.log||[]).filter(function(e){return e.f==='send'}).slice(0,3).map(function(e){return {t:e.to+' 님에게 송금',s:e.at,r:fmt(e.amt)+'원'}});if(S.nw&&!mine.length){ask(P,{title:'청구할 송금 내역이 없습니다.',body:'가입한 뒤 보낸 송금에 대해 청구하실 수 있습니다.'});return}sheet(P,{title:'보험금 청구',body:'잘못 보낸 송금 내역을 선택해 주세요.',items:S.nw?mine:[{t:'박준호 님에게 송금',s:'2026.12.19 09:10',r:'20,000원'},{t:'국민은행 482102-**-***756',s:'2026.12.12 18:42',r:'150,000원'},{t:'이서연 님에게 송금',s:'2026.12.03 12:05',r:'35,000원'}],onPick:function(it){ask(P,{title:'이 송금 건으로 청구하시겠습니까?',rows:[['송금 내역',it.t],['송금 금액',it.r],['처리 기간','영업일 기준 3일 이내']],ok:'청구하기',done:'보험금 청구가 접수되었습니다.'})}})}],
   [/^받기$/,function(P,e){if(e._got)return;e._got=1;var p=e.querySelector('p');p.textContent='받음';e.style.opacity=.45;burst(P,e,{n:12});toast('쿠폰을 받았습니다. 쿠폰함에서 확인하실 수 있습니다.')}],
   [/^법정대리인 동의$/,function(P){sheet(P,{title:'법정대리인 동의 요청',body:'법정대리인의 휴대폰으로 동의 요청 문자를 보냅니다.',input:{ph:'법정대리인 휴대폰 번호',num:1,max:11},ok:'요청 보내기',onOk:function(v){if(v.replace(/\D/g,'').length<10){toast('휴대폰 번호를 확인해 주세요.');return false}},done:'동의 요청 문자를 보냈습니다.'})}],
-  [/^설정으로 이동$/,function(P){ask(P,{title:'기기 설정으로 이동하시겠습니까?',body:'설정 > 애플리케이션 > PTPAY > 권한에서 위치를 허용해 주세요.',ok:'설정 열기',done:'위치 권한이 허용되면 도착 인증을 다시 시도해 주세요.'})}],
+  [/^설정으로 이동$/,function(P){ask(P,{title:'기기 설정으로 이동하시겠습니까?',body:'설정 > 애플리케이션 > Payotter > 권한에서 위치를 허용해 주세요.',ok:'설정 열기',done:'위치 권한이 허용되면 도착 인증을 다시 시도해 주세요.'})}],
   [/^적용$/,function(P){toast('최소 결제 금액 5,000원 이상일 때 사용하실 수 있습니다.')}],
   [/^도착 인정 범위/,function(P,e){var p=$$('p',e).filter(function(x){return /반경/.test(txt(x))})[0];sheet(P,{title:'도착 인정 범위를 선택해 주세요.',body:'약속 장소에서 선택한 거리 안에 들어오면 도착으로 인정됩니다.',cur:p?txt(p):'',items:[{t:'장소 반경 50m',s:'건물 입구까지 와야 인정됩니다.'},{t:'장소 반경 100m',s:'가장 많이 사용하는 범위입니다.'},{t:'장소 반경 200m',s:'넓은 공원·광장에 적합합니다.'},{t:'장소 반경 300m',s:'주차 후 이동이 필요한 장소에 적합합니다.'}],onPick:function(it){if(p){p.style.width='max-content';var w0=mw(p);setText(p,it.t);var d=mw(p)-w0;if(/px$/.test(p.style.left)&&d)p.style.left=(px(p,'left')-d)+'px'}}})}],
   [/^지도에서 선택$/,function(P,e){var p=e.querySelector('p');sheet(P,{title:'약속 장소를 선택해 주세요.',body:'강남역 주변 검색 결과',items:PLACES,onPick:function(it){p.textContent=it.t;p.style.color='#1f1f1f'}})}],
@@ -1695,7 +1695,7 @@ var WIRE={
       t.innerHTML='<div style="left:14px;top:14px;width:44px;height:3px;background:rgba(0,0,0,.28);border-radius:2px"></div><div style="left:14px;top:24px;width:30px;height:3px;background:rgba(0,0,0,.18);border-radius:2px"></div><div style="left:14px;top:34px;width:38px;height:3px;background:rgba(0,0,0,.18);border-radius:2px"></div><div style="left:14px;top:52px;width:44px;height:5px;background:rgba(0,0,0,.4);border-radius:2px"></div><div data-rm="1" style="left:50px;top:4px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.55)"><svg style="position:absolute;left:3px;top:3px" width="12" height="12" viewBox="0 -960 960 960" fill="#fff" aria-hidden="true"><path d="'+MI.close+'"/></svg></div>';
       e.parentNode.insertBefore(t,e);e.style.left=(px(e,'left')+80)+'px';setText(p,(n+1)+' / 3');t.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1)',opacity:1}],{duration:220,easing:EASE});
       var rm=t.querySelector('[data-rm]');rm.setAttribute('data-act','1');rm._act=function(){var l=px(t,'left');[].forEach.call(e.parentNode.children,function(s){if(s.style&&px(s,'top')===px(t,'top')&&px(s,'left')>l)s.style.left=(px(s,'left')-80)+'px'});t.remove();setText(p,(+txt(p)[0]-1)+' / 3')}}})}],
-  [/^카카오톡$/,function(P){history.back();setTimeout(function(){toast('카카오톡으로 공유 화면을 열었습니다.')},350)}],[/^문자$/,function(P){history.back();setTimeout(function(){toast('문자 메시지에 링크를 붙여 넣었습니다.')},350)}],[/^링크 복사$/,function(P){copy('https://pt-pay.vercel.app/app/P-114.html');history.back();setTimeout(function(){toast('링크를 복사했습니다.')},350)}],[/^더보기$/,function(P){if(!P.ov)return;if(navigator.share)navigator.share({title:'PTPAY',url:'https://pt-pay.vercel.app/app/P-114.html'}).catch(function(){});else toast('공유할 수 있는 앱이 없습니다.')}],
+  [/^카카오톡$/,function(P){history.back();setTimeout(function(){toast('카카오톡으로 공유 화면을 열었습니다.')},350)}],[/^문자$/,function(P){history.back();setTimeout(function(){toast('문자 메시지에 링크를 붙여 넣었습니다.')},350)}],[/^링크 복사$/,function(P){copy('https://pt-pay.vercel.app/app/P-114.html');history.back();setTimeout(function(){toast('링크를 복사했습니다.')},350)}],[/^더보기$/,function(P){if(!P.ov)return;if(navigator.share)navigator.share({title:'Payotter',url:'https://pt-pay.vercel.app/app/P-114.html'}).catch(function(){});else toast('공유할 수 있는 앱이 없습니다.')}],
   [/^전화 상담/,function(P){ask(P,{title:'고객센터로 전화를 연결하시겠습니까?',body:'1588-0000\n평일 09:00 ~ 18:00 (점심 12:00 ~ 13:00)',ok:'전화 연결',onOk:function(){setTimeout(function(){location.href='tel:15880000'},300)}})}],
   [/^Q(충전|송금|약속|공개|결제)/,function(P,e){
     if(e._open){grow(e,-e._open);e._ans.remove();e._open=0;if(e._chev)e._chev.style.transform='';return}
@@ -2486,7 +2486,7 @@ SCR['P-068']=function(P){
   if(m[2])say(P,/^2026\.12\.31\(목\)까지$/,m[2]+'('+wkOf(m[2])+')까지',true);if(m[1])say(P,/^5,000원 이상 QR 결제$/,m[1],true);var w=/^(GS25|스타벅스|CGV|CU|SSG\.COM)/.exec(x.n);if(w||x.c==='환전')say(P,/^전체 가맹점$/,w?w[1]+' 전 매장':'환전',true);
   if(x.c==='환전')P.before=function(id){if(id==='P-023'){go('P-027');return false}};
 };
-WIRE['P-067']=[[/^쿠폰 코드 등록$/,function(P){sheet(P,{title:'쿠폰 코드 등록',input:{ph:'쿠폰 코드 12자리',max:14,help:'영문 대문자와 숫자로 된 12자리 코드를 입력해 주세요. 예: PTPAY2026GIFT'},ok:'등록',onOk:function(v){v=v.replace(/[^A-Za-z0-9]/g,'').toUpperCase();if(v.length<8){toast('쿠폰 코드를 다시 확인해 주세요.');return false}if((S.codes||[]).indexOf(v)>=0){toast('이미 등록한 쿠폰 코드입니다.');return false}S.codes=(S.codes||[]).concat([v]);addCpn('결제','2,000','코드 등록 할인 쿠폰 '+(S.codes.length),'5,000원 이상 결제 · 2027.01.31까지')},done:function(){return '쿠폰이 등록되었습니다. 사용 가능한 쿠폰 '+(4+S.cpl.length)+'장'}})}]];
+WIRE['P-067']=[[/^쿠폰 코드 등록$/,function(P){sheet(P,{title:'쿠폰 코드 등록',input:{ph:'쿠폰 코드 12자리',max:14,help:'영문 대문자와 숫자로 된 12자리 코드를 입력해 주세요. 예: OTTER26GIFTS'},ok:'등록',onOk:function(v){v=v.replace(/[^A-Za-z0-9]/g,'').toUpperCase();if(v.length<8){toast('쿠폰 코드를 다시 확인해 주세요.');return false}if((S.codes||[]).indexOf(v)>=0){toast('이미 등록한 쿠폰 코드입니다.');return false}S.codes=(S.codes||[]).concat([v]);addCpn('결제','2,000','코드 등록 할인 쿠폰 '+(S.codes.length),'5,000원 이상 결제 · 2027.01.31까지')},done:function(){return '쿠폰이 등록되었습니다. 사용 가능한 쿠폰 '+(4+S.cpl.length)+'장'}})}]];
 
 /* ── 그 밖의 화면 ── */
 
@@ -2529,7 +2529,7 @@ var TERM=[
  [/카드/,[['제1조 (카드의 발급)','만 14세 이상 회원은 본인 명의로 카드 1장을 발급받을 수 있습니다. 발급 비용과 연회비는 없습니다.'],['제2조 (카드의 이용)','카드로 결제한 금액은 보유 머니에서 바로 출금되며, 결제 금액의 0.5%를 적립해 드립니다.'],['제3조 (분실 신고)','카드를 분실하면 즉시 신고해 주세요. 신고한 뒤 발생한 부정 사용 금액은 회사가 보상합니다.'],['제4조 (이용 한도)','1회 결제 한도는 500,000원이며 보안 설정에서 확인하실 수 있습니다.']]],
  [/적금/,[['제1조 (가입 대상)','실명 확인을 마친 회원은 1인 1계좌로 가입할 수 있습니다.'],['제2조 (납입)','하루 1,000원부터 50,000원까지 정한 금액이 보유 머니에서 매일 이체됩니다. 잔액이 부족한 날은 납입되지 않습니다.'],['제3조 (이자)','기본 금리는 연 3.5%이며 우대 조건을 충족한 달의 납입분에는 최대 연 1.0%p를 더해 드립니다.'],['제4조 (중도 해지)','만기 전에 해지하면 연 0.5%의 중도 해지 금리가 적용됩니다.']]],
  [/상품 설명서/,[['1. 상품 개요','매일모아 적금은 매일 정한 금액을 모으는 12개월 만기 자유 적립식 상품입니다.'],['2. 금리','기본 연 3.5%, 우대 최대 연 1.0%p로 최고 연 4.5%(세전)입니다. 이자에는 이자소득세 15.4%가 부과됩니다.'],['3. 예금자 보호','이 상품은 예금자보호법에 따라 원금과 이자를 합해 1인당 최고 1억 원까지 보호됩니다.'],['4. 유의 사항','만기 전에 해지하면 약정 금리보다 낮은 금리가 적용됩니다.']]],
- [/./,[['제1조 (목적)','이 약관은 회사가 제공하는 PTPAY 서비스의 이용 조건과 절차, 회사와 이용자의 권리와 의무를 정하는 것을 목적으로 합니다.'],['제2조 (정의)','머니란 이용자가 충전하거나 적립받아 송금, 결제 등에 사용할 수 있는 선불전자지급수단을 말합니다.'],['제3조 (머니의 보유와 이용)','머니 보유 한도는 200만 원이며, 이용자는 보유한 머니를 언제든 본인 계좌로 출금할 수 있습니다.'],['제4조 (서비스의 중단)','점검이나 장애로 서비스를 중단할 때에는 미리 알려 드립니다. 미리 알릴 수 없는 경우에는 바로 뒤에 안내합니다.'],['제5조 (회원 탈퇴)','보유 머니와 진행 중인 약속, 모금이 없으면 언제든 탈퇴하실 수 있습니다.']]]];
+ [/./,[['제1조 (목적)','이 약관은 회사가 제공하는 Payotter 서비스의 이용 조건과 절차, 회사와 이용자의 권리와 의무를 정하는 것을 목적으로 합니다.'],['제2조 (정의)','머니란 이용자가 충전하거나 적립받아 송금, 결제 등에 사용할 수 있는 선불전자지급수단을 말합니다.'],['제3조 (머니의 보유와 이용)','머니 보유 한도는 200만 원이며, 이용자는 보유한 머니를 언제든 본인 계좌로 출금할 수 있습니다.'],['제4조 (서비스의 중단)','점검이나 장애로 서비스를 중단할 때에는 미리 알려 드립니다. 미리 알릴 수 없는 경우에는 바로 뒤에 안내합니다.'],['제5조 (회원 탈퇴)','보유 머니와 진행 중인 약속, 모금이 없으면 언제든 탈퇴하실 수 있습니다.']]]];
 SCR['P-088']=function(P){
   var name=S.term||'서비스 이용약관';S.term=null;P.term=name;settle(P);var h=findP(P.el,/^서비스 이용약관$/);if(h)put(P,h,name);
   var A=TERM.filter(function(t){return t[0].test(name)})[0][1],a=findP(P.scr,/^제1조/).parentNode,b=findP(P.scr,/^제2조/).parentNode,box=a.parentNode,y=px(a,'top'),h0=px(box,'height'),t=a.cloneNode(true);a.remove();b.remove();
@@ -2671,7 +2671,7 @@ more('P-007',function(P){
 var C3N=[['family','해달 가족 카드','온 가족이 층층이 올라탄 카드입니다.','FFF0E8','F8BFA8','7a2410'],['dad','물 위의 아빠 카드','물 위에 누워 느긋하게 쉬는 아빠 해달입니다.','EAFBFB','9EDDE1','0c5059'],['holo','투명 홀로그램 카드','뒤가 비치는 카드에 무지갯빛이 흐릅니다.','F6F3FF','C6BFF0','372f78'],['cu','CU 제휴 카드','풍선을 잡고 CU로 놀러 가는 딸 해달입니다.','F6ECFD','CDB0E6','3a145c'],['moon','달밤 그림책 카드','바다에 비친 달빛을 그물로 건져 올립니다.','EBF0FD','A8B8E2','101d52'],['mom','춤추는 엄마 카드','노란 스카프를 휘날리며 춤추는 엄마 해달입니다.','EAF7EE','A2CEB6','0a3a2c'],['kal','대한항공 제휴 카드','기장이 된 해달이 여행길을 안내합니다.','EEF8FF','ABD3F1','14406a'],['son','메롱 해달 카드','장난꾸러기 막내 해달의 메롱입니다.','FFF8EA','EACB9E','5e380e'],['npay','네이버페이 제휴 카드','휴대폰을 든 해달 가족을 만화로 그렸습니다.','EAFCEF','A0E3B8','05502a'],['kelp','바다 이불 그림책 카드','해초 이불을 덮고 꼭 안은 채 잠들었습니다.','ECF5F1','A7C8BE','1a4540']];
 var C3L=0,C3K=0,C3P=null,C3keep=0,C3A=null;
 function c3of(k){return C3N.filter(function(c){return c[0]===k})[0]||C3N[2]}
-function c3load(ok,no){if(window.C3D)return ok();if(!C3L){C3L=el('script');C3L.src='cards3d.js?v=4';D.head.appendChild(C3L)}C3L.addEventListener('load',ok);C3L.addEventListener('error',function(){C3L=0;no&&no()})}
+function c3load(ok,no){if(window.C3D)return ok();if(!C3L){C3L=el('script');C3L.src='cards3d.js?v=5';D.head.appendChild(C3L)}C3L.addEventListener('load',ok);C3L.addEventListener('error',function(){C3L=0;no&&no()})}
 /* 메인을 열 때마다 무작위로 1장(바로 앞에 나온 카드는 제외) */
 function c3pick(){var l=null;try{l=localStorage.getItem('ptpay.c3')}catch(e){}var a=C3N.filter(function(c){return c[0]!==(C3P||l)});C3P=a[Math.floor(Math.random()*a.length)][0];try{localStorage.setItem('ptpay.c3',C3P)}catch(e){}return C3P}
 /* 카드 신청·관리 화면의 네모 칸에 고른 카드를 그림 */

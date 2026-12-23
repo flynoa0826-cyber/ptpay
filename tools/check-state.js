@@ -82,7 +82,7 @@ F['약속 수정·인증']=async t=>{
 F['받은 기록']=async t=>{await t.at('P-052');await t.fill(0,'');await t.cta();await t.w(300);const m=await t.toast(),i=await t.id();await t.fill(0,'정하늘');await t.fill(1,'70000');await t.cta();await t.w(900);t.ok(await t.id()==='P-050'&&await t.has(/^정하늘 /)&&await t.has(/^670,000$/),'받은 기록 추가 (빈 값: '+i+' '+m+')');await t.shot('받은기록');await t.tap(/^정하늘 /);await t.on('P-117');t.ok(await t.has(/^정하늘 님이/),'받은 봉투 이름');await t.shot('봉투')};
 F['계좌 삭제·쿠폰 코드']=async t=>{
   await t.at('P-073');await t.tap('삭제');await t.w(500);await t.tap('연결 해제');await t.w(1000);t.ok(!await t.has(/^국민은행$/)&&await t.has(/^1$/),'계좌 삭제');await t.shot('계좌삭제');
-  await t.at('P-067');await t.tap('쿠폰 코드 등록');await t.w(600);await t.fill(0,'PTPAY2026GIFT').catch(e=>t.ok(0,e.message));await t.tap('등록');await t.w(900);t.ok((await t.st()).cpl.length===1&&await t.has(/^사용 가능 5$/),'코드 쿠폰 추가 '+await t.toast());await t.shot('코드쿠폰');
+  await t.at('P-067');await t.tap('쿠폰 코드 등록');await t.w(600);await t.fill(0,'OTTER26GIFTS').catch(e=>t.ok(0,e.message));await t.tap('등록');await t.w(900);t.ok((await t.st()).cpl.length===1&&await t.has(/^사용 가능 5$/),'코드 쿠폰 추가 '+await t.toast());await t.shot('코드쿠폰');
 };
 F['쿠폰 선물·받은 선물']=async t=>{
   await t.at('P-062');await t.tap('쿠폰 선물');await t.w(400);const b=(await t.st()).bal;await t.tap(/^스타벅스/);await t.w(500);await t.tap(/보내기$/);await t.w(900);const s=await t.st();t.ok(s.bal<b&&s.sent.length===1,'쿠폰 선물 '+b+' → '+s.bal);
