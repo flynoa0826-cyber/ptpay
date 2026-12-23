@@ -1,6 +1,6 @@
 /* 실시간 3D 휴대폰. WebGL 하나로 그려서 각 캔버스에 옮깁니다. 라이브러리 없음. 단위 mm, 화면 배치는 u 단위 */
 (function(){
-var W=71.5,HH=149.7,D=8.2,K=300/W,PZ=1700,gl,cv=document.createElement('canvas'),ok=false;
+var W=71.9,HH=150,D=8.75,K=300/W,PZ=1700,gl,cv=document.createElement('canvas'),ok=false;
 try{gl=cv.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'})}catch(e){}
 window.Phone3D={ok:false,load:function(){},draw:function(){}};if(!gl)return;
 /* ── 모양 ── */
@@ -12,22 +12,25 @@ function sweep(c,P,m,f){var b=V.length/7,n=c.length,p=P.length;c.forEach(functio
 function cap(c,ins,z,nz,m,f){var b=V.length/7,cx=0,cy=0;c.forEach(function(q){cx+=q[0]/c.length;cy+=q[1]/c.length});function put(v,w){if(f){v=f(v,1);w=f(w,0)}V.push(v[0],v[1],v[2],w[0],w[1],w[2],m)}
  put([cx,cy,z],[0,0,nz]);c.forEach(function(q){put([q[0]-q[2]*ins,q[1]-q[3]*ins,z],[0,0,nz])});for(var i=0;i<c.length;i++)I.push(b,b+1+i,b+1+(i+1)%c.length)}
 function arc(i0,z0,r,a0,a1,n){var o=[];for(var k=0;k<=n;k++){var a=(a0+(a1-a0)*k/n)*Math.PI/180,x=Math.cos(a),y=Math.sin(a);o.push([i0-x*r,z0+y*r,x,y])}return o}
-var z=D/2,body=contour(W,HH,12.6,0,0,20);
-/* 옆면 금속: 앞뒤 모서리를 둥글린 단면 */
-sweep(body,[[1.15,z-.12,-.6,.8],[1.0,z,0,1]].concat(arc(1.0,z-1.0,1.0,90,0,8),arc(1.0,-z+1.0,1.0,0,-90,8),[[1.15,-z+.12,-.6,-.8]]),0);
-/* 앞 유리, 뒷 유리: 가장자리가 살짝 휜 2.5D */
-sweep(body,[[1.15,z-.16,.75,.66],[1.45,z+.02,.5,.87],[1.9,z+.16,.22,.975],[2.5,z+.22,0,1]],1);cap(body,2.5,z+.22,1,1);
-sweep(body,[[1.15,-z+.16,.75,-.66],[1.45,-z-.02,.5,-.87],[1.9,-z-.16,.22,-.975],[2.5,-z-.22,0,-1]],2);cap(body,2.5,-z-.22,-1,2);
-/* 버튼: 오른쪽 전원, 왼쪽 음량 2개 */
-function btn(sd,cy,len){var c=contour(len,3.1,1.5,0,0,8),f=function(v,p){return[sd*(v[2]+(p?W/2:0)),v[0]*1+(p?cy:0),v[1]]};sweep(c,[[0,-.6,1,0],[0,.25,1,0],[.12,.42,.7,.7],[.35,.5,0,1]],7,f);cap(c,.35,.5,1,7,f)}
-btn(1,22,19);btn(-1,31,11.5);btn(-1,16.5,11.5);
-/* 뒤에서 보면 왼쪽 위: 카메라 */
-var CX=W/2-20.4,CY=HH/2-20.6,zb=-z-.22,pl=contour(32.5,32.5,9.5,CX,CY,14);
-sweep(pl,[[-.7,zb+.02,.5,-.86],[-.25,zb-.25,.8,-.6],[0,zb-.8,1,0],[.25,zb-1.25,.7,-.7],[.75,zb-1.42,0,-1]],5);cap(pl,.75,zb-1.42,-1,5);
-var LN=[[CX+7.1,CY+7.1,6.5],[CX+7.1,CY-7.1,6.5],[CX-7.3,CY,6.5]],zl=zb-1.42;
-LN.forEach(function(l){var c=contour(l[2]*2,l[2]*2,l[2]-.001,l[0],l[1],14);c=[];for(var i=0;i<56;i++){var a=i/56*Math.PI*2;c.push([l[0]+Math.cos(a)*l[2],l[1]+Math.sin(a)*l[2],Math.cos(a),Math.sin(a)])}
- sweep(c,[[0,zl+.05,1,0],[0,zl-1.15,1,0],[.22,zl-1.45,.7,-.7],[.55,zl-1.55,0,-1],[1.0,zl-1.55,0,-1],[1.15,zl-1.4,-.8,-.6]],4);cap(c,1.15,zl-1.38,-1,3)});
-(function(){var c=[];for(var i=0;i<32;i++){var a=i/32*Math.PI*2;c.push([CX-7.3+Math.cos(a)*2.1,CY+11.2+Math.sin(a)*2.1,Math.cos(a),Math.sin(a)])}cap(c,0,zl-.06,-1,6)})();
+function ell(i0,z0,ax,az,d,n){var o=[];for(var k=0;k<=n;k++){var a=k/n*Math.PI/2,c=Math.cos(a),q=Math.sin(a),x=c/ax,y=q/az,l=Math.hypot(x,y);o.push([i0+ax*(1-c),z0+d*az*q,x/l,d*y/l])}return o}
+function circ(x,y,r,n){var c=[];for(var i=0;i<n;i++){var a=i/n*Math.PI*2;c.push([x+Math.cos(a)*r,y+Math.sin(a)*r,Math.cos(a),Math.sin(a)])}return c}
+var z=D/2,zb=-z,body=contour(W,HH,14,0,0,24);
+/* 통짜 알루미늄 몸체: 앞은 살짝, 뒤는 크게 둥글린 단면 */
+sweep(body,[[1.05,z-.14,-.6,.8]].concat(ell(0,z-1.9,.95,1.8,1,12).reverse(),ell(0,zb+3.3,3.5,3.3,-1,16)),0);cap(body,3.5,zb,-1,0);
+/* 앞 유리 */
+sweep(body,[[.95,z-.16,.8,.6],[1.12,z-.01,.55,.84],[1.5,z+.1,.24,.97],[2.05,z+.14,0,1]],1);cap(body,2.05,z+.14,1,1);
+/* 뒷 유리: 몸체에 끼운 판 */
+var GY=-20.6,gp=contour(61.6,99,11.5,0,GY,18);
+sweep(gp,[[-.05,zb-.005,0,-1],[-.01,zb+.05,-1,0],[.02,zb-.04,.8,-.6],[.22,zb-.13,.3,-.95],[.5,zb-.15,0,-1]],8);cap(gp,.5,zb-.15,-1,2);
+/* 버튼: 왼쪽 동작·음량 2개, 오른쪽 전원·카메라 */
+function btn(sd,cy,len,h){var c=contour(len,3,1.48,0,0,8),f=function(v,p){return[sd*(v[2]+(p?W/2:0)),v[0]+(p?cy:0),v[1]+(p?.5:0)]};sweep(c,[[-.12,.05,0,1],[.05,.05,0,1]],8,f);sweep(c,[[0,-.5,1,0],[0,h-.2,1,0],[.1,h-.05,.7,.7],[.32,h,0,1]],7,f);cap(c,.32,h,1,7,f)}
+btn(1,19.4,17.6,.42);btn(1,-19,14.6,.06);btn(-1,41,6.6,.42);btn(-1,26.6,11,.42);btn(-1,12.4,11,.42);
+/* 뒷면을 가로지르는 카메라 단 */
+var CY=HH/2-23.6,pl=contour(61.4,36.6,13.2,0,CY,20),zp=zb-2.3;
+(function(){var p=[];for(var k=0;k<=8;k++){var a=k/8*Math.PI/2;p.push([-1.5+1.5*Math.sin(a),zb-1.1*(1-Math.cos(a)),Math.sin(a),-Math.cos(a)])}sweep(pl,p.concat(ell(0,zb-1.1,1.3,1.2,-1,10)),5);cap(pl,1.3,zp,-1,5)})();
+var LN=[[20.7,CY+8.5,7.5],[20.7,CY-8.5,7.5],[4.9,CY,7.5]];
+LN.forEach(function(l){var c=circ(l[0],l[1],l[2],72);sweep(c,[[0,zp+.1,1,0]].concat(ell(0,zp-1.35,.55,.55,-1,6),[[1.0,zp-1.9,0,-1],[1.12,zp-1.84,-.5,-.86]]),4);cap(c,1.12,zp-1.84,-1,3)});
+cap(circ(-21.6,CY+9,2.9,40),0,zp-.07,-1,6);cap(circ(-21.6,CY+.6,.5,16),0,zp-.07,-1,8);cap(circ(-21.6,CY-8.6,2.9,40),0,zp-.07,-1,9);
 /* ── 재질과 조명 ── */
 var vs='#version 300 es\nin vec3 p,n;in float m;uniform mat3 R;uniform vec2 C;out vec3 P,N,L;flat out float M;out vec3 O;void main(){L=p;M=m;O=n;vec3 w=R*p*'+K.toFixed(5)+';P=w;N=R*n;gl_Position=vec4(w.x*2./C.x,w.y*2./C.y,-w.z/2000.,1.-w.z/'+PZ+'.);}';
 var fs='#version 300 es\nprecision highp float;in vec3 P,N,L,O;flat in float M;uniform sampler2D S,G;uniform vec3 T;uniform float A;out vec4 o;\n'+
@@ -38,18 +41,22 @@ var fs='#version 300 es\nprecision highp float;in vec3 P,N,L,O;flat in float M;u
 'float rr(vec2 p,vec2 h,float r){vec2 q=abs(p)-h+r;q=max(q,0.);return pow(pow(q.x,2.5)+pow(q.y,2.5),.4)+min(max(abs(p.x)-h.x+r,abs(p.y)-h.y+r),0.)-r;}\n'+
 'float aa(float d){float w=fwidth(d)*.75+1e-4;return smoothstep(w,-w,d);}\n'+
 'void main(){vec3 n=normalize(N),v=normalize(vec3(0,0,'+PZ+'.)-P);if(dot(n,v)<0.)n=normalize(n-v*dot(n,v)*1.02);float nv=clamp(dot(n,v),0.,1.),f=pow(1.-nv,5.);vec3 r=reflect(-v,n),c;int m=int(M+.5);\n'+
-'if(m==0||m==7||m==4){vec3 b=m==4?vec3(.50,.55,.68):vec3(.34,.41,.60);float g=m==4?.10:.20;c=env(r,g)*mix(b,vec3(1),f*.7)+b*.05;'+
-' if(m==0){float ln=min(min(abs(abs(L.y)-56.),1e3),abs(abs(L.x)-24.)+step(abs(L.y),70.)*1e3);c=mix(c,vec3(.05,.06,.09)+c*.25,aa(ln-.45)*step(.5,length(O.xy)));'+
-'  if(O.y<-.8){float d=rr(L.xz,vec2(4.5,1.35),1.3);c=mix(c,vec3(.004),aa(d));for(int i=0;i<5;i++){float x=12.+float(i)*3.;c=mix(c,vec3(.004),aa(length(vec2(abs(L.x)-x,L.z))-.75));}}}'+
-' if(m==7)c*=.92;}\n'+
-'else if(m==1){vec2 h=vec2('+(W/2-2.7).toFixed(3)+','+(HH/2-2.7).toFixed(3)+');float d=rr(L.xy,h,10.2);vec2 uv=vec2((L.x+h.x)/(2.*h.x),(h.y-L.y)/(2.*h.y));vec3 s=textureGrad(S,uv,dFdx(uv)*.62,dFdy(uv)*.62).rgb*A;float hole=length(L.xy-vec2(0.,h.y-4.55));'+
-' s=mix(s,vec3(.0015),aa(hole-1.75));s+=vec3(.015,.022,.05)*smoothstep(1.05,.2,length(L.xy-vec2(.25,h.y-4.3)));c=mix(vec3(.0025),s,aa(d));float F=.035+.8*f;c=c*(1.-.6*F)+min(env(r,.0)*F*.22,vec3(.004))+min(env(r,.0),vec3(1.2))*.55*f;c+=vec3(1)*.035*box(r,vec3(-.55,.5,1.),vec2(.42,.7),.03);}\n'+
-'else if(m==2){vec3 b=mix(vec3(.018,.026,.075),vec3(.036,.052,.135),smoothstep(-80.,80.,L.y+L.x*.5));vec2 q=vec2(-L.x,L.y)/18.;vec2 uv=vec2(q.x*.5+.5,.5-q.y*.5);vec4 lg=(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.)?texture(G,uv):vec4(0);float df=.55+.65*max(dot(n,normalize(vec3(-.4,.8,.7))),0.);'+
-' c=b*df*1.6;c=mix(c,lg.rgb/max(lg.a,.001)*df*.85,lg.a);c+=env(r,.42)*(.05+.7*f);float sh=length(max(abs(L.xy-vec2('+CX.toFixed(2)+','+(CY-1.2).toFixed(2)+'))-12.,0.))-5.5;c*=mix(.55,1.,smoothstep(-1.5,4.5,sh));}\n'+
-'else if(m==5){c=vec3(.028,.042,.115)*(.7+.5*max(n.y,0.))+env(r,.12)*(.06+.8*f);}\n'+
-'else if(m==3){vec2 e=vec2(1e3);'+LN.map(function(l){return'{vec2 q=L.xy-vec2('+l[0].toFixed(2)+','+l[1].toFixed(2)+');if(dot(q,q)<dot(e,e))e=q;}'}).join('')+'float d=length(e);c=vec3(.003,.004,.007);c+=vec3(.02,.024,.034)*(aa(abs(d-4.2)-.12)+aa(abs(d-3.2)-.1));vec3 r2=reflect(-v,normalize(n+(transpose(mat3(1))*vec3(e*.11,0.))*(step(d,2.9))));'+
-' float in1=aa(d-2.9);c=mix(c,vec3(.006,.010,.030)+vec3(.10,.07,.26)*pow(max(0.,1.-d/2.9),1.5)*.35,in1);c+=vec3(.10,.22,.55)*.5*aa(length(e-vec2(-.9,1.))-.55)+vec3(.5,.35,.75)*.25*aa(length(e-vec2(.9,-1.))-.35);c+=env(r2,.02)*mix(.05,.13,in1)+env(r,.0)*(.045+.8*f);}\n'+
-'else{c=vec3(.85,.80,.66)*.8+env(r,.2)*.08;}\n'+
+'if(m==0||m==7||m==5||m==4){vec3 b=vec3(.052,.070,.142);if(m==4)b=vec3(.15,.18,.29);float g=m==4?.16:.62;c=env(r,g)*mix(b,vec3(1),f*.35+.035)*.86+b*(.16+.42*max(dot(n,normalize(vec3(-.35,.75,.55))),0.)+.30*max(dot(n,normalize(vec3(.3,.5,-1.))),0.));'+
+' if(m==0){float e=step(-.6,O.z)*step(.35,abs(O.x));c=mix(c,c*.62+b*.10,aa(abs(abs(L.y)-59.)-.42)*e);'+
+'  if(O.y>.3)c=mix(c,vec3(.004),aa(max(abs(L.x)-9.,abs(L.z-'+(z-.12).toFixed(3)+')-.16)));'+
+'  if(O.y<-.8){vec2 k=vec2(L.x,L.z-.5);float d=rr(k,vec2(4.5,1.35),1.3);c=mix(c,vec3(.004),aa(d));for(int i=0;i<5;i++){float x=12.+float(i)*3.;c=mix(c,vec3(.004),aa(length(vec2(abs(k.x)-x,k.y))-.75));}}}'+
+' if(m==5){float q=1e3;'+LN.map(function(l){return'q=min(q,length(L.xy-vec2('+l[0].toFixed(2)+','+l[1].toFixed(2)+'))-7.5);'}).join('')+'c*=mix(.42,1.,smoothstep(-.2,2.6,q));}}\n'+
+'else if(m==1){vec2 h=vec2('+(W/2-2.12).toFixed(3)+','+(HH/2-2.12).toFixed(3)+');float d=rr(L.xy,h,11.9);vec2 uv=vec2((L.x+h.x)/(2.*h.x),(h.y-L.y)/(2.*h.y));vec3 s=textureGrad(S,uv,dFdx(uv)*.62,dFdy(uv)*.62).rgb*A;vec2 q=L.xy-vec2(0.,h.y-4.75);'+
+' s=mix(s,vec3(.0012),aa(rr(q,vec2(7.6,2.35),2.34)));float cl=length(q-vec2(5.1,0.));s=mix(s,vec3(.004,.006,.016),aa(cl-1.35));s+=vec3(.012,.020,.075)*smoothstep(.95,.1,length(q-vec2(5.3,.25)));'+
+' c=mix(vec3(.0018),s,aa(d));float F=.035+.8*f;c=c*(1.-.6*F)+min(env(r,.0)*F*.22,vec3(.002))+min(env(r,.0),vec3(1.2))*.55*f;c+=vec3(1)*.018*box(r,vec3(-.55,.5,1.),vec2(.42,.7),.03);}\n'+
+'else if(m==2){vec3 b=vec3(.046,.063,.138);vec2 q=vec2(-L.x,L.y-('+GY.toFixed(1)+'))/15.;vec2 uv=vec2(q.x*.5+.5,.5-q.y*.5);vec4 lg=(uv.x>0.&&uv.x<1.&&uv.y>0.&&uv.y<1.)?texture(G,uv):vec4(0);float df=.42+.62*max(dot(n,normalize(vec3(.3,.5,-1.))),0.);'+
+' c=b*df*1.25+env(r,.7)*b*.34;c=mix(c,lg.rgb/max(lg.a,.001)*(.35+df*.62),lg.a);c+=env(r,.38)*(.010+.5*f);}\n'+
+'else if(m==3){vec2 e=vec2(1e3);'+LN.map(function(l){return'{vec2 q=L.xy-vec2('+l[0].toFixed(2)+','+l[1].toFixed(2)+');if(dot(q,q)<dot(e,e))e=q;}'}).join('')+'float d=length(e);c=vec3(.0025,.003,.005);c+=vec3(.022,.024,.032)*(aa(abs(d-4.9)-.09)+aa(abs(d-3.9)-.16)*.8);'+
+' vec3 r2=reflect(-v,normalize(n+vec3(e*.10,0.)*step(d,3.3)));float in1=aa(d-3.3),in2=aa(d-1.75);c=mix(c,vec3(.010,.012,.028)+vec3(.07,.06,.20)*pow(max(0.,1.-d/3.3),1.2)*.4,in1);c=mix(c,vec3(.003,.004,.010),in2);'+
+' c+=vec3(.10,.20,.62)*.45*aa(length(e-vec2(-.9,1.1))-.6)+vec3(.55,.35,.85)*.22*aa(length(e-vec2(1.,-1.1))-.38);c+=min(env(r2,.02),vec3(1.3))*mix(.006,.075,in1)+min(env(r,.0),vec3(1.))*(.010+.7*f);}\n'+
+'else if(m==8){c=vec3(.014,.020,.050);}\n'+
+'else if(m==9){float d=length(L.xy-vec2(-21.6,'+(CY-8.6).toFixed(2)+'));c=vec3(.004,.005,.008)+min(env(r,.02),vec3(1.))*(.012+.6*f)+vec3(.02)*aa(abs(d-2.6)-.1);}\n'+
+'else{float d=length(L.xy-vec2(-21.6,'+(CY+9).toFixed(2)+'));c=mix(vec3(.62,.58,.50),vec3(.95,.90,.74),smoothstep(2.4,.2,d))*.82;c=mix(c,vec3(.30,.33,.42),aa(abs(d-2.7)-.2));c+=env(r,.15)*.06;}\n'+
 'c=min(c,vec3(1.));c=mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c));o=vec4(c,1.);}';
 function sh(t,s){var x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x}
 var pr;try{pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr))}catch(e){console.error(e.message);return}
