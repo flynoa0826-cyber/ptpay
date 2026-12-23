@@ -2727,7 +2727,7 @@ more('P-007',function(P){
   /* 휴대폰 주소창·상태 표시줄 색도 위쪽 배경과 맞춤 */
   function tint(v){var m=D.querySelector('meta[name="theme-color"]');if(m)m.content=v}
   /* 카드 전용 화면에서 보던 카드로 바꿔 둠 */
-  P.c3set=function(k){var c=c3of(k);h.setAttribute('data-c3card',k);/* 위쪽 배경: 카드 전용 화면과 같은 그 카드의 색 */h.parentNode.style.background='linear-gradient(180deg,#'+c[3]+' 0%,#'+c[4]+' 100%)';tint('#'+c[3]);h.style.background='url(../i/c3/p-'+k+'.webp) -12px -12px/184px 184px no-repeat';h.setAttribute('aria-label',c3of(k)[1]+'. 누르면 크게 보기')};
+  P.c3set=function(k){var c=c3of(k);h.setAttribute('data-c3card',k);/* 위쪽 배경: 카드 전용 화면과 같은 그 카드의 색 */h.parentNode.style.background='linear-gradient(180deg,#'+c[3]+' 0%,#'+c[4]+' 100%)';var he=P.scr.querySelector('[data-heroend]');if(he)he.style.background='linear-gradient(180deg,#'+c[4]+' 50%,#e6eaf1 50%)';tint('#'+c[3]);h.style.background='url(../i/c3/p-'+k+'.webp) -12px -12px/184px 184px no-repeat';h.setAttribute('aria-label',c3of(k)[1]+'. 누르면 크게 보기')};
   P.c3box=function(){var r=h.getBoundingClientRect(),w=r.width/156;return r.top>-40*w?{left:r.left-12*w,top:r.top-12*w,width:184*w,height:184*w}:null};
   var s0=P.onShow,h0=P.onHide;
   P.onShow=function(){on=1;s0&&s0();var k=C3keep&&C3P;C3keep=0;P.c3set(o.pick=k||c3pick());tiles();o.calm=!!k;c3load(function(){on&&C3D.on(h,o)})};
@@ -2792,7 +2792,7 @@ more('P-007',function(P){
   var cards=['알림 설정','출석체크','경조사 일정','포인트 연결','자동충전 설정','처음 이용 방법'].map(function(n){var r=null;$$('[data-go]',P.scr).forEach(function(e){if(!r&&px(e,'width')===144&&px(e,'height')===164&&txt($$('p',e)[0])===n)r=e});return r}),wrap=cards[0].parentNode,cnt=$$('p',F(/^오늘 확인할 일$/).parentNode)[1],none=null,L0=px(cards[0],'left');
   var rec=null;$$('[data-go]',P.scr).forEach(function(e){if(px(e,'height')===68&&/^가입 축하 머니/.test(txt(e)))rec=e});var rbox=rec.parentNode,rows=[];if(S.joined)$$('p',rec)[1].textContent='혜택 · '+S.joined.slice(5);
   var mt=F(/^첫 약속을 만들어 보세요$/),mc=up(mt,328),mb=$$('p',mc).filter(function(p){return txt(p)==='약속 만들기'})[0],ms=F(/^시간과 장소만 정하면 됩니다$/);
-  var fc=F(/^공개 장부 모금$/),fb=up(fc,158,140),cc=F(/^경조사 보낸 돈$/),ce=up(cc,158,140),key='';
+  var fc=F(/^공개 장부 모금$/),fb=up(fc,328,76),cc=F(/^경조사 보낸 돈$/),ce=up(cc,328,76),key='';
   var s0=P.onShow;P.onShow=function(){
     hydrate(P);s0&&s0();var k=REV+'|'+dayKey();if(k===key)return;key=k;
     var at=S.att===dayKey();
@@ -2804,8 +2804,8 @@ more('P-007',function(P){
     rec.style.top=(L.length*68)+'px';grow(rbox,(L.length+1)*68-px(rbox,'height'));
     var M=meets();if(M.length){mt.textContent='진행 중인 약속이 '+M.length+'건 있습니다';ms.textContent=M[0].n;one(ms,150);mb.textContent='약속 보기';goTo(mc,'P-037')}
     var fs=(S.funds||[]).reduce(function(s,f){return s+f.sum},0),cs=(S.cele||[]).reduce(function(s,e){return s+(e.o?e.amt:0)},0);
-    [[fb,fs],[ce,cs]].forEach(function(z){var p=$$('p',z[0]).filter(function(q){return /^[\d,]+$/.test(txt(q))})[0];if(p){p.style.fontSize=z[1]<1e6?'16px':'14px';numL(p,fmt(z[1]))}});
-    if((S.funds||[]).length){var fp=$$('p',fb).filter(function(q){return txt(q)==='모금 만들기'})[0];if(fp){fp.textContent='모금 보기';var fg=fp.closest('[data-go="P-045"]');if(fg)fg.setAttribute('data-go','P-044')}}
+    [[fb,fs],[ce,cs]].forEach(function(z){var p=$$('p',z[0]).filter(function(q){return /^[\d,]+$/.test(txt(q))})[0];if(p){numL(p,fmt(z[1]))}});
+    goTo(fb,(S.funds||[]).length?'P-044':'P-045');
   };
 });
 
