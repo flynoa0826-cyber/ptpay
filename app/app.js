@@ -328,6 +328,8 @@ function pop(a,b){
   ]);
 }
 function fade(a,b){return anim(b.el,[{opacity:0},{opacity:1}],{duration:180,easing:'ease-out'})}
+/* 화면이 직접 정한 나타나는 움직임(P.enter)이 있으면 그것을 씀 */
+function into(a,b,kind){return b.enter&&b.enter(a)||(kind==='fade'?fade(a,b):push(a,b))}
 function st(id){return {i:idx,id:id}}
 function done(){busy=Math.max(0,busy-1)}
 function go(id,opt){
@@ -360,7 +362,7 @@ function go(id,opt){
     if(cur.ov){closeOv(cur);stack[idx]=P;history.replaceState(st(id),'',id+EXT)}
     else if(rep){stack[idx]=P;history.replaceState(st(id),'',id+EXT)}
     else{idx++;stack[idx]=P;history.pushState(st(id),'',id+EXT)}
-    return (opt.kind==='fade'?fade(host,P):push(host,P)).then(function(){if(rep)kill(host);else hide(host);shown(P)});
+    return into(host,P,opt.kind).then(function(){if(rep)kill(host);else hide(host);shown(P)});
   }).then(done,function(e){done();console.error(e);location.href=id+EXT});
 }
 function swapRoot(id){
@@ -381,7 +383,7 @@ function popTo(j,id){
     var fin=function(){shown(T);if(pend){var p=pend;pend=null;if(T.id!==p)go(p)}};
     if(T===from){swiped=0;fin();return}
     if(swiped){swiped=0;reveal(T);kill(from);from.el.style.visibility='';from.el.style.transform='';from.el.style.zIndex='';fin();return}
-    reveal(T);busy++;pop(from,T).then(function(){kill(from);done();fin()});
+    reveal(T);busy++;(from.leave&&from.leave(T)||pop(from,T)).then(function(){kill(from);done();fin()});
   }
   if(stack[j]&&!stack[j].ov)run(stack[j]);
   else{busy++;fetchScr(id).then(function(scr){var ov=splitOv(scr),P=build(id,scr);P.ovBase=!!ov;if(ROOT[id])roots[id]=P;stage.insertBefore(P.el,stage.firstChild);mount(P);done();run(P);if(ov)openOv(P,ov,id)},function(){done();location.reload()})}
@@ -395,7 +397,7 @@ window.addEventListener('popstate',function(e){
   else if(s.i>idx){
     var cur=top(),host=hostOf(cur),id=s.id;idx=s.i;busy++;
     fetchScr(id).then(function(scr){var ov=splitOv(scr);if(ov){stack[idx]=openOv(host,ov,id);return}
-      var P=build(id,scr);stage.appendChild(P.el);mount(P);stack[idx]=P;return push(host,P).then(function(){hide(host);shown(P)})}).then(done,function(){done();location.reload()});
+      var P=build(id,scr);stage.appendChild(P.el);mount(P);stack[idx]=P;return into(host,P).then(function(){hide(host);shown(P)})}).then(done,function(){done();location.reload()});
   }
 });
 
@@ -2201,11 +2203,13 @@ more('P-061',function(P){P.before=function(id){
   setProd('ins',{from:dayKey(),end:yearEnd()});P.stale=1;notify('P-123',{title:'보험 가입이 완료되었습니다.',rows:[['상품','착오송금 안심 보험'],['보장 기간',dayKey()+' ~ '+yearEnd()],['월 보험료','990원']]});
 }});
 ['P-060','P-158'].forEach(function(id0){more(id0,function(P){
+  /* 카드 전용 화면에서 골라 온 카드는 그 카드만 보여 줌 */
+  if(C3A){P.c3=C3A;C3A=null;var cr=P.scr.querySelector('.car'),cb=mk('left:40px;top:'+px(cr,'top')+'px;width:280px;height:210px;border-radius:20px;overflow:hidden'),cw=cr.parentNode,cn=findP(cw,/^(네이비|옐로)$/),cd=findP(cw,/^좌우로 넘겨/);c3tile(cb,P.c3);cw.replaceChild(cb,cr);P.onCar=null;cn.textContent=c3of(P.c3)[1];cn.style.left=((px(cn.parentNode,'width')-mw(cn))/2)+'px';cd.textContent='다른 카드는 이전 화면에서 고르실 수 있습니다.';cd.style.left=((px(cd.parentNode,'width')-mw(cd))/2)+'px';$$('.dots,i',cw).forEach(function(e){e.remove()})}
   P.before=function(id){
     if(id!=='P-120')return;if(prod('card')){ask(P,{icon:'!',title:'이미 발급받은 카드가 있습니다.',body:'재발급은 카드 관리에서 신청해 주세요.',ok:'카드 관리',onOk:function(){setTimeout(function(){go('P-122')},320)}});return false}
     var f=P.scr.querySelector('.fld');if(!f||f.value.trim().length<5)return need(P,f,'배송지를 입력해 주세요.');
-    var nm=findP(P.scr,/^(네이비|옐로)$/),c=nm?txt(nm):'네이비',no='5210-****-****-3907';setProd('card',{no:no,st:'배송 중',c:c});P.stale=1;
-    notify('P-120',{title:'카드 신청이 완료되었습니다.',body:'영업일 기준 3~5일 안에 배송됩니다.',rows:[['카드','머니 체크카드 '+c],['카드 번호',no],['배송지',f.value.trim()]]});
+    var nm=findP(P.scr,/^(네이비|옐로)$/),c=P.c3?c3of(P.c3)[1]:nm?txt(nm):'네이비',no='5210-****-****-3907';setProd('card',{no:no,st:'배송 중',c:c,k:P.c3||null});P.stale=1;
+    notify('P-120',{title:'카드 신청이 완료되었습니다.',body:'영업일 기준 3~5일 안에 배송됩니다.',rows:[['카드',P.c3?c:'머니 체크카드 '+c],['카드 번호',no],['배송지',f.value.trim()]]});
   }})});
 SCR['P-120']=function(P){
   settle(P);var c={sav:findP(P.scr,/^매일모아 적금$/),ins:findP(P.scr,/^착오송금 안심 보험$/),card:findP(P.scr,/^머니 체크카드$/)},y=0,box=null,cnt=findP(P.scr,/^가입 중인 상품$/).nextElementSibling;
@@ -2249,7 +2253,7 @@ SCR['P-123']=function(P){
 WIRE['P-123']=[[/^해지$/,function(P){ask(P,{icon:'!',warn:1,title:'안심 보험을 해지하시겠습니까?',body:'해지하면 그 즉시 보장이 종료되며, 이번 달 보험료는 환급되지 않습니다.',ok:'해지하기',onOk:function(){setProd('ins',null);toProducts(P,'착오송금 안심 보험을 해지했습니다.')}})}],
  [/^보험 증권 보기/,function(P){var x=prod('ins')||PR0.ins;ask(P,{title:'착오송금 안심 보험 증권',rows:[['증권 번호','PT-'+x.from.replace(/^(\d+)\.(\d+)\.(\d+)$/,'$1-$2$3')+'-048213'],['피보험자','박경환'],['보장 기간',x.from+' ~ '+x.end],['보장 한도','최대 100만 원'],['월 보험료','990원']],ok:'증권 내려받기',done:'보험 증권(PDF)을 내려받았습니다.'})}]];
 SCR['P-122']=function(P){
-  var x=prod('card');settle(P);if(!x)return;if(x.seed&&x.st==='사용 중')return;
+  var x=prod('card');settle(P);if(!x)return;if(x.k){var tb=$$('div',P.scr).filter(function(d){return px(d,'width')===280&&px(d,'height')===210})[0];if(tb)c3tile(tb,x.k)}if(x.seed&&x.st==='사용 중')return;
   say(P,/^1234-\*+-\*+-5678$/,x.no);var p=findP(P.scr,/^사용 중$/),b=p&&p.parentNode;if(p){drop(P,p);tag(p,x.st,1);if(x.st!=='사용 중'){b.style.background='#fff4cc';p.style.color='#8a6100'}}
 };
 WIRE['P-122']=[[/^분실 신고·재발급/,function(P){var x=prod('card')||PR0.card;if(x.st!=='사용 중'){toast(x.st==='재발급 중'?'이미 분실 신고가 접수되어 재발급 중입니다.':'카드를 받으신 뒤 신고하실 수 있습니다.');return}
@@ -2662,19 +2666,62 @@ more('P-007',function(P){
     s0&&s0();
   };
 });
-/* 홈 위쪽: 실시간 3D 체크카드 1장(cards3d.js). 메인을 열 때만 불러옴. 안 되는 기기에서는 정지 그림(poster.webp) */
-var C3L=0;
+/* ── 해달 가족 체크카드 10종: 메인의 작은 카드 1장(무작위)과 카드 전용 화면(P-187). 3D는 cards3d.js ── */
+/* 키, 이름, 소개, 배경 밝은 쪽, 배경 진한 쪽, 그림자 색 */
+var C3N=[['family','해달 가족 카드','온 가족이 층층이 올라탄 카드입니다.','FFF0E8','F8BFA8','7a2410'],['dad','물 위의 아빠 카드','물 위에 누워 느긋하게 쉬는 아빠 해달입니다.','EAFBFB','9EDDE1','0c5059'],['holo','투명 홀로그램 카드','뒤가 비치는 카드에 무지갯빛이 흐릅니다.','F6F3FF','C6BFF0','372f78'],['cu','CU 제휴 카드','풍선을 잡고 CU로 놀러 가는 딸 해달입니다.','F6ECFD','CDB0E6','3a145c'],['moon','달밤 그림책 카드','바다에 비친 달빛을 그물로 건져 올립니다.','EBF0FD','A8B8E2','101d52'],['mom','춤추는 엄마 카드','노란 스카프를 휘날리며 춤추는 엄마 해달입니다.','EAF7EE','A2CEB6','0a3a2c'],['kal','대한항공 제휴 카드','기장이 된 해달이 여행길을 안내합니다.','EEF8FF','ABD3F1','14406a'],['son','메롱 해달 카드','장난꾸러기 막내 해달의 메롱입니다.','FFF8EA','EACB9E','5e380e'],['npay','네이버페이 제휴 카드','휴대폰을 든 해달 가족을 만화로 그렸습니다.','EAFCEF','A0E3B8','05502a'],['kelp','바다 이불 그림책 카드','해초 이불을 덮고 꼭 안은 채 잠들었습니다.','ECF5F1','A7C8BE','1a4540']];
+var C3L=0,C3K=0,C3P=null,C3keep=0,C3A=null;
+function c3of(k){return C3N.filter(function(c){return c[0]===k})[0]||C3N[2]}
+function c3load(ok,no){if(window.C3D)return ok();if(!C3L){C3L=el('script');C3L.src='cards3d.js?v=4';D.head.appendChild(C3L)}C3L.addEventListener('load',ok);C3L.addEventListener('error',function(){C3L=0;no&&no()})}
+/* 메인을 열 때마다 무작위로 1장(바로 앞에 나온 카드는 제외) */
+function c3pick(){var l=null;try{l=localStorage.getItem('ptpay.c3')}catch(e){}var a=C3N.filter(function(c){return c[0]!==(C3P||l)});C3P=a[Math.floor(Math.random()*a.length)][0];try{localStorage.setItem('ptpay.c3',C3P)}catch(e){}return C3P}
+/* 카드 신청·관리 화면의 네모 칸에 고른 카드를 그림 */
+function c3tile(b,k){b.innerHTML='';b.style.background='#eef0f3';b.appendChild(mk('left:'+(px(b,'width')-112)/2+'px;top:'+(px(b,'height')-178)/2+'px;width:112px;height:178px;border-radius:7px;background:url(../i/c3/'+k+'.webp) center/100% 100% no-repeat;filter:drop-shadow(5px 7px 9px rgba(28,35,64,.24))'))}
+/* 기울기 허용 버튼(아이폰, 최신 크롬) */
+function c3ask(css,ok){var b=el('div');b.setAttribute('data-act','1');b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-label','휴대폰을 기울여 카드 움직이기');b.style.cssText=css+';cursor:pointer;background:#fff url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1c2340" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4.6 9.2a6 6 0 0 0 0 5.6M19.4 9.2a6 6 0 0 1 0 5.6"/></svg>')+'") center/20px 20px no-repeat';
+  b._act=function(){C3D.allow(function(r){b.remove();ok&&ok();toast(r?'휴대폰을 기울이면 카드가 움직여요':'손가락으로 밀어서 카드를 돌려 보세요')})};return b}
 more('P-007',function(P){
   var h=P.scr.querySelector('[data-c3]'),on=0,b=0;if(!h)return;
   h._act=function(){if(!window.C3D||C3D.act())go(h.getAttribute('data-c3'))};
-  var o={side:function(n,f){h.setAttribute('aria-label',n+' '+(f?'뒷면':'앞면')+'. 누르면 카드 화면으로 이동. 좌우 방향키로 뒤집기')},say:say2,
-    /* 기울기 허용 버튼(아이폰, 최신 크롬) */
-    ask:function(){if(b)return;b=el('div');b.setAttribute('data-act','1');b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-label','휴대폰을 기울여 카드 움직이기');b.style.cssText='left:320px;top:184px;width:30px;height:30px;border-radius:15px;cursor:pointer;box-shadow:0 2px 8px rgba(110,78,0,.22);background:#fff url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1c2340" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4.6 9.2a6 6 0 0 0 0 5.6M19.4 9.2a6 6 0 0 1 0 5.6"/></svg>')+'") center/20px 20px no-repeat';
-      b._act=function(){C3D.allow(function(ok){b.remove();toast(ok?'휴대폰을 기울이면 카드가 움직여요':'손가락으로 밀어서 카드를 돌려 보세요')})};h.parentNode.insertBefore(b,h.nextSibling)}};
-  var start=function(){on&&window.C3D&&C3D.on(h,o)},s0=P.onShow,h0=P.onHide;
-  P.onShow=function(){on=1;s0&&s0();if(window.C3D)return start();if(C3L){C3L.addEventListener('load',start);return}C3L=el('script');C3L.src='cards3d.js?v=3';C3L.addEventListener('load',start);C3L.onerror=function(){C3L=0};D.head.appendChild(C3L)};
-  P.onHide=function(){on=0;window.C3D&&C3D.off();h0&&h0()};
+  var o={side:function(n,f){h.setAttribute('aria-label',n+' '+(f?'뒷면':'앞면')+'. 누르면 크게 보기. 좌우 방향키로 뒤집기')},say:say2,ready:function(){h.style.backgroundSize='0 0'},dead:function(){h.style.backgroundSize='184px 184px'},
+    ask:function(){if(!b)h.parentNode.insertBefore(b=c3ask('left:322px;top:92px;width:30px;height:30px;border-radius:15px;box-shadow:0 2px 8px rgba(110,78,0,.22)'),h.nextSibling)}};
+  /* 카드 전용 화면에서 보던 카드로 바꿔 둠 */
+  P.c3set=function(k){h.setAttribute('data-c3card',k);h.style.background='url(../i/c3/p-'+k+'.webp) -12px -12px/184px 184px no-repeat';h.setAttribute('aria-label',c3of(k)[1]+'. 누르면 크게 보기')};
+  P.c3box=function(){var r=h.getBoundingClientRect(),w=r.width/156;return r.top>-40*w?{left:r.left-12*w,top:r.top-12*w,width:184*w,height:184*w}:null};
+  var s0=P.onShow,h0=P.onHide;
+  P.onShow=function(){on=1;s0&&s0();var k=C3keep&&C3P;C3keep=0;P.c3set(o.pick=k||c3pick());o.calm=!!k;c3load(function(){on&&C3D.on(h,o)})};
+  P.onHide=function(){on=0;window.C3D&&C3D.off(h);h0&&h0()};
 });
+SCR['P-187']=function(P){
+  var S0=P.scr,h=S0.querySelector('.c3'),tx=S0.querySelector('[data-c3t]'),q=$$('p',tx),nm=q[0],ds=q[1],ct=q[2],btn=$$('[data-c3b]',P.el)[0],bt=btn.querySelector('p'),i=0,live=0,side=0,dead=0,img=null,ask=0,first=1;
+  var lay=el('div'),bg=el('div'),b2=null;lay.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;z-index:2;pointer-events:none;overflow:hidden';bg.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none';
+  P.el.style.background=S0.style.background=btn.parentNode.style.background=P.top.style.background=P.bar.style.background='transparent';P.el.insertBefore(bg,P.el.firstChild);P.el.insertBefore(lay,P.sh);P.sc.style.zIndex=1;P.sc.style.position='relative';
+  var par=/[?&]card=(\w+)/.exec(location.search);if(par&&!C3P)C3P=c3of(par[1])[0];if(!C3P)C3P='holo';
+  /* 배경: 조명과 같은 왼쪽 위가 밝고 오른쪽 아래로 갈수록 카드 색 */
+  function paint(c){var n=el('div');n.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;background:radial-gradient(130% 95% at 12% 4%,#'+c[3]+' 0%,#'+c[4]+' 100%)';bg.appendChild(n);var o=b2;b2=n;if(o)anim(n,[{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'}).then(function(){o.remove()});window.C3D&&C3D.tone(c[4],c[5])}
+  function set(k){var c=c3of(k),n=C3N.indexOf(c),ch=n!==i||first;i=n;C3P=k;nm.textContent=c[1];ds.textContent=c[2];ct.textContent=(n+1)+' / '+C3N.length;if(ch){paint(c);if(!first){anim(nm,[{opacity:0},{opacity:1}],{duration:260});anim(ds,[{opacity:0},{opacity:1}],{duration:260});say2(c[1]+'. '+c[2]+' '+C3N.length+'장 중 '+(n+1)+'번째')}}else window.C3D&&C3D.tone(c[4],c[5]);first=0;label()}
+  function label(){h.setAttribute('aria-label',C3N[i][1]+' '+(side?'뒷면':'앞면')+'. 누르면 뒤집기, 좌우 방향키로 다른 카드 보기')}
+  /* 3D가 안 되는 기기: 카드 그림 한 장으로 */
+  function flat(){dead=1;if(!img){img=el('div');h.appendChild(img)}var H=Math.min(px(h,'height')*.9,418),w=H*5.398/8.56;img.style.cssText='left:'+(360-w)/2+'px;top:'+(px(h,'height')-H)/2+'px;width:'+w+'px;height:'+H+'px;border-radius:16px;background:url(../i/c3/'+C3N[i][0]+(side?'-b':'')+'-l.webp) center/100% 100% no-repeat;filter:drop-shadow(9px 13px 18px rgba(20,24,50,.28))'}
+  function step(d){if(dead||!window.C3D){side=0;set(C3N[(i+d+C3N.length)%C3N.length][0]);if(dead)flat()}else C3D.move(d)}
+  function flip(){if(dead||!window.C3D){side=side?0:1;label();if(dead)flat();say2(side?'카드 뒷면':'카드 앞면')}else C3D.flip()}
+  function size(){var z=stage.clientWidth/W,A=P.sc.clientHeight/z,T=px(tx,'height'),H=Math.max(230,A-T);h.style.height=H+'px';tx.style.top=(95+H)+'px';S0.style.height=(95+H+T)+'px';if(dead)flat();else window.C3D&&C3D.size()}
+  var o={layer:lay,dead:flat,say:say2,card:function(k){side=0;set(k)},side:function(n,f){if(side!==f)say2(f?'카드 뒷면':'카드 앞면');side=f;label()},
+    ask:function(){if(!ask)tx.appendChild(ask=c3ask('left:304px;top:74px;width:40px;height:40px;border-radius:20px;box-shadow:0 2px 10px rgba(28,35,64,.18)'))}};
+  function begin(from,quick){size();live=1;o.pick=C3P;o.from=from;o.quick=quick;c3load(function(){if(!live)return;if(!C3D.show(h,o))flat()},flat)}
+  $$('[data-c3m]',P.el).forEach(function(b){b.setAttribute('data-act','1');b._act=function(){var m=b.getAttribute('data-c3m');if(m==='f')flip();else step(+m)}});
+  h.addEventListener('keydown',function(e){var d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();e.stopPropagation();step(d)}else if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();flip()}});
+  h.addEventListener('click',function(){if(dead)flip()});
+  btn._act=function(){if(prod('card'))go('P-122');else{C3A=C3N[i][0];go('P-060')}};
+  function chrome(k){return [P.top,tx,P.bar].map(function(e){return anim(e,k?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{duration:k?420:180,easing:'ease-out',delay:k?160:0})})}
+  set(C3P);
+  /* 메인의 작은 카드가 있던 자리에서 커지며 날아옴 */
+  P.enter=function(a){var f=a.c3box&&window.C3D&&a.c3box();stage.appendChild(P.el);btxt();begin(f||null,!f);if(!f)return null;return Promise.all([anim(bg,[{opacity:0},{opacity:1}],{duration:460,easing:'ease-out'})].concat(chrome(1)))};
+  P.leave=function(T){C3keep=1;if(!T.c3set)return null;T.c3set(C3P);var f=T.c3box();if(!f||dead||RM||!window.C3D)return null;P.el.style.zIndex=3;T.scr.querySelector('[data-c3]').style.backgroundSize='0 0';return new Promise(function(res){var t=setTimeout(res,900);C3D.leave(f,function(){clearTimeout(t);res()});anim(bg,[{opacity:1},{opacity:0}],{duration:400,easing:'ease-in-out',keep:1}).then(function(){bg.style.opacity=0});Promise.all(chrome(0)).then(function(){P.top.style.opacity=tx.style.opacity=P.bar.style.opacity=0})})};
+  function btxt(){bt.textContent=prod('card')?'카드 관리':'이 카드 신청하기'}
+  var rs=function(){if(live)size()};window.addEventListener('resize',rs);if(window.ResizeObserver)new ResizeObserver(rs).observe(P.sc);
+  P.onShow=function(){C3keep=1;btxt();if(!live)begin(null,P.seen);P.seen=1};
+  P.onHide=function(){live=0;window.C3D&&C3D.off(h);if(ask){ask.remove();ask=0}};
+};
 /* 새 회원 홈 */
 more('P-007',function(P){
   if(!S.nw)return;var F=function(re,m){return findP(P.scr,re,m)};
