@@ -17,7 +17,7 @@ var FS='#version 300 es\nprecision highp float;in vec3 w,m,o,lp;in vec2 u;in flo
 'float x=r.x*1.5+r.y*.7+(u.x+u.y*.55)*.55;float b=exp(-pow((x-.62)*5.,2.))+.5*exp(-pow((x-.98)*13.,2.));'+
 'vec3 L=normalize(vec3(-.5,.62,.75));float sp=pow(max(dot(n,normalize(L+v)),0.),14.);float d=(.84+.21*max(dot(n,L),0.))*(1.+.055*clamp(dot(lp.xy,vec2(-.62,.78))/length(lp.xy+vec2(1e-4))*min(1.,length(lp.xy)/4.),-1.,1.));vec3 g=c*1.08;float al=1.;vec3 s;'+
 'if(h>.5){float z=u.y*1.15+u.x*.65+r.x*1.7+r.y*1.1;vec3 l=.5+.5*cos(6.2832*(z+vec3(0.,.34,.67)));vec3 pa=mix(vec3(.93,.93,1.),l,.52);'+
-'float ar=(fa+bk)*a.a;s=mix(pa,a.rgb*d+(l-.5)*.10,ar);al=mix(.46+.3*b+.4*fr,1.,ar);if(fa+bk<.5){s=mix(mix(vec3(1.),l,.38),vec3(1.),cl);al=.8+.15*cl;}s+=b*.09+sp*.05;}'+
+'float ar=(fa+bk)*a.a;s=mix(pa,a.rgb*d+(l-.5)*.10,ar);al=mix(.30+.22*b+.5*fr,1.,ar);if(fa+bk<.5){s=mix(mix(vec3(1.),l,.38),vec3(1.),cl);al=.8+.15*cl;}s+=b*.09+sp*.05;}'+
 'else{s=a.rgb*d+b*.05+sp*.06+fr*.16;if(fa+bk<.5)s=mix(g*.92,ko,cl)*(.80+.26*max(dot(n,L),0.)+.1*max(n.z,0.));}'+
 'if(q>.5){float mt=.5+.5*sin((x+r.y)*7.);s=a.rgb*(.86+.4*mt)+vec3(.10,.08,.02)*b;al=1.;}'+
 's=mix(s,fc,fg);f=vec4(min(s,1.)*al,al);}';

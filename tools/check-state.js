@@ -28,7 +28,7 @@ F['적금']=async t=>{
   await t.at('P-171');t.ok(await t.has(/^10,000원$/),'내 자산 적금');
 };
 F['카드']=async t=>{
-  await t.at('P-122',{prod:{card:null}});await t.at('P-060');await t.agree();await t.cta();await t.w(500);t.ok(await t.id()==='P-060'||await t.id()==='P-120','동의 후');if(await t.id()==='P-060'){await t.fill(0,'서울 강남구 테헤란로 152');await t.cta()}await t.on('P-120');await t.w(700);t.ok(await t.has(/카드 신청이 완료/),'완료 안내');await t.shot('카드완료');await t.tap('확인');await t.w(600);t.ok(await t.has(/^배송 중$/),'목록에 배송 중');await t.tap('머니 체크카드');await t.on('P-122');await t.shot('새카드');
+  await t.at('P-122',{prod:{card:null}});await t.at('P-060');await t.agree();await t.cta();await t.w(500);t.ok(await t.id()==='P-060'||await t.id()==='P-120','동의 후');if(await t.id()==='P-060'){await t.fill(0,'서울 강남구 테헤란로 152');await t.cta()}await t.on('P-120');await t.w(700);t.ok(await t.has(/카드 신청이 완료/),'완료 안내');await t.shot('카드완료');await t.tap('확인');await t.w(600);t.ok(await t.has(/^배송 중$/),'목록에 배송 중');await t.tap('패밀리 체크카드');await t.on('P-122');t.ok(await t.has(/^패밀리 체크카드$/)&&await t.has(/^배송 중$/),'관리 화면에 신청한 카드');await t.shot('새카드');
   await t.at('P-122',{prod:{}});await t.tap(/^분실 신고·재발급/);await t.w(500);await t.tap('분실 신고');await t.w(700);t.ok((await t.st()).prod.card.st==='재발급 중','분실 신고 반영');await t.at('P-060');t.ok(await t.id()==='P-158'||await t.id()==='P-060','보유 중 신청 '+await t.id());
 };
 F['보험']=async t=>{

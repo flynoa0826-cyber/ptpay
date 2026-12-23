@@ -1594,7 +1594,7 @@ function reflowText(P){
 /* ───── 눌리는 모든 요소에 동작 붙이기 ───── */
 var T1='font-size:18px;font-weight:700;line-height:1.35;letter-spacing:-.27px;color:#1f1f1f',T2='font-size:14px;font-weight:500;line-height:1.55;letter-spacing:-.08px;color:#575a5c';
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
-function hKV(rows){return '<div style="background:#eef0f3;border-radius:12px;padding:6px 16px;margin-top:16px">'+rows.map(function(r,i){return '<div style="display:flex;justify-content:space-between;gap:16px;padding:10px 0;'+(i?'border-top:1px solid #dde1e6':'')+'"><p style="font-size:14px;font-weight:500;color:#696969;flex:none">'+esc(r[0])+'</p><p style="font-size:14px;font-weight:600;color:#1f1f1f;text-align:right">'+esc(r[1])+'</p></div>'}).join('')+'</div>'}
+function hKV(rows,g){return '<div style="background:#eef0f3;border-radius:12px;padding:6px 16px;margin-top:16px">'+rows.map(function(r,i){return '<div style="display:flex;justify-content:space-between;gap:16px;padding:'+(g||10)+'px 0;'+(i?'border-top:1px solid #dde1e6':'')+'"><p style="font-size:14px;font-weight:500;color:#696969;flex:none">'+esc(r[0])+'</p><p style="font-size:14px;font-weight:600;color:#1f1f1f;text-align:right">'+esc(r[1])+'</p></div>'}).join('')+'</div>'}
 function hBtn(label,kind,flex){return '<div data-b="'+kind+'" style="height:48px;flex:'+(flex||1)+';border-radius:4px;display:flex;align-items:center;justify-content:center;'+(kind==='ok'?'background:#1c2340':'background:#fff;box-shadow:inset 0 0 0 1px #d9d9d9')+'"><p style="font-size:16px;font-weight:600;letter-spacing:-.16px;color:'+(kind==='ok'?'#fff':'#1f1f1f')+'">'+esc(label)+'</p></div>'}
 function measure(P,m,w){var h=hostOf(P);m.style.cssText+=';left:0;top:0;width:'+w+'px;visibility:hidden';h.scr.appendChild(m);var v=Math.ceil(mh(m.firstChild));h.scr.removeChild(m);m.style.visibility='';return v}
 function wireBtns(m,o){
@@ -1962,7 +1962,7 @@ SCR['P-029']=function(P){
   P.onShow=function(){var a=findP(P.scr,/^10\.00$/),b=findP(P.scr,/^14,500원$/),c=findP(P.scr,/^114,000원$/),l=findP(P.scr,/^사용한 머니$/);if(a){setText(a,x.usd);var u=a.nextElementSibling;if(u)setText(u,x.code)}if(b)setAt(b,fmt(x.krw)+'원',true);if(c)setAt(c,fmt(x.after)+'원',true);if(l&&x.m==='s')setText(l,'받은 머니');s0&&s0()};
 };
 /* 체크카드 디자인: 넘긴 카드에 맞춰 이름이 바뀜 */
-SCR['P-060']=SCR['P-158']=function(P){var nm=findP(P.scr,/^네이비$/);if(!nm)return;P.onCar=function(i){var s=['네이비','옐로'][i];if(!s||txt(nm)===s)return;nm.textContent=s;nm.style.left=((px(nm.parentNode,'width')-mw(nm))/2)+'px'}};
+SCR['P-060']=SCR['P-158']=function(P){var nm=P.scr.querySelector('[data-c3n]');P.c3=C3N[0][0];P.onCar=function(i){var c=C3N[i];if(!c||P.c3===c[0])return;P.c3=c[0];nm.textContent=c[1]}};
 SCR['P-128']=function(P){var s0=P.onShow;P.onShow=function(){s0&&s0();if(S.nw&&!S.gd){S.gd=1;bump()}if(S.faq){var k=S.faq;S.faq=null;$$('div',P.scr).forEach(function(c){if(c._sel&&txt(c)===k)c._sel()})}}};
 /* 참여자 초대: 연락처를 누르면 선택·해제 */
 SCR['P-040']=function(P){
@@ -2224,18 +2224,19 @@ more('P-061',function(P){P.before=function(id){
   setProd('ins',{from:dayKey(),end:yearEnd()});P.stale=1;notify('P-123',{title:'보험 가입이 완료되었습니다.',rows:[['상품','착오송금 안심 보험'],['보장 기간',dayKey()+' ~ '+yearEnd()],['월 보험료','990원']]});
 }});
 ['P-060','P-158'].forEach(function(id0){more(id0,function(P){
-  /* 카드 전용 화면에서 골라 온 카드는 그 카드만 보여 줌 */
-  if(C3A){P.c3=C3A;C3A=null;var cr=P.scr.querySelector('.car'),cb=mk('left:40px;top:'+px(cr,'top')+'px;width:280px;height:210px;border-radius:20px;overflow:hidden'),cw=cr.parentNode,cn=findP(cw,/^(네이비|옐로)$/),cd=findP(cw,/^좌우로 넘겨/);c3tile(cb,P.c3);cw.replaceChild(cb,cr);P.onCar=null;cn.textContent=c3of(P.c3)[1];cn.style.left=((px(cn.parentNode,'width')-mw(cn))/2)+'px';cd.textContent='다른 카드는 이전 화면에서 고르실 수 있습니다.';cd.style.left=((px(cd.parentNode,'width')-mw(cd))/2)+'px';$$('.dots,i',cw).forEach(function(e){e.remove()})}
+  /* 카드 전용 화면에서 골라 온 카드부터 보여 줌 */
+  if(C3A){var cr=P.scr.querySelector('.car'),ci=C3N.indexOf(c3of(C3A));C3A=null;if(cr)cr._go(ci)}
   P.before=function(id){
     if(id!=='P-120')return;if(prod('card')){ask(P,{icon:'!',title:'이미 발급받은 카드가 있습니다.',body:'재발급은 카드 관리에서 신청해 주세요.',ok:'카드 관리',onOk:function(){setTimeout(function(){go('P-122')},320)}});return false}
     var f=P.scr.querySelector('.fld');if(!f||f.value.trim().length<5)return need(P,f,'배송지를 입력해 주세요.');
-    var nm=findP(P.scr,/^(네이비|옐로)$/),c=P.c3?c3of(P.c3)[1]:nm?txt(nm):'네이비',no='5210-****-****-3907';setProd('card',{no:no,st:'배송 중',c:c,k:P.c3||null});P.stale=1;
-    notify('P-120',{title:'카드 신청이 완료되었습니다.',body:'영업일 기준 3~5일 안에 배송됩니다.',rows:[['카드',P.c3?c:'머니 체크카드 '+c],['카드 번호',no],['배송지',f.value.trim()]]});
+    var c=c3of(P.c3)[1],no='5210-****-****-3907';setProd('card',{no:no,st:'배송 중',k:P.c3});P.stale=1;
+    notify('P-120',{title:'카드 신청이 완료되었습니다.',body:'영업일 기준 3~5일 안에 배송됩니다.',rows:[['카드',c],['카드 번호',no],['배송지',f.value.trim()]]});
   }})});
 SCR['P-120']=function(P){
   settle(P);var c={sav:findP(P.scr,/^매일모아 적금$/),ins:findP(P.scr,/^착오송금 안심 보험$/),card:findP(P.scr,/^머니 체크카드$/)},y=0,box=null,cnt=findP(P.scr,/^가입 중인 상품$/).nextElementSibling;
   Object.keys(c).forEach(function(k){
     var r=c[k];while(r&&px(r,'width')!==328)r=r.parentNode;c[k]=r;box=r.parentNode;var x=prod(k);if(!x){r.remove();return}
+    if(k==='card')put(P,findP(r,/^머니 체크카드$/),cardOf(x)[1]);
     if(!x.seed||x.n>21){var set=function(re,s,rt){var p=findP(r,re);if(p)put(P,p,s,rt)};
       if(k==='sav'){set(/^납입 \d+회/,'납입 '+x.n+'회 · '+fmt(x.sum)+'원');set(/^\d+회 \/ 365회$/,x.n+'회 / 365회');set(/^만기 /,'만기 '+x.end,true);set(/^연 /,'연 '+x.rate.toFixed(1)+'%',true);$$('div',r).forEach(function(b){if(px(b,'height')===8&&!b.children.length)b.style.width=Math.max(8,294*x.n/365)+'px'})}
       if(k==='ins')set(/까지$/,x.end+'까지');
@@ -2273,12 +2274,14 @@ SCR['P-123']=function(P){
 };
 WIRE['P-123']=[[/^해지$/,function(P){ask(P,{icon:'!',warn:1,title:'안심 보험을 해지하시겠습니까?',body:'해지하면 그 즉시 보장이 종료되며, 이번 달 보험료는 환급되지 않습니다.',ok:'해지하기',onOk:function(){setProd('ins',null);toProducts(P,'착오송금 안심 보험을 해지했습니다.')}})}],
  [/^보험 증권 보기/,function(P){var x=prod('ins')||PR0.ins;ask(P,{title:'착오송금 안심 보험 증권',rows:[['증권 번호','PT-'+x.from.replace(/^(\d+)\.(\d+)\.(\d+)$/,'$1-$2$3')+'-048213'],['피보험자','박경환'],['보장 기간',x.from+' ~ '+x.end],['보장 한도','최대 100만 원'],['월 보험료','990원']],ok:'증권 내려받기',done:'보험 증권(PDF)을 내려받았습니다.'})}]];
+/* 발급받은 카드. 예시와 예전에 저장된 카드(네이비·옐로)는 패밀리 체크카드로 보여 줌 */
+function cardOf(x){return c3of(x&&x.k||'family')}
 SCR['P-122']=function(P){
-  var x=prod('card');settle(P);if(!x)return;if(x.k){var tb=$$('div',P.scr).filter(function(d){return px(d,'width')===280&&px(d,'height')===210})[0];if(tb)c3tile(tb,x.k)}if(x.seed&&x.st==='사용 중')return;
-  say(P,/^1234-\*+-\*+-5678$/,x.no);var p=findP(P.scr,/^사용 중$/),b=p&&p.parentNode;if(p){drop(P,p);tag(p,x.st,1);if(x.st!=='사용 중'){b.style.background='#fff4cc';p.style.color='#8a6100'}}
+  var x=prod('card');settle(P);if(!x)return;c3tile(P.scr.querySelector('[data-c3k]'),cardOf(x));P.scr.querySelector('[data-c3n]').textContent=cardOf(x)[1];say(P,/^1234-\*+-\*+-5678$/,x.no);
+  var b=P.scr.querySelector('[data-c3st]'),p=b.querySelector('p');drop(P,p);p.textContent=x.st;if(x.st!=='사용 중'){b.style.background='#fff4cc';p.style.color='#8a6100'}
 };
 WIRE['P-122']=[[/^분실 신고·재발급/,function(P){var x=prod('card')||PR0.card;if(x.st!=='사용 중'){toast(x.st==='재발급 중'?'이미 분실 신고가 접수되어 재발급 중입니다.':'카드를 받으신 뒤 신고하실 수 있습니다.');return}
-  ask(P,{icon:'!',warn:1,title:'카드 분실 신고를 접수하시겠습니까?',body:'접수 즉시 카드 사용이 정지되며, 새 카드는 3~5 영업일 안에 배송됩니다.',rows:[['카드','머니 체크카드 '+x.no.slice(-4)],['재발급 수수료','무료'],['배송지','서울 강남구 테헤란로 152']],ok:'분실 신고',onOk:function(){S.sw['P-122:카드 사용']=0;setProd('card',Object.assign({},x,{st:'재발급 중',seed:0}))},done:'분실 신고가 접수되었습니다. 카드 사용이 정지되었습니다.'})}]];
+  ask(P,{icon:'!',warn:1,title:'카드 분실 신고를 접수하시겠습니까?',body:'접수 즉시 카드 사용이 정지되며, 새 카드는 3~5 영업일 안에 배송됩니다.',rows:[['카드',cardOf(x)[1]+' '+x.no.slice(-4)],['재발급 수수료','무료'],['배송지','서울 강남구 테헤란로 152']],ok:'분실 신고',onOk:function(){S.sw['P-122:카드 사용']=0;setProd('card',Object.assign({},x,{st:'재발급 중',seed:0}))},done:'분실 신고가 접수되었습니다. 카드 사용이 정지되었습니다.'})}]];
 
 /* ── 1:1 문의 ── */
 SCR['P-078']=function(P){P.before=function(id){
@@ -2707,12 +2710,14 @@ var C3B={family:['가족 생활비를 돌려받는 카드','장보기부터 외�
  kelp:['집과 건강을 챙기는 편안한 카드','포근한 집과 편안한 잠을 위해 침구와 가구, 병원·약국 혜택을 담았습니다.',[['5%','가구·침구 할인','가구·침구 매장 결제 시, 월 1회 최대 10,000원'],['5%','병원·약국 적립','병원·약국 결제 시, 월 3,000머니까지'],['1,000머니','관리비 적립','아파트 관리비 자동이체 시, 월 1회']]]};
 var C3M={family:'대형마트 5%',dad:'카페 10% 할인',moon:'심야 택시 10% 할인',kal:'1,500원당 1마일',mom:'공연·전시 10% 할인'};
 var C3L=0,C3K=0,C3P=null,C3keep=0,C3A=null;
+/* 혜택 상자 색: 카드 색을 흰 바탕에서 뚜렷하게 보이는 같은 밝기로 맞춘 값 */
+var C3T={family:'fad4c5',dad:'b4e5e8',holo:'ddd9f6',cu:'e5d6f2',moon:'d4dcf0',mom:'c7e2d3',kal:'c3e0f5',son:'efd9b7',npay:'b1e8c5',kelp:'cde0da'};
 function c3of(k){return C3N.filter(function(c){return c[0]===k})[0]||C3N[2]}
-function c3load(ok,no){if(window.C3D)return ok();if(!C3L){C3L=el('script');C3L.src='cards3d.js?v=7';D.head.appendChild(C3L)}C3L.addEventListener('load',ok);C3L.addEventListener('error',function(){C3L=0;no&&no()})}
+function c3load(ok,no){if(window.C3D)return ok();if(!C3L){C3L=el('script');C3L.src='cards3d.js?v=8';D.head.appendChild(C3L)}C3L.addEventListener('load',ok);C3L.addEventListener('error',function(){C3L=0;no&&no()})}
 /* 메인을 열 때마다 무작위로 1장(바로 앞에 나온 카드는 제외) */
 function c3pick(){var l=null;try{l=localStorage.getItem('ptpay.c3')}catch(e){}var a=C3N.filter(function(c){return c[0]!==(C3P||l)});C3P=a[Math.floor(Math.random()*a.length)][0];try{localStorage.setItem('ptpay.c3',C3P)}catch(e){}return C3P}
 /* 카드 신청·관리 화면의 네모 칸에 고른 카드를 그림 */
-function c3tile(b,k){b.innerHTML='';b.style.background='#eef0f3';b.appendChild(mk('left:'+(px(b,'width')-112)/2+'px;top:'+(px(b,'height')-178)/2+'px;width:112px;height:178px;border-radius:7px;background:url(../i/c3/'+k+'.webp) center/100% 100% no-repeat;filter:drop-shadow(5px 7px 9px rgba(28,35,64,.24))'))}
+function c3tile(b,c){b.setAttribute('data-c3k',c[0]);b.style.background='linear-gradient(160deg,#'+c[3]+' 0%,#'+c[4]+' 100%)';b.firstElementChild.style.background='url(../i/c3/'+c[0]+'.webp) center/100% 100% no-repeat'+(c[0]==='holo'?',linear-gradient(140deg,#f4c3ee 0%,#c3c4ff 30%,#b4ecec 52%,#d6f2bd 72%,#f8cfe2 100%)':'')}
 /* 기울기 허용 버튼(아이폰, 최신 크롬) */
 function c3ask(css,ok){var b=el('div');b.setAttribute('data-act','1');b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-label','휴대폰을 기울여 카드 움직이기');b.style.cssText=css+';cursor:pointer;background:#fff url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1c2340" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4.6 9.2a6 6 0 0 0 0 5.6M19.4 9.2a6 6 0 0 1 0 5.6"/></svg>')+'") center/20px 20px no-repeat';
   b._act=function(){C3D.allow(function(r){b.remove();ok&&ok();toast(r?'휴대폰을 기울이면 카드가 움직여요':'손가락으로 밀어서 카드를 돌려 보세요')})};return b}
@@ -2733,6 +2738,8 @@ more('P-007',function(P){
   P.onShow=function(){on=1;s0&&s0();var k=C3keep&&C3P;C3keep=0;P.c3set(o.pick=k||c3pick());tiles();o.calm=!!k;c3load(function(){on&&C3D.on(h,o)})};
   P.onHide=function(){on=0;tint('#fff8e1');window.C3D&&C3D.off(h);h0&&h0()};
 });
+/* 글로벌(홀로그램) 카드의 배경 사선. 카드가 반투명이라 카드 너머로도 이어져 보임 */
+var HOLOBG='repeating-linear-gradient(120deg,rgba(255,255,255,.72) 0 22px,rgba(128,108,222,.20) 22px 48px);-webkit-mask-image:linear-gradient(#0000 44px,#000 96px,#000 calc(100% - 156px),#0002 calc(100% - 110px));mask-image:linear-gradient(#0000 44px,#000 96px,#000 calc(100% - 156px),#0002 calc(100% - 110px))';
 SCR['P-187']=function(P){
   var S0=P.scr,h=S0.querySelector('.c3'),tx=S0.querySelector('[data-c3t]'),q=$$('p',tx),nm=q[0],ds=q[1],dt=tx.querySelector('[data-c3d]'),btn=$$('[data-c3b]',P.el)[0],bt=btn.querySelector('p'),i=0,live=0,side=0,dead=0,img=null,ask=0,first=1,sh=tx.querySelector('[data-c3s]');
   var lay=el('div'),bg=el('div'),b2=null;lay.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden';bg.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none';
@@ -2744,7 +2751,10 @@ SCR['P-187']=function(P){
   P.sc.addEventListener('scroll',fade,{passive:true});
   var par=/[?&]card=(\w+)/.exec(location.search);if(par&&!C3P)C3P=c3of(par[1])[0];if(!C3P)C3P='holo';
   /* 배경: 조명과 같은 왼쪽 위가 밝고 오른쪽 아래로 갈수록 카드 색 */
-  function paint(c){var n=el('div');n.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;background:radial-gradient(130% 95% at 12% 4%,#'+c[3]+' 0%,#'+c[4]+' 100%)';bg.appendChild(n);var o=b2;b2=n;if(o)anim(n,[{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'}).then(function(){o.remove()});window.C3D&&C3D.tone(c[4],c[5])}
+  /* 글로벌 카드의 사선은 카드와 같은 층(lay)에 두어 함께 스크롤됨 */
+  var hs=null;
+  function stripe(v){var o=hs;if(!!o===v)return;if(v){hs=el('div');hs.style.cssText='position:absolute;left:0;top:0;right:0;height:'+(px(h,'height')+211)+'px;background:'+HOLOBG;lay.insertBefore(hs,lay.firstChild);if(!first)anim(hs,[{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'})}else{hs=null;anim(o,[{opacity:1},{opacity:0}],{duration:420,easing:'ease-out',keep:1}).then(function(){o.remove()})}}
+  function paint(c){var n=el('div');n.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;background:radial-gradient(130% 95% at 12% 4%,#'+c[3]+' 0%,#'+c[4]+' 100%)';stripe(c[0]==='holo');bg.appendChild(n);var o=b2;b2=n;if(o)anim(n,[{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'}).then(function(){o.remove()});window.C3D&&C3D.tone(c[4],c[5])}
   /* 원형 표시: 지금 카드만 진하게. 누른 점의 카드로 바로 감 */
   C3N.forEach(function(){var e=el('i');e.style.cssText='position:static;flex:none;width:8px;height:8px;border-radius:4px;background:#1c2340;transition:opacity .25s';dt.appendChild(e)});
   function dots(n){[].forEach.call(dt.children,function(e,j){e.style.opacity=j===n?1:.24});dt.setAttribute('aria-valuenow',n+1);dt.setAttribute('aria-valuetext',C3N[n][1])}
@@ -2759,15 +2769,15 @@ SCR['P-187']=function(P){
   function set(k){var c=c3of(k),n=C3N.indexOf(c),ch=n!==i||first;i=n;C3P=k;nm.textContent=c[1];ds.textContent=c[2];dots(n);if(ch){paint(c);ben(c);if(!first){anim(nm,[{opacity:0},{opacity:1}],{duration:260});anim(ds,[{opacity:0},{opacity:1}],{duration:260});say2(c[1]+'. '+c[2]+' '+C3N.length+'장 중 '+(n+1)+'번째')}}else window.C3D&&C3D.tone(c[4],c[5]);first=0;label()}
   /* 카드 아래 흰 판: 주요 혜택, 카드 소개, 이용 조건, 이용 안내 */
   function ben(c){var b=C3B[c[0]],H3='font-size:16px;font-weight:700;letter-spacing:-.16px;line-height:1;color:#1f1f1f',M='font-size:14px;font-weight:500;letter-spacing:-.14px;line-height:1.5;color:';
-    sh.innerHTML='<div class="fl" style="padding:20px 16px 28px"><p style="font-size:17px;font-weight:700;letter-spacing:-.2px;line-height:1;color:#1f1f1f">'+b[0]+'</p><div style="display:flex;gap:8px;margin-top:14px">'+b[2].map(function(x){return '<div style="flex:1;height:80px;border-radius:12px;background:#'+c[3]+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px"><p style="font-size:20px;font-weight:700;letter-spacing:-.4px;line-height:1;color:#1c2340;white-space:nowrap">'+x[0]+'</p><p style="font-size:13px;font-weight:600;letter-spacing:-.2px;line-height:1;color:#33384f;white-space:nowrap">'+x[1]+'</p></div>'}).join('')+'</div>'+
+    sh.innerHTML='<div class="fl" style="padding:20px 16px 28px"><p style="font-size:17px;font-weight:700;letter-spacing:-.2px;line-height:1;color:#1f1f1f">'+b[0]+'</p><div style="display:flex;gap:8px;margin-top:14px">'+b[2].map(function(x){return '<div style="flex:1;height:80px;border-radius:12px;background:#'+C3T[c[0]]+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px"><p style="font-size:20px;font-weight:700;letter-spacing:-.4px;line-height:1;color:#1c2340;white-space:nowrap">'+x[0]+'</p><p style="font-size:13px;font-weight:600;letter-spacing:-.2px;line-height:1;color:#33384f;white-space:nowrap">'+x[1]+'</p></div>'}).join('')+'</div>'+
       '<p style="'+H3+';margin-top:28px">카드 소개</p><p style="'+M+'#4a4f5c;margin-top:12px">'+b[1]+'</p><p style="'+H3+';margin-top:28px">혜택 이용 조건</p>'+b[2].map(function(x){return '<p style="font-size:14px;font-weight:600;letter-spacing:-.14px;line-height:1;color:#1f1f1f;margin-top:14px">'+x[1]+' '+x[0]+'</p><p style="'+M+'#696969;margin-top:5px">'+x[2]+'</p>'}).join('')+
-      '<p style="'+H3+';margin-top:28px">이용 안내</p>'+hKV([['기본 적립','모든 가맹점 0.5%'],['전월 실적','조건 없음'],['연회비','없음']])+'<p style="font-size:12px;font-weight:500;letter-spacing:-.04px;line-height:1.5;color:#696969;margin-top:12px">카드 혜택과 제휴 내용은 시연을 위한 예시입니다.</p></div>';if(live)size()}
+      '<p style="'+H3+';margin-top:28px">이용 안내</p>'+hKV([['기본 적립','모든 가맹점 0.5%'],['전월 실적','조건 없음'],['연회비','없음']],17)+'<p style="font-size:12px;font-weight:500;letter-spacing:-.04px;line-height:1.5;color:#696969;margin-top:12px">카드 혜택과 제휴 내용은 시연을 위한 예시입니다.</p></div>';if(live)size()}
   function label(){h.setAttribute('aria-label',C3N[i][1]+' '+(side?'뒷면':'앞면')+'. 누르면 뒤집기, 좌우 방향키로 다른 카드 보기')}
   /* 3D가 안 되는 기기: 카드 그림 한 장으로 */
   function flat(){dead=1;if(!img){img=el('div');h.appendChild(img)}var H=Math.min(px(h,'height')*.93,360*.78*8.56/5.398),w=H*5.398/8.56;img.style.cssText='left:'+(360-w)/2+'px;top:'+(px(h,'height')-H)/2+'px;width:'+w+'px;height:'+H+'px;border-radius:16px;background:url(../i/c3/'+C3N[i][0]+(side?'-b':'')+'-l.webp) center/100% 100% no-repeat;filter:drop-shadow(9px 13px 18px rgba(20,24,50,.28))'}
   function step(d){if(dead||!window.C3D){side=0;set(C3N[(i+d+C3N.length)%C3N.length][0]);if(dead)flat()}else C3D.move(d)}
   function flip(){if(dead||!window.C3D){side=side?0:1;label();if(dead)flat();say2(side?'카드 뒷면':'카드 앞면')}else C3D.flip()}
-  function size(){var z=stage.clientWidth/W,A=P.sc.clientHeight/z,H=Math.min(520,Math.max(205,A-156)),T=92+Math.max(mh(sh.firstChild),A-H-92);h.style.height=H+'px';sh.style.height=(T-92)+'px';tx.style.height=T+'px';tx.style.top=(95+H)+'px';S0.style.height=(95+H+T)+'px';if(dead)flat();else window.C3D&&C3D.size();fade()}
+  function size(){var z=stage.clientWidth/W,A=P.sc.clientHeight/z,H=Math.min(520,Math.max(205,A-156)),T=92+Math.max(mh(sh.firstChild),A-H-92);h.style.height=H+'px';if(hs)hs.style.height=(H+211)+'px';sh.style.height=(T-92)+'px';tx.style.height=T+'px';tx.style.top=(95+H)+'px';S0.style.height=(95+H+T)+'px';if(dead)flat();else window.C3D&&C3D.size();fade()}
   var o={layer:lay,dead:flat,say:say2,card:function(k){side=0;set(k)},side:function(n,f){if(side!==f)say2(f?'카드 뒷면':'카드 앞면');side=f;label()},
     ask:function(){if(!ask)P.top.querySelector('[data-back]').parentNode.appendChild(ask=c3ask('left:314px;top:8px;width:34px;height:34px;border-radius:17px;box-shadow:0 2px 8px rgba(28,35,64,.16)'))}};
   function begin(from,quick){size();live=1;o.pick=C3P;o.from=from;o.quick=quick;c3load(function(){if(!live)return;if(!C3D.show(h,o))flat()},flat)}
@@ -2777,8 +2787,8 @@ SCR['P-187']=function(P){
   function chrome(k){return [P.top,tx,P.bar].map(function(e){return anim(e,k?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{duration:k?420:180,easing:'ease-out',delay:k?160:0})})}
   set(C3P);
   /* 메인의 작은 카드가 있던 자리에서 커지며 날아옴 */
-  P.enter=function(a){var f=a.c3box&&window.C3D&&a.c3box();stage.appendChild(P.el);btxt();begin(f||null,!f);if(!f)return null;return Promise.all([anim(bg,[{opacity:0},{opacity:1}],{duration:460,easing:'ease-out'})].concat(chrome(1)))};
-  P.leave=function(T){tipOff();C3keep=1;if(!T.c3set)return null;T.c3set(C3P);var f=T.c3box();if(!f||dead||RM||!window.C3D)return null;P.el.style.zIndex=3;lay.style.opacity=1;lay.style.zIndex=2;P.el.insertBefore(lay,P.sh);T.scr.querySelector('[data-c3]').style.backgroundSize='0 0';return new Promise(function(res){var t=setTimeout(res,900);C3D.leave(f,function(){clearTimeout(t);res()});anim(bg,[{opacity:1},{opacity:0}],{duration:400,easing:'ease-in-out',keep:1}).then(function(){bg.style.opacity=0});Promise.all(chrome(0)).then(function(){P.top.style.opacity=tx.style.opacity=P.bar.style.opacity=0})})};
+  P.enter=function(a){var f=a.c3box&&window.C3D&&a.c3box();stage.appendChild(P.el);btxt();begin(f||null,!f);if(!f)return null;if(hs)anim(hs,[{opacity:0},{opacity:1}],{duration:460,easing:'ease-out'});return Promise.all([anim(bg,[{opacity:0},{opacity:1}],{duration:460,easing:'ease-out'})].concat(chrome(1)))};
+  P.leave=function(T){tipOff();C3keep=1;if(!T.c3set)return null;T.c3set(C3P);var f=T.c3box();if(!f||dead||RM||!window.C3D)return null;P.el.style.zIndex=3;lay.style.opacity=1;lay.style.zIndex=2;P.el.insertBefore(lay,P.sh);T.scr.querySelector('[data-c3]').style.backgroundSize='0 0';return new Promise(function(res){var t=setTimeout(res,900);C3D.leave(f,function(){clearTimeout(t);res()});if(hs)anim(hs,[{opacity:1},{opacity:0}],{duration:400,easing:'ease-in-out',keep:1});anim(bg,[{opacity:1},{opacity:0}],{duration:400,easing:'ease-in-out',keep:1}).then(function(){bg.style.opacity=0});Promise.all(chrome(0)).then(function(){P.top.style.opacity=tx.style.opacity=P.bar.style.opacity=0})})};
   function btxt(){bt.textContent=prod('card')?'카드 관리':'이 카드 신청하기'}
   var rs=function(){if(live)size()};window.addEventListener('resize',rs);if(window.ResizeObserver)new ResizeObserver(rs).observe(P.sc);
   P.onShow=function(){C3keep=1;btxt();if(!live)begin(null,P.seen);if(!P.seen)tipOn();P.seen=1};
