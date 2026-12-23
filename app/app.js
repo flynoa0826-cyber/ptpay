@@ -2565,7 +2565,7 @@ function rollMoney(P){
   if(P._bal&&P._bal._roll){clearInterval(P._bal._tm);P._bal._roll.remove();P._bal._roll=null;P._bal.style.visibility='';if(P._bal._unit)P._bal._unit.style.transform=''}
   var p=P._bal||null;if(!p)$$('p',P.scr).forEach(function(q){if(!p&&/^\d{1,3}(,\d{3})*$/.test(txt(q))&&px(q,'fontSize')>=30)p=q});if(!p||RM||S.hide)return;P._bal=p;
   var target=+S.bal||+txt(p).replace(/\D/g,'')||0;if(!target)return;
-  var o=p.cloneNode(false);o.style.whiteSpace='nowrap';o.style.width='max-content';o.removeAttribute('data-amt');o.style.position='absolute';o.style.left=px(p,'left')+'px';o.style.top=p.offsetTop+'px';if(p.hasAttribute('data-amt'))o.style.fontSize=fmt(target).length>7?'34px':'44px';
+  var o=p.cloneNode(false);o.style.whiteSpace='nowrap';o.style.width='max-content';o.removeAttribute('data-amt');o.style.position='absolute';o.style.left=px(p,'left')+'px';o.style.top=p.offsetTop+'px';if(p.hasAttribute('data-amt'))o.style.fontSize=p.style.fontSize=fmt(target).length>7?'34px':'44px';
   p.parentNode.insertBefore(o,p.nextSibling);p.style.visibility='hidden';p._roll=o;
   var unit=null,pl=px(p,'left'),pt=px(p,'top');$$('p',p.parentNode).forEach(function(q){if(q!==p&&q!==o&&txt(q)==='원'&&(p.hasAttribute('data-amt')||px(q,'left')>pl)&&Math.abs(px(q,'top')-pt)<40)unit=q});p._unit=unit;
   /* 가속: 처음 절반 동안은 전체의 6%만 오르고, 뒤로 갈수록 급격히 빨라짐. 마지막 6% 구간에서만 살짝 감속해 멈춤 */
@@ -2675,7 +2675,7 @@ more('P-007',function(P){
 });
 /* ── 해달 가족 체크카드 10종: 메인의 작은 카드 1장(무작위)과 카드 전용 화면(P-187). 3D는 cards3d.js ── */
 /* 키, 이름, 소개, 배경 밝은 쪽, 배경 진한 쪽, 그림자 색 */
-var C3N=[['family','페이오터 패밀리 체크카드','온 가족이 층층이 올라탄 카드입니다.','FFF0E8','F8BFA8','7a2410'],['dad','페이오터 위켄드 체크카드','물 위에 누워 느긋하게 쉬는 아빠 해달입니다.','EAFBFB','9EDDE1','0c5059'],['holo','페이오터 글로벌 체크카드','뒤가 비치는 카드에 무지갯빛이 흐릅니다.','F6F3FF','C6BFF0','372f78'],['cu','페이오터 CU 체크카드','풍선을 잡고 CU로 놀러 가는 딸 해달입니다.','F6ECFD','CDB0E6','3a145c'],['moon','페이오터 나이트 체크카드','바다에 비친 달빛을 그물로 건져 올립니다.','EBF0FD','A8B8E2','101d52'],['mom','페이오터 컬처 체크카드','노란 스카프를 휘날리며 춤추는 엄마 해달입니다.','EAF7EE','A2CEB6','0a3a2c'],['kal','페이오터 대한항공 체크카드','기장이 된 해달이 여행길을 안내합니다.','EEF8FF','ABD3F1','14406a'],['son','페이오터 틴즈 체크카드','장난꾸러기 막내 해달의 메롱입니다.','FFF8EA','EACB9E','5e380e'],['npay','페이오터 네이버페이 체크카드','휴대폰을 든 해달 가족을 만화로 그렸습니다.','EAFCEF','A0E3B8','05502a'],['kelp','페이오터 홈 체크카드','해초 이불을 덮고 꼭 안은 채 잠들었습니다.','ECF5F1','A7C8BE','1a4540']];
+var C3N=[['family','패밀리 체크카드','대형마트 5%, 주말 외식 3% 적립','FFF0E8','F8BFA8','7a2410'],['dad','위켄드 체크카드','카페 10%, 영화 3,000원 할인','EAFBFB','9EDDE1','0c5059'],['holo','글로벌 체크카드','해외 결제 수수료 0원, 온라인 쇼핑 2% 적립','F6F3FF','C6BFF0','372f78'],['cu','CU 체크카드','CU 10%, 편의점 택배 500원 할인','F6ECFD','CDB0E6','3a145c'],['moon','나이트 체크카드','심야 택시 10% 할인, 밤 배달 5% 적립','EBF0FD','A8B8E2','101d52'],['mom','컬처 체크카드','공연·전시 10% 할인, 운동·강좌 5% 적립','EAF7EE','A2CEB6','0a3a2c'],['kal','대한항공 체크카드','1,500원당 1마일 적립, 공항 라운지 연 2회','EEF8FF','ABD3F1','14406a'],['son','틴즈 체크카드','교통 10% 적립, 간식 5% 할인','FFF8EA','EACB9E','5e380e'],['npay','네이버페이 체크카드','네이버페이 포인트 2%, 예약 3% 적립','EAFCEF','A0E3B8','05502a'],['kelp','홈 체크카드','가구·침구 5% 할인, 병원·약국 5% 적립','ECF5F1','A7C8BE','1a4540']];
 /* 카드별 혜택: 한 줄 소개, 설명, [값, 이름, 조건] 3개. 모두 시연용 예시 */
 var C3B={family:['가족 생활비를 돌려받는 카드','장보기부터 외식, 통신비까지 온 가족이 함께 쓰는 생활비를 머니로 돌려드립니다.',[['5%','대형마트 적립','대형마트·슈퍼마켓 결제 시, 월 5,000머니까지'],['3%','주말 외식 적립','토·일요일 음식점 결제 시, 월 3,000머니까지'],['1,000머니','통신비 적립','통신비 자동이체 시, 월 1회']]],
  dad:['쉬는 날이 더 즐거워지는 카드','커피 한 잔과 영화 한 편처럼, 쉬는 시간에 쓰는 돈을 아껴 드립니다.',[['10%','카페 할인','커피 전문점 결제 시, 1회 최대 1,000원'],['3,000원','영화 할인','영화 예매 10,000원 이상 결제 시, 월 2회'],['5%','영상 구독 적립','영상·음악 정기 결제 시, 월 2,000머니까지']]],
@@ -2689,7 +2689,7 @@ var C3B={family:['가족 생활비를 돌려받는 카드','장보기부터 외�
  kelp:['집과 건강을 챙기는 편안한 카드','포근한 집과 편안한 잠을 위해 침구와 가구, 병원·약국 혜택을 담았습니다.',[['5%','가구·침구 할인','가구·침구 매장 결제 시, 월 1회 최대 10,000원'],['5%','병원·약국 적립','병원·약국 결제 시, 월 3,000머니까지'],['1,000머니','관리비 적립','아파트 관리비 자동이체 시, 월 1회']]]};
 var C3L=0,C3K=0,C3P=null,C3keep=0,C3A=null;
 function c3of(k){return C3N.filter(function(c){return c[0]===k})[0]||C3N[2]}
-function c3load(ok,no){if(window.C3D)return ok();if(!C3L){C3L=el('script');C3L.src='cards3d.js?v=6';D.head.appendChild(C3L)}C3L.addEventListener('load',ok);C3L.addEventListener('error',function(){C3L=0;no&&no()})}
+function c3load(ok,no){if(window.C3D)return ok();if(!C3L){C3L=el('script');C3L.src='cards3d.js?v=7';D.head.appendChild(C3L)}C3L.addEventListener('load',ok);C3L.addEventListener('error',function(){C3L=0;no&&no()})}
 /* 메인을 열 때마다 무작위로 1장(바로 앞에 나온 카드는 제외) */
 function c3pick(){var l=null;try{l=localStorage.getItem('ptpay.c3')}catch(e){}var a=C3N.filter(function(c){return c[0]!==(C3P||l)});C3P=a[Math.floor(Math.random()*a.length)][0];try{localStorage.setItem('ptpay.c3',C3P)}catch(e){}return C3P}
 /* 카드 신청·관리 화면의 네모 칸에 고른 카드를 그림 */
@@ -2699,8 +2699,9 @@ function c3ask(css,ok){var b=el('div');b.setAttribute('data-act','1');b.setAttri
   b._act=function(){C3D.allow(function(r){b.remove();ok&&ok();toast(r?'휴대폰을 기울이면 카드가 움직여요':'손가락으로 밀어서 카드를 돌려 보세요')})};return b}
 more('P-007',function(P){
   var h=P.scr.querySelector('[data-c3]'),on=0,b=0;if(!h)return;
+  var cT=0,coins=function(v){$$('.coin',P.scr).forEach(function(e){e.style.visibility=v?'':'hidden'})};
   h._act=function(){if(!window.C3D||C3D.act())go(h.getAttribute('data-c3'))};
-  var o={side:function(n,f){h.setAttribute('aria-label',n+' '+(f?'뒷면':'앞면')+'. 누르면 크게 보기. 좌우 방향키로 뒤집기')},say:say2,ready:function(){h.style.backgroundSize='0 0'},dead:function(){h.style.backgroundSize='184px 184px'},
+  var o={side:function(n,f){h.setAttribute('aria-label',n+' '+(f?'뒷면':'앞면')+'. 누르면 크게 보기. 좌우 방향키로 뒤집기')},say:say2,ready:function(){h.style.backgroundSize='0 0';clearTimeout(cT);cT=setTimeout(function(){coins(0)},260)},gone:function(){clearTimeout(cT);coins(1)},dead:function(){h.style.backgroundSize='184px 184px';clearTimeout(cT);coins(1)},
     ask:function(){if(!b)h.parentNode.insertBefore(b=c3ask('left:322px;top:136px;width:30px;height:30px;border-radius:15px;box-shadow:0 2px 8px rgba(110,78,0,.22)'),h.nextSibling)}};
   /* 카드 전용 화면에서 보던 카드로 바꿔 둠 */
   P.c3set=function(k){h.setAttribute('data-c3card',k);h.style.background='url(../i/c3/p-'+k+'.webp) -12px -12px/184px 184px no-repeat';h.setAttribute('aria-label',c3of(k)[1]+'. 누르면 크게 보기')};

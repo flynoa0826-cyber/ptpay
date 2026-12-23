@@ -99,5 +99,5 @@ body>.scr{visibility:hidden}
 .hit::after{content:"";position:absolute;left:-10px;right:-10px;top:calc(-1*var(--hv));bottom:calc(-1*var(--hv))}
 /* 메인 카드 그림자가 그림 칸 끝에서 잘려 보이지 않게 오른쪽과 아래쪽을 흐리게 */
 [data-c3] canvas{-webkit-mask:linear-gradient(to top,transparent 0,#000 16px),linear-gradient(to left,transparent 0,#000 16px);-webkit-mask-composite:source-in;mask:linear-gradient(to top,transparent 0,#000 16px),linear-gradient(to left,transparent 0,#000 16px);mask-composite:intersect}
-/* 메인 카드 둘레의 금화 3개(꾸밈) */
-.scr .coin{background:url(../i/coin-paw.webp) center/100% 100% no-repeat;pointer-events:none;filter:drop-shadow(2px 4px 4px rgba(110,78,0,.28))}
+/* 메인 카드 둘레의 금화 3개. 3D가 뜨면 cards3d.js가 그리고 이 그림은 숨김 */
+.scr .coin{background:center/100% 100% no-repeat;pointer-events:none}
