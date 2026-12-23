@@ -2766,7 +2766,7 @@ more('P-007',function(P){
   P.onHide=function(){on=0;tint('#fff8e1');window.C3D&&C3D.off(h);h0&&h0()};
 });
 /* 글로벌(홀로그램) 카드의 배경 사선. 카드가 반투명이라 카드 너머로도 이어져 보임 */
-var HOLOBG='repeating-linear-gradient(120deg,rgba(255,255,255,.72) 0 22px,rgba(128,108,222,.20) 22px 48px);-webkit-mask-image:linear-gradient(#0000 44px,#000 96px,#000 calc(100% - 156px),#0002 calc(100% - 110px));mask-image:linear-gradient(#0000 44px,#000 96px,#000 calc(100% - 156px),#0002 calc(100% - 110px))';
+var HOLOBG='repeating-linear-gradient(120deg,rgba(255,255,255,.38) 0 22px,rgba(128,108,222,.09) 22px 48px);-webkit-mask-image:linear-gradient(#0000 44px,#000 96px,#000 calc(100% - 156px),#0002 calc(100% - 110px));mask-image:linear-gradient(#0000 44px,#000 96px,#000 calc(100% - 156px),#0002 calc(100% - 110px))';
 SCR['P-187']=function(P){
   var S0=P.scr,h=S0.querySelector('.c3'),tx=S0.querySelector('[data-c3t]'),q=$$('p',tx),nm=q[0],ds=q[1],dt=tx.querySelector('[data-c3d]'),btn=$$('[data-c3b]',P.el)[0],bt=btn.querySelector('p'),i=0,live=0,side=0,dead=0,img=null,ask=0,first=1,sh=tx.querySelector('[data-c3s]');
   var lay=el('div'),bg=el('div'),b2=null;lay.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden';bg.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;z-index:0;pointer-events:none';
@@ -2801,7 +2801,7 @@ SCR['P-187']=function(P){
       '<p style="'+H3+';margin-top:28px">이용 안내</p>'+hKV([['기본 적립','모든 가맹점 0.5%'],['전월 실적','조건 없음'],['연회비','없음']],17)+'<p style="font-size:12px;font-weight:500;letter-spacing:-.04px;line-height:1.5;color:#696969;margin-top:12px">카드 혜택과 제휴 내용은 시연을 위한 예시입니다.</p></div>';if(live)size()}
   function label(){h.setAttribute('aria-label',C3N[i][1]+' '+(side?'뒷면':'앞면')+'. 누르면 뒤집기, 좌우 방향키로 다른 카드 보기')}
   /* 3D가 안 되는 기기: 카드 그림 한 장으로 */
-  function flat(){dead=1;if(!img){img=el('div');h.appendChild(img)}var H=Math.min(px(h,'height')*.93,360*.78*8.56/5.398),w=H*5.398/8.56;img.style.cssText='left:'+(360-w)/2+'px;top:'+(px(h,'height')-H)/2+'px;width:'+w+'px;height:'+H+'px;border-radius:16px;background:url(../i/c3/'+C3N[i][0]+(side?'-b':'')+'-l.webp) center/100% 100% no-repeat;filter:drop-shadow(9px 13px 18px rgba(20,24,50,.28))'}
+  function flat(){dead=1;if(!img){img=el('div');h.appendChild(img)}var H=Math.min(px(h,'height')*.93,360*.78*8.56/5.398),w=H*5.398/8.56;img.style.cssText='left:'+(360-w)/2+'px;top:'+(px(h,'height')-H)/2+'px;width:'+w+'px;height:'+H+'px;border-radius:16px;background:url(../i/c3/'+C3N[i][0]+(side?'-b':'')+'-l.webp) center/100% 100% no-repeat'+(C3N[i][0]==='holo'?',linear-gradient(140deg,#f4c3eeb3 0%,#c3c4ffb3 30%,#b4ececb3 52%,#d6f2bdb3 72%,#f8cfe2b3 100%)':'')+';filter:drop-shadow(9px 13px 18px rgba(20,24,50,.28))'}
   function step(d){if(dead||!window.C3D){side=0;set(C3N[(i+d+C3N.length)%C3N.length][0]);if(dead)flat()}else C3D.move(d)}
   function flip(){if(dead||!window.C3D){side=side?0:1;label();if(dead)flat();say2(side?'카드 뒷면':'카드 앞면')}else C3D.flip()}
   function size(){var z=stage.clientWidth/W,A=P.sc.clientHeight/z,H=Math.min(520,Math.max(205,A-156)),T=92+Math.max(mh(sh.firstChild),A-H-92);h.style.height=H+'px';if(hs)hs.style.height=(H+211)+'px';sh.style.height=(T-92)+'px';tx.style.height=T+'px';tx.style.top=(95+H)+'px';S0.style.height=(95+H+T)+'px';if(dead)flat();else window.C3D&&C3D.size();fade()}
