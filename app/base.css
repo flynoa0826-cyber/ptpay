@@ -101,3 +101,8 @@ body>.scr{visibility:hidden}
 [data-c3] canvas{-webkit-mask:linear-gradient(to top,transparent 0,#000 16px),linear-gradient(to left,transparent 0,#000 16px);-webkit-mask-composite:source-in;mask:linear-gradient(to top,transparent 0,#000 16px),linear-gradient(to left,transparent 0,#000 16px);mask-composite:intersect}
 /* 메인 카드 둘레의 금화 3개. 3D가 뜨면 cards3d.js가 그리고 이 그림은 숨김 */
 .scr .coin{background:center/100% 100% no-repeat;pointer-events:none}
+/* 게이지의 빈 부분에 흐르는 빛 */
+.gflow{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+.gflow::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,184,0,0) 52%,rgba(255,184,0,.75) 88%,rgba(255,184,0,0) 100%);transform:translateX(-60%);animation:gflow 2.6s cubic-bezier(.4,0,.6,1) 1.4s infinite}
+@keyframes gflow{0%{transform:translateX(-60%)}70%,100%{transform:translateX(50%)}}
+@media (prefers-reduced-motion:reduce){.gflow{display:none}}

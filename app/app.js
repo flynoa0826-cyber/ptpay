@@ -2539,6 +2539,7 @@ SCR['P-098']=function(P){
 };
 SCR['P-079']=function(P){P.onRow=function(r){var q=$$('p',r).map(txt);if(q[0]==='약관'||q[0]==='정책'){S.term=q[1];go('P-088')}}};
 var TERM=[
+ [/이메일 무단/,[['1. 수집 거부','이 서비스에 게시된 이메일 주소를 전자우편 수집 프로그램이나 그 밖의 기술적 장치로 무단 수집하는 것을 거부합니다.'],['2. 관련 법령','이를 위반하면 정보통신망 이용촉진 및 정보보호 등에 관한 법률에 따라 처벌받을 수 있습니다.'],['3. 신고 방법','무단 수집이나 원하지 않는 광고 메일을 받으신 경우 고객센터 1588-0000으로 알려 주시기 바랍니다.']]],
  [/전자금융/,[['제1조 (목적)','이 약관은 회사와 이용자 사이의 전자금융거래에 관한 기본 사항을 정해 거래의 안전과 신뢰를 확보하는 것을 목적으로 합니다.'],['제2조 (거래 내용의 확인)','이용자는 이용내역 화면에서 충전, 송금, 결제, 환전 내역을 언제든 확인할 수 있습니다. 회사는 거래 기록을 5년간 보관합니다.'],['제3조 (오류의 정정)','이용자는 거래에 오류가 있음을 안 때에 정정을 요구할 수 있으며, 회사는 요구를 받은 날부터 2주 안에 처리 결과를 알려 드립니다.'],['제4조 (사고 신고와 책임)','접근 매체의 분실이나 도난을 신고한 뒤 발생한 손해는 회사가 책임집니다. 다만 이용자의 고의나 중대한 과실이 있는 경우는 제외합니다.']]],
  [/제3자 제공/,[['1. 제공받는 자','착오송금 안심 보험을 인수한 보험회사'],['2. 제공 목적','보험 계약의 체결과 관리, 보험금 청구 접수와 지급 심사'],['3. 제공 항목','이름, 생년월일, 휴대폰 번호, 송금 내역 중 청구에 필요한 정보'],['4. 보유 기간','보험 계약이 끝난 날부터 5년. 동의하지 않으실 수 있으며, 이 경우 보험에 가입하실 수 없습니다.']]],
  [/고객 확인/,[['1. 확인 목적','금융 거래가 본인의 의사에 따른 것인지 확인하고 자금 세탁을 예방하기 위해 고객 확인을 진행합니다.'],['2. 확인 항목','이름, 생년월일, 주소, 연락처, 거래 목적, 자금의 출처'],['3. 보관 기간','거래 관계가 끝난 날부터 5년간 보관한 뒤 안전하게 삭제합니다.'],['4. 유의 사항','정보를 제공하지 않으시면 충전과 송금 등 일부 서비스 이용이 제한될 수 있습니다.']]],
@@ -2571,6 +2572,8 @@ function gauges(P){
     var h=px(t,'height'),w=px(t,'width');if(!(h>=3&&h<=14&&w>=60)||t.children.length!==1||!t.style.background||/url\(/.test(t.style.background))return;
     var f=t.children[0],fw=px(f,'width');if(px(f,'left')!==0||Math.abs(px(f,'height')-h)>1.5||!(fw<=w&&fw>0)||!f.style.background||/url\(/.test(f.style.background))return;
     f._w=fw;f.style.width='0px';t._fill=f;io.observe(t);
+    /* 노란 게이지: 아직 차지 않은 부분에 채워질 방향으로 빛이 흐름. 채워진 막대 뒤에 있어 빈 부분에서만 보임 */
+    if(fw<w-6&&/255, 196, 0|ffc400/i.test(f.style.background)){var g=el('u');g.className='gflow';g.setAttribute('aria-hidden','true');t.insertBefore(g,f)}
   });
 }
 /* 보유 머니: 숫자가 아래에서 위로 올라오며 자리마다 맞춰짐 */
@@ -2669,6 +2672,14 @@ more('P-170',function(P){
   P.onShow=function(){hydrate(P);var L=payLog(),n=L.length;setAt(c,'총 '+n+'건',true);if(!n)return;h.textContent='GS25 역삼점에서 '+n+'건 결제하셨습니다.';if(row)row.remove();[].forEach.call(bx.children,function(k){k.style.display='none'});
     row=mk('left:0;top:0;width:328px;height:80px');row.innerHTML='<div style="left:0;top:8px;width:44px;height:44px;border-radius:14px;background:'+icBg('f1goitvm',32)+';background-blend-mode:multiply"></div><p style="left:56px;top:12px;font-size:16px;font-weight:600;line-height:1;letter-spacing:-.16px;color:#1f1f1f">식비</p><p style="left:56px;top:36px;font-size:12px;font-weight:500;line-height:1;color:#696969">'+n+'건 · 100%</p><p style="left:128px;top:20px;width:200px;text-align:right;font-size:16px;font-weight:700;line-height:1;letter-spacing:-.16px;color:#1f1f1f">'+fmt(usedN())+'원</p><div style="left:0;top:66px;width:328px;height:8px;border-radius:4px;background:#1c2340"></div>';bx.appendChild(row)};
 });
+/* 메인 푸터: 약관·고객센터·관련 사이트 */
+var SITES=[['금융감독원','www.fss.or.kr'],['금융소비자 정보포털 파인','fine.fss.or.kr'],['예금보험공사','www.kdic.or.kr'],['개인정보 포털','www.privacy.go.kr']];
+more('P-007',function(P){
+  var T={priv:'개인정보 처리방침',use:'서비스 이용약관',efin:'전자금융거래 약관',mail:'이메일 무단 수집 거부'},G={cs:'P-077',all:'P-009'};
+  $$('[data-ft]',P.scr).forEach(function(b){var k=b.getAttribute('data-ft');b.setAttribute('data-act','1');b._act=function(){
+    if(T[k]){S.term=T[k];go('P-088')}else if(G[k])go(G[k]);
+    else sheet(P,{title:'관련 사이트',body:'선택하시면 새 창에서 열립니다.',items:SITES.map(function(x){return {t:x[0],s:x[1],mi:'link'}}),onPick:function(it){window.open('https://'+it.s+'/','_blank','noopener')}})}});
+});
 /* 홈: 선물 도착, 예약 송금 날짜, 안심 상태 */
 more('P-007',function(P){
   var rs=findP(P.scr,/^12\/25\(금\) · 30,000원$/),bio=$$('[data-bio]',P.scr);
@@ -2676,7 +2687,7 @@ more('P-007',function(P){
   var L=S.nw?[]:$$('[data-go]',P.scr).filter(function(e){return px(e,'width')===144&&px(e,'height')===164}),L0=L.length?px(L[0],'left'):0,cnt=L.length&&$$('p',findP(P.scr,/^오늘 확인할 일$/).parentNode)[1];
   var s0=P.onShow;P.onShow=function(){
     var n=0;L.forEach(function(e){var id=e.getAttribute('data-go'),on=id==='P-124'?!(S.gift&&S.gift['이서연']):id==='P-066'?S.att!==dayKey():true;e.style.display=on?'':'none';if(on)e.style.left=(L0+n++*154)+'px'});if(cnt)cnt.textContent=''+n;
-    var off=S.sw&&S.sw['P-076:생체 인증 사용']===0;if(bio[1]){bio[0].textContent=off?'생체 인증이':'생체 인증으로';bio[1].textContent=off?'꺼져 있습니다':'지키고 있습니다'}
+    var off=S.sw&&S.sw['P-076:생체 인증 사용']===0;if(bio[1]){bio[0].textContent=off?'생체 인증이':'생체 인증으로';bio[1].textContent=off?'꺼져 있습니다':'지키고 있습니다';var sf=P.scr.querySelector('[data-safe]'),sp=sf.firstElementChild;sp.textContent=off?'확인 필요':'안전';sf.style.width=sp.style.width=(off?61:37)+'px';sf.style.background=off?'#a34a00':'#1c7a55'}
     s0&&s0();
   };
 });
@@ -2793,7 +2804,7 @@ more('P-007',function(P){
     rec.style.top=(L.length*68)+'px';grow(rbox,(L.length+1)*68-px(rbox,'height'));
     var M=meets();if(M.length){mt.textContent='진행 중인 약속이 '+M.length+'건 있습니다';ms.textContent=M[0].n;one(ms,150);mb.textContent='약속 보기';goTo(mc,'P-037')}
     var fs=(S.funds||[]).reduce(function(s,f){return s+f.sum},0),cs=(S.cele||[]).reduce(function(s,e){return s+(e.o?e.amt:0)},0);
-    [[fb,fs],[ce,cs]].forEach(function(z){var p=$$('p',z[0]).filter(function(q){return /^[\d,]+$/.test(txt(q))})[0];if(p)numL(p,fmt(z[1]))});
+    [[fb,fs],[ce,cs]].forEach(function(z){var p=$$('p',z[0]).filter(function(q){return /^[\d,]+$/.test(txt(q))})[0];if(p){p.style.fontSize=z[1]<1e6?'16px':'14px';numL(p,fmt(z[1]))}});
     if((S.funds||[]).length){var fp=$$('p',fb).filter(function(q){return txt(q)==='모금 만들기'})[0];if(fp){fp.textContent='모금 보기';var fg=fp.closest('[data-go="P-045"]');if(fg)fg.setAttribute('data-go','P-044')}}
   };
 });
