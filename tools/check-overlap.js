@@ -8,6 +8,7 @@ const {chromium}=require('playwright');
   // 화면이 비었는지
   if(ps.length<2)res.push('EMPTY');return res});
  for(let i=from;i<=to;i++){const id='P-'+String(i).padStart(3,'0');if(!require('fs').existsSync(__dirname+'/../app/'+id+'.html'))continue;const url=(process.env.B||'http://localhost:8765')+'/app/'+id+'.html';await p.goto(url);await p.waitForTimeout(600);
+  if(!await p.evaluate(()=>!!document.querySelector('#stage .pg'))){console.error(id+' 건너뜀 → '+p.url());continue}/* 가입 소개는 선택 화면으로 넘어감 */
   const r0=await overlap();if(r0.length)(out[id]=out[id]||[]).push('처음: '+r0.join(' | '));
   const targets=await p.evaluate(()=>{const T=e=>e.textContent.replace(/\u2060/g,'').trim();const root=document.querySelector('#stage .ov')||document.querySelector('#stage .pg:not(.off)');const a=[];root.querySelectorAll('[data-tabs] > [data-act]').forEach(e=>a.push(e));root.querySelectorAll('[data-act]').forEach(e=>{if(e._sel&&!a.includes(e))a.push(e)});return a.filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();return {t:T(e).slice(0,12),x:r.left+r.width/2,y:r.top+r.height/2}}).filter(o=>o.y>0&&o.y<844).slice(0,14)});
   for(const t of targets){await p.touchscreen.tap(t.x,t.y);await p.waitForTimeout(420);const r=await overlap();if(r.length)(out[id]=out[id]||[]).push('['+t.t+'] '+r.join(' | '));const still=await p.evaluate(u=>location.pathname.split('/').pop().replace('.html','')===u,id);if(!still){await p.goto(url);await p.waitForTimeout(500)}}}

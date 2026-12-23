@@ -373,7 +373,8 @@ function swapRoot(id){
     return fade(cur,P).then(function(){hide(cur)});
   }).then(done,function(e){done();console.error(e);location.href=id+EXT});
 }
-function goBack(){if(busy)return;if(idx>0)history.back();else if(top().id!=='P-007')go('P-007',{replace:true,kind:'fade'})}
+function goBack(){if(busy)return;if(idx>0)history.back();else if(top().id==='P-003')location.replace('../start.html');/* 가입의 첫 화면에서는 선택 화면으로 */
+  else if(top().id!=='P-007')go('P-007',{replace:true,kind:'fade'})}
 function popTo(j,id){
   var cur=top(),dead=stack.slice(j+1),from=hostOf(cur);stack.length=j+1;idx=j;
   if(cur.ov)closeOv(cur);
@@ -2025,6 +2026,9 @@ function dTxt(s){var n=dLeft(s);return n>0?'D-'+n:n===0?'D-DAY':'종료'}
 /* 화면을 열기 직전: 어떤 줄을 눌렀는지 기억 */
 function enter(id,P,t){
   if(id==='P-098')S.nt=txt(t);
+  if(id==='P-187'&&t&&t.getAttribute('data-c3m'))C3P=t.getAttribute('data-c3m');
+  /* 새 회원: 확인한 할 일은 목록에서 뺌 */
+  if(S.nw&&P.id==='P-007'&&(id==='P-075'&&!S.gn||id==='P-119'&&!S.gc)){S[id==='P-075'?'gn':'gc']=1;bump()}
   if(id==='P-041'&&!/^P-(037|040|111)$/.test(P.id))S.mid='a';
   if(id==='P-046'&&!/^P-(044|045|046|047|048|114|115|116|155|167)$/.test(P.id))S.fid=0;
   if(id==='P-068'){var q=$$('p',t).map(txt);S.cp=P.id==='P-067'&&q.length>=6?{c:q[0],a:q[2],n:q[4],d:q[5]}:null}
@@ -2687,6 +2691,7 @@ var C3B={family:['가족 생활비를 돌려받는 카드','장보기부터 외�
  son:['용돈을 알뜰하게 쓰는 첫 카드','용돈 관리를 시작하는 청소년을 위한 카드입니다. 만 14세부터 신청하실 수 있습니다.',[['5%','간식 할인','분식·패스트푸드 결제 시, 1회 최대 1,000원'],['10%','교통 적립','버스·지하철 이용 시, 월 3,000머니까지'],['5%','문구·서점 적립','문구점·서점 결제 시, 월 2,000머니까지']]],
  npay:['네이버페이 포인트가 쌓이는 카드','네이버페이로 결제하는 분을 위한 제휴 카드입니다. 적립된 포인트는 머니로 전환하실 수 있습니다.',[['2%','포인트 적립','네이버페이 결제 시, 월 5,000P까지'],['3%','예약 적립','네이버 예약 결제 시, 월 3,000P까지'],['1,000P','첫 결제 적립','카드 등록 후 첫 결제 시, 1회']]],
  kelp:['집과 건강을 챙기는 편안한 카드','포근한 집과 편안한 잠을 위해 침구와 가구, 병원·약국 혜택을 담았습니다.',[['5%','가구·침구 할인','가구·침구 매장 결제 시, 월 1회 최대 10,000원'],['5%','병원·약국 적립','병원·약국 결제 시, 월 3,000머니까지'],['1,000머니','관리비 적립','아파트 관리비 자동이체 시, 월 1회']]]};
+var C3M={family:'대형마트 5%',dad:'카페 10% 할인',moon:'심야 택시 10% 할인',kal:'1,500원당 1마일',mom:'공연·전시 10% 할인'};
 var C3L=0,C3K=0,C3P=null,C3keep=0,C3A=null;
 function c3of(k){return C3N.filter(function(c){return c[0]===k})[0]||C3N[2]}
 function c3load(ok,no){if(window.C3D)return ok();if(!C3L){C3L=el('script');C3L.src='cards3d.js?v=7';D.head.appendChild(C3L)}C3L.addEventListener('load',ok);C3L.addEventListener('error',function(){C3L=0;no&&no()})}
@@ -2703,11 +2708,13 @@ more('P-007',function(P){
   h._act=function(){if(!window.C3D||C3D.act())go(h.getAttribute('data-c3'))};
   var o={side:function(n,f){h.setAttribute('aria-label',n+' '+(f?'뒷면':'앞면')+'. 누르면 크게 보기. 좌우 방향키로 뒤집기')},say:say2,ready:function(){h.style.backgroundSize='0 0';clearTimeout(cT);cT=setTimeout(function(){coins(0)},260)},gone:function(){clearTimeout(cT);coins(1)},dead:function(){h.style.backgroundSize='184px 184px';clearTimeout(cT);coins(1)},
     ask:function(){if(!b)h.parentNode.insertBefore(b=c3ask('left:322px;top:136px;width:30px;height:30px;border-radius:15px;box-shadow:0 2px 8px rgba(110,78,0,.22)'),h.nextSibling)}};
+  /* 카드별 혜택 4칸: 위에 나온 카드는 빼고 보여 줌 */
+  function tiles(){var a=['family','dad','moon','kal','mom'].filter(function(k){return k!==C3P});$$('[data-c3m]',P.scr).forEach(function(e,i){var c=c3of(a[i]),q=$$('p',e);e.setAttribute('aria-label',c[1]+' '+C3M[c[0]]);if(e.getAttribute('data-c3m')===c[0])return;e.setAttribute('data-c3m',c[0]);q[0].textContent=c[1];q[1].textContent=C3M[c[0]];e.style.background='linear-gradient(160deg,#'+c[3]+' 0%,#'+c[4]+' 100%)';e.querySelector('i').style.backgroundImage='url(../i/c3/'+c[0]+'.webp)'})}
   /* 카드 전용 화면에서 보던 카드로 바꿔 둠 */
   P.c3set=function(k){h.setAttribute('data-c3card',k);h.style.background='url(../i/c3/p-'+k+'.webp) -12px -12px/184px 184px no-repeat';h.setAttribute('aria-label',c3of(k)[1]+'. 누르면 크게 보기')};
   P.c3box=function(){var r=h.getBoundingClientRect(),w=r.width/156;return r.top>-40*w?{left:r.left-12*w,top:r.top-12*w,width:184*w,height:184*w}:null};
   var s0=P.onShow,h0=P.onHide;
-  P.onShow=function(){on=1;s0&&s0();var k=C3keep&&C3P;C3keep=0;P.c3set(o.pick=k||c3pick());o.calm=!!k;c3load(function(){on&&C3D.on(h,o)})};
+  P.onShow=function(){on=1;s0&&s0();var k=C3keep&&C3P;C3keep=0;P.c3set(o.pick=k||c3pick());tiles();o.calm=!!k;c3load(function(){on&&C3D.on(h,o)})};
   P.onHide=function(){on=0;window.C3D&&C3D.off(h);h0&&h0()};
 });
 SCR['P-187']=function(P){
@@ -2768,17 +2775,17 @@ more('P-007',function(P){
   var asRow=function(n,t){var r=null;$$('[data-go]',P.scr).forEach(function(e){if(px(e,'width')===296&&px(e,'height')===64&&txt($$('p',e)[0])===n)r=e});if(!r)return null;var q=$$('p',r);tok(P,q[2],t);return q[1]},fxS=null,svS=null,ptS=null;
   asRow('보유 머니','{bal}원');fxS=asRow('외화','{fxw}원');svS=asRow('적금','{svw}원');ptS=asRow('포인트','{ptw}원');
   var bar=$$('div',P.scr).filter(function(d){return px(d,'width')===328&&px(d,'height')===10&&d.children.length===1})[0],spend=F(/^결제하시면 분류별로 모아 보여드립니다\.$/);
-  var cards=['첫 충전','출석체크','첫 결제 쿠폰','포인트 연결','자동충전 설정','처음 이용 방법'].map(function(n){var r=null;$$('[data-go]',P.scr).forEach(function(e){if(!r&&px(e,'width')===144&&px(e,'height')===164&&txt($$('p',e)[0])===n)r=e});return r}),wrap=cards[0].parentNode,cnt=$$('p',F(/^오늘 확인할 일$/).parentNode)[1],none=null,L0=px(cards[0],'left');
+  var cards=['알림 설정','출석체크','경조사 일정','포인트 연결','자동충전 설정','처음 이용 방법'].map(function(n){var r=null;$$('[data-go]',P.scr).forEach(function(e){if(!r&&px(e,'width')===144&&px(e,'height')===164&&txt($$('p',e)[0])===n)r=e});return r}),wrap=cards[0].parentNode,cnt=$$('p',F(/^오늘 확인할 일$/).parentNode)[1],none=null,L0=px(cards[0],'left');
   var rec=null;$$('[data-go]',P.scr).forEach(function(e){if(px(e,'height')===68&&/^가입 축하 머니/.test(txt(e)))rec=e});var rbox=rec.parentNode,rows=[];if(S.joined)$$('p',rec)[1].textContent='혜택 · '+S.joined.slice(5);
-  var svB=up(F(/^보유 머니에서 매일 자동 이체$/),280).querySelector('[data-go]'),mt=F(/^첫 약속을 만들어 보세요$/),mc=up(mt,328),mb=$$('p',mc).filter(function(p){return txt(p)==='약속 만들기'})[0],ms=F(/^처음 만들면 500머니 적립$/);
+  var svB=up(F(/^보유 머니에서 매일 자동 이체$/),280).querySelector('[data-go]'),mt=F(/^첫 약속을 만들어 보세요$/),mc=up(mt,328),mb=$$('p',mc).filter(function(p){return txt(p)==='약속 만들기'})[0],ms=F(/^시간과 장소만 정하면 됩니다$/);
   var fc=F(/^공개 장부 모금$/),fb=up(fc,158,140),cc=F(/^경조사 보낸 돈$/),ce=up(cc,158,140),key='';
   var s0=P.onShow;P.onShow=function(){
     hydrate(P);s0&&s0();var k=REV+'|'+dayKey();if(k===key)return;key=k;
     var A=[S.bal,fxSum(),savSum(),ptSum()],T=A[0]+A[1]+A[2]+A[3]||1,x=0,C=['#ffc533','#5fd0b3','#8fb0ff','rgba(255,255,255,.55)'],W2=328-2*(A.filter(Boolean).length-1);if(bar){bar.innerHTML='';A.forEach(function(a,i){if(!a)return;var w=Math.max(4,W2*a/T);bar.appendChild(mk('left:'+x+'px;top:0;height:10px;width:'+w+'px;background:'+C[i]));x+=w+2})}
     if(fxS)fxS.textContent=A[1]?'보유 중인 외화':'보유한 외화가 없습니다.';if(svS)svS.textContent=prod('sav')?'매일모아 적금':'가입한 적금이 없습니다.';
-    var ch=did('charge'),at=S.att===dayKey();
+    var at=S.att===dayKey();
     if(spend&&usedN())spend.textContent='2026년 12월에 '+payLog().length+'건 결제하셨습니다.';
-    var on=[!ch,!at,!usedN(),!ptSum(),!S.auto,!S.gd],n=0;cards.forEach(function(c,i){c.style.display=on[i]?'':'none';if(on[i])c.style.left=(L0+n++*154)+'px'});var cr=cards[0].closest('.car');if(cr&&cr._go)cr._go(0);cnt.textContent=''+n;
+    var on=[!S.gn,!at,!S.gc,!ptSum(),!S.auto,!S.gd],n=0;cards.forEach(function(c,i){c.style.display=on[i]?'':'none';if(on[i])c.style.left=(L0+n++*154)+'px'});var cr=cards[0].closest('.car');if(cr&&cr._go)cr._go(0);cnt.textContent=''+n;
     if(!n&&!none)wrap.appendChild(none=mk('left:'+L0+'px;top:64px;width:328px;'+EMCSS,'오늘 확인할 일을 모두 마치셨습니다.'));
     rows.forEach(function(r){r.remove()});rows=[];var L=(S.log||[]).slice(0,4);
     L.forEach(function(e,i){var r=rec.cloneNode(true),q=$$('p',r),z=txInfo(e),ic=$$('i,div',r).filter(function(b){return bgUrl(b)})[0];q[0].textContent=z.title;q[1].textContent=z.sub.replace(/\d\d:\d\d$/,e.at.slice(5));ic.style.background=icBg(z.ic,26);ic.style.backgroundBlendMode='multiply';r.style.top=(i*68)+'px';rbox.appendChild(r);q[3].textContent=z.unit;amtBox(q[2],(z.s>0?'+':'-')+fmt(e.amt));one(q[0],180);goTo(r,'P-069');rows.push(r)});
