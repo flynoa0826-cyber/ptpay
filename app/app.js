@@ -1878,16 +1878,11 @@ function savSec(P,x){
   var was=a.style.display!=='none',dh=(px(a,'height')-px(b,'height'))*((x?1:0)-(was?1:0)),y=px(a,'top');
   if(dh){a.style.display=x?'':'none';b.style.display=x?'none':'';[].forEach.call(P.scr.children,function(e){if(e!==a&&e!==b&&px(e,'top')>y)e.style.top=(px(e,'top')+dh)+'px'});P.scr.style.height=(px(P.scr,'height')+dh)+'px'}
   if(!x)return;
-  var t=today0(),y4=t.getFullYear(),m=t.getMonth(),last=new Date(y4,m+1,0).getDate(),dn=Math.min(x.n,t.getDate()),q=$$('p',a),bar=null;
-  $$('div',a).forEach(function(e){if(!bar&&!e.children.length&&px(e,'height')===8)bar=e});if(bar){bar._w=Math.max(8,288*dn/last);if(bar.style.width!=='0px')bar.style.width=bar._w+'px'}/* 0px이면 gauges()가 차오르게 할 차례 */
-  q.forEach(function(p){var s=txt(p);
-    if(/^연 [\d.]+%$/.test(s))setText(p,'연 '+x.rate.toFixed(1)+'%');
-    else if(/^만기 \d{4}/.test(s))setText(p,'만기 '+x.end+' · '+x.n+'회 / 365회');
-    else if(/^[\d,]+$/.test(s)){if(s!==fmt(x.sum))numL(p,fmt(x.sum))}
-    else if(/일째$/.test(s))setText(p,y4+'년 '+(m+1)+'월 납입 '+dn+'일째');
-    else if(/일 중 \d+일$/.test(s)){p.style.left='188px';p.style.width='100px';p.style.textAlign='right';setText(p,last+'일 중 '+dn+'일')}
-    else if(/^내일 납입 예정/.test(s))setText(p,'내일 납입 예정 '+fmt(x.d)+'원');
-    else if(px(p,'width')===272)setText(p,savPlan(x))});
+  var t=today0(),y4=t.getFullYear(),m=t.getMonth(),last=new Date(y4,m+1,0).getDate(),dn=Math.min(x.n,t.getDate()),q=function(k){return a.querySelector('[data-sv="'+k+'"]')},bar=q('bar'),n=q('sum');
+  bar._w=Math.max(8,256*dn/last);if(bar.style.width!=='0px')bar.style.width=bar._w+'px';/* 0px이면 gauges()가 차오르게 할 차례 */
+  if(txt(n)!==fmt(x.sum))numL(n,fmt(x.sum));
+  var v={rate:'연 '+x.rate.toFixed(1)+'%',end:'매일 납입 · 만기 '+x.end,cnt:x.n+'회 / 365회',mon:y4+'년 '+(m+1)+'월 납입',day:dn+'일 / '+last+'일',next:fmt(x.d)+'원',plan:savPlan(x)};
+  for(var k in v)setText(q(k),v[k]);
 }
 /* ───── 동의 줄: 체크 원은 동의만, 글자·화살표는 약관 화면으로 ───── */
 var CKON='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22"><rect width="22" height="22" rx="11" fill="#ffb800"/><path d="M6.6 11.3l3 3 5.8-6" fill="none" stroke="#1c2340" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>')+'") center/100% 100% no-repeat';
