@@ -22,14 +22,14 @@ F['선물']=async t=>{
   await t.at('P-062',{bal:100});await t.tap(/선물(하기| 보내기)$/);await t.w(500);t.ok(await t.has(/보유 머니가 부족합니다/),'잔액 부족 안내');
 };
 F['적금']=async t=>{
-  await t.at('P-120');t.ok(await t.has(/^3$/),'기존 회원 3개');await t.tap('매일모아 적금');await t.on('P-121');await t.tap('납입 금액 변경');await t.w(500);await t.tap('10,000원');await t.w(700);t.ok((await t.st()).prod.sav.d===10000,'납입 금액 변경');
+  await t.at('P-120');t.ok(await t.has(/^5$/),'기존 회원 5개');await t.tap('매일모아 적금');await t.on('P-121');await t.tap('납입 금액 변경');await t.w(500);await t.tap('10,000원');await t.w(700);t.ok((await t.st()).prod.sav.d===10000,'납입 금액 변경');
   const b=(await t.st()).bal;await t.tap('중도 해지');await t.w(500);await t.shot('해지확인');await t.tap('해지하기');await t.on('P-120');await t.w(500);t.ok((await t.st()).bal>b&&!await t.has(/^매일모아 적금$/),'해지 → 목록에서 빠지고 머니 입금');await t.shot('해지후');
   await t.at('P-059');await t.tap('10,000원');await t.w(200);t.ok(await t.has(/^3,650,000원$/),'원금 계산');await t.agree();await t.shot('적금가입');await t.cta();await t.on('P-120');await t.w(700);t.ok(await t.has(/적금 가입이 완료/),'완료 안내');await t.shot('적금완료');await t.tap('확인');await t.w(600);t.ok(await t.has(/^납입 1회 · /),'내 가입 상품에 추가');await t.tap('매일모아 적금');await t.on('P-121');await t.shot('새적금');
   await t.at('P-171');t.ok(await t.has(/^10,000원$/),'내 자산 적금');
 };
 F['카드']=async t=>{
   await t.at('P-122',{prod:{card:null}});await t.at('P-060');await t.agree();await t.cta();await t.w(500);t.ok(await t.id()==='P-060'||await t.id()==='P-120','동의 후');if(await t.id()==='P-060'){await t.fill(0,'서울 강남구 테헤란로 152');await t.cta()}await t.on('P-120');await t.w(700);t.ok(await t.has(/카드 신청이 완료/),'완료 안내');await t.shot('카드완료');await t.tap('확인');await t.w(600);t.ok(await t.has(/^배송 중$/),'목록에 배송 중');await t.tap('패밀리 체크카드');await t.on('P-122');t.ok(await t.has(/^패밀리 체크카드$/)&&await t.has(/^배송 중$/),'관리 화면에 신청한 카드');await t.shot('새카드');
-  await t.at('P-122',{prod:{}});await t.tap(/^분실 신고·재발급/);await t.w(500);await t.tap('분실 신고');await t.w(700);t.ok((await t.st()).prod.card.st==='재발급 중','분실 신고 반영');await t.at('P-060');t.ok(await t.id()==='P-158'||await t.id()==='P-060','보유 중 신청 '+await t.id());
+  await t.at('P-122',{prod:{}});await t.tap(/^분실 신고·재발급/);await t.w(500);await t.tap('분실 신고');await t.w(700);t.ok((await t.st()).prod.card.st==='재발급 중','분실 신고 반영');t.ok((await t.st()).prod.card.list.length===3&&(await t.st()).prod.card.list[1].st==='사용 중','다른 카드는 그대로');await t.at('P-120');t.ok(await t.has(/^글로벌 체크카드$/)&&await t.has(/^대한항공 체크카드$/)&&await t.has(/^재발급 중$/),'가입 상품에 카드 3장');await t.shot('카드3장');
 };
 F['보험']=async t=>{
   await t.at('P-123');await t.tap('해지');await t.w(500);await t.tap('해지하기');await t.on('P-120');await t.w(400);t.ok(!await t.has(/^착오송금 안심 보험$/),'해지 반영');await t.at('P-061');await t.agree();await t.cta();await t.on('P-123');await t.w(700);t.ok(await t.has(/보험 가입이 완료/),'완료 안내');await t.shot('보험완료');await t.at('P-120');t.ok(await t.has(/^착오송금 안심 보험$/),'목록에 추가');
