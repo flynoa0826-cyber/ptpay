@@ -2832,6 +2832,18 @@ more('P-007',function(P){
 });
 /* 글로벌(홀로그램) 카드의 배경 사선. 카드가 반투명이라 카드 너머로도 이어져 보임 */
 var HOLOBG='repeating-linear-gradient(120deg,rgba(255,255,255,.38) 0 22px,rgba(128,108,222,.09) 22px 48px);-webkit-mask-image:linear-gradient(#0000 44px,#000 96px,#000 calc(100% - 156px),#0002 calc(100% - 110px));mask-image:linear-gradient(#0000 44px,#000 96px,#000 calc(100% - 156px),#0002 calc(100% - 110px))';
+/* 카드 뒤 배경의 소품·로고: [그림, 자리(t 위쪽·b 이름 줄 기준), 왼쪽, 위, 폭, 높이, 기울기]. 배경과 같은 톤이라 카드보다 튀지 않음. 보이는 곳은 카드가 가리지 않는 위쪽 모서리와 이름 양옆 */
+var C3O={
+  family:[['family-bow','t',262,-8,104,93,14],['family-tie','b',4,-26,50,110,16],['family-bow','b',290,-4,86,77,-16]],
+  dad:[['dad-shell','t',266,-12,100,96,16],['dad-sun','b',-32,-2,112,55,-14],['dad-shell','b',292,-10,82,79,-18]],
+  holo:[['holo-board','t',244,-14,120,95,6],['holo-board','b',-34,-10,108,86,-8]],
+  cu:[['cu','t',240,4,118,74,8],['cu','b',-34,-6,104,65,-12],['cu','b',294,4,94,59,10]],
+  moon:[['moon-moon','t',272,-14,84,97,8],['moon-star','b',-14,-16,82,78,-14],['moon-lamp','b',302,-34,54,111,10]],
+  mom:[['mom-scarf','t',240,-14,124,96,-4],['mom-note','b',-14,-30,72,82,-12],['mom-note','b',304,-6,62,71,12]],
+  kal:[['kal','t',266,-18,100,103,0],['kal','b',-34,-22,92,95,0],['kal','b',306,-8,78,81,0]],
+  son:[['son-candy','t',288,-22,60,107,18],['son-candy','b',0,-34,62,111,-22],['son-candy','b',310,-16,50,89,20]],
+  npay:[['npay','t',228,18,134,48,-8],['npay','b',-58,6,116,42,-8],['npay','b',300,18,116,42,-8]],
+  kelp:[['kelp-kelp','t',290,-34,60,123,12],['kelp-kelp','b',0,-42,62,127,-10],['kelp-kelp','b',302,-30,58,119,14]]};
 /* 이름 옆 뱃지: 보유 카드는 상태(보유 중·배송 중·재발급 중), 나머지는 아래 표시 */
 var C3G={family:'추천',dad:'인기',cu:'신규',moon:'신규',mom:'추천',son:'청소년',kelp:'인기',holo:'추천',kal:'인기',npay:'추천'};
 SCR['P-187']=function(P){
@@ -2841,14 +2853,18 @@ SCR['P-187']=function(P){
   /* 카드 그림은 스크롤되는 내용 안에 두어 글자와 한 몸으로 움직임. 제목 줄은 늘 투명하고, 올라간 내용은 그 아래에서 흐려지며 사라짐.
      카드가 거의 다 올라가면 모서리 조각이 남지 않게 먼저 사라짐 */
   P.top.style.zIndex=P.bar.style.zIndex=3;btn.parentNode.style.background='#fff';var up_=0;
-  function fade(){var z=stage.clientWidth/W,y=P.sc.scrollTop/z,m=Math.round(Math.min(16,y)),v=Math.max(0,Math.min(1,(px(h,'height')+44-y-50)/110));lay.style.opacity=h.style.opacity=v;if(m!==up_){up_=m;if(m)tipOff();P.sc.style.webkitMaskImage=P.sc.style.maskImage=m?'linear-gradient(to bottom,transparent 0,#000 '+m+'px)':''}}
+  function fade(){var z=stage.clientWidth/W,y=P.sc.scrollTop/z,m=Math.round(Math.min(16,y)),v=Math.max(0,Math.min(1,(px(h,'height')+44-y-50)/110));lay.style.opacity=h.style.opacity=v;if(ht){ht.style.transform='translateY('+-Math.max(0,y)+'px)';ht.style.opacity=v}if(m!==up_){up_=m;if(m)tipOff();P.sc.style.webkitMaskImage=P.sc.style.maskImage=m?'linear-gradient(to bottom,transparent 0,#000 '+m+'px)':''}}
   P.sc.addEventListener('scroll',fade,{passive:true});
   var par=/[?&]card=(\w+)/.exec(location.search);if(par&&!C3P)C3P=c3of(par[1])[0];if(!C3P)C3P='holo';
   /* 배경: 조명과 같은 왼쪽 위가 밝고 오른쪽 아래로 갈수록 카드 색 */
-  /* 글로벌 카드의 사선은 카드와 같은 층(lay)에 두어 함께 스크롤됨 */
-  var hs=null;
-  function stripe(v){var o=hs;if(!!o===v)return;if(v){hs=el('div');hs.style.cssText='position:absolute;left:0;top:0;right:0;height:'+(px(h,'height')+211)+'px;background:'+HOLOBG;lay.insertBefore(hs,lay.firstChild);if(!first)anim(hs,[{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'})}else{hs=null;anim(o,[{opacity:1},{opacity:0}],{duration:420,easing:'ease-out',keep:1}).then(function(){o.remove()})}}
-  function paint(c){var n=el('div');n.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;background:radial-gradient(130% 95% at 12% 4%,#'+c[3]+' 0%,#'+c[4]+' 100%)';stripe(c[0]==='holo');bg.appendChild(n);var o=b2;b2=n;if(o)anim(n,[{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'}).then(function(){o.remove()});window.C3D&&C3D.tone(c[4],c[5])}
+  /* 소품과 글로벌 카드의 사선은 카드와 같은 층(lay)에 두어 함께 스크롤됨 */
+  var hs=null,ht=null;
+  function deco(k){var o=hs,q=ht,A='position:absolute;',t=el('div');ht=t;t.style.cssText=A+'zoom:var(--z);left:0;top:0;right:0;height:200px;overflow:hidden;z-index:0;pointer-events:none';P.el.insertBefore(t,bg.nextSibling);if(!first)anim(t,[{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});if(q)anim(q,[{opacity:1},{opacity:0}],{duration:420,easing:'ease-out',keep:1}).then(function(){q.remove()});hs=el('div');hs.style.cssText=A+'zoom:var(--z);left:0;top:0;right:0;overflow:hidden;height:'+(px(h,'height')+211)+'px';
+    if(k==='holo'){var x=el('div');x.style.cssText=A+'left:0;top:0;right:0;bottom:0;background:'+HOLOBG;hs.appendChild(x)}
+    C3O[k].forEach(function(d){var e=el('i');e.style.cssText=A+'left:'+d[2]+'px;'+(d[1]==='t'?'top:'+d[3]:'bottom:'+(188-d[3]-d[5]))+'px;width:'+d[4]+'px;height:'+d[5]+'px;transform:rotate('+d[6]+'deg);opacity:.7;background:url(../i/c3/o-'+d[0]+'.webp) center/contain no-repeat';(d[1]==='t'?t:hs).appendChild(e)});
+    lay.insertBefore(hs,lay.firstChild);if(!first)anim(hs,[{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'});
+    if(o)anim(o,[{opacity:1},{opacity:0}],{duration:420,easing:'ease-out',keep:1}).then(function(){o.remove()})}
+  function paint(c){var n=el('div');n.style.cssText='position:absolute;left:0;top:0;right:0;bottom:0;background:radial-gradient(130% 95% at 12% 4%,#'+c[3]+' 0%,#'+c[4]+' 100%)';deco(c[0]);bg.appendChild(n);var o=b2;b2=n;if(o)anim(n,[{opacity:0},{opacity:1}],{duration:420,easing:'ease-out'}).then(function(){o.remove()});window.C3D&&C3D.tone(c[4],c[5])}
   /* 원형 표시: 지금 카드만 진하게. 누른 점의 카드로 바로 감 */
   C3N.forEach(function(){var e=el('i');e.style.cssText='position:static;flex:none;width:8px;height:8px;border-radius:4px;background:#1c2340;transition:opacity .25s';dt.appendChild(e)});
   function dots(n){[].forEach.call(dt.children,function(e,j){e.style.opacity=j===n?1:.24});dt.setAttribute('aria-valuenow',n+1);dt.setAttribute('aria-valuetext',C3N[n][1])}
@@ -2882,8 +2898,8 @@ SCR['P-187']=function(P){
   function chrome(k){return [P.top,tx,P.bar].map(function(e){return anim(e,k?[{opacity:0},{opacity:1}]:[{opacity:1},{opacity:0}],{duration:k?420:180,easing:'ease-out',delay:k?160:0})})}
   set(C3P);
   /* 메인의 작은 카드가 있던 자리에서 커지며 날아옴 */
-  P.enter=function(a){var f=a.c3box&&window.C3D&&a.c3box();stage.appendChild(P.el);btxt();begin(f||null,!f);if(!f)return null;if(hs)anim(hs,[{opacity:0},{opacity:1}],{duration:460,easing:'ease-out'});return Promise.all([anim(bg,[{opacity:0},{opacity:1}],{duration:460,easing:'ease-out'})].concat(chrome(1)))};
-  P.leave=function(T){tipOff();C3keep=1;if(!T.c3set)return null;T.c3set(C3P);var f=T.c3box();if(!f||dead||RM||!window.C3D)return null;P.el.style.zIndex=3;lay.style.opacity=1;lay.style.zIndex=2;P.el.insertBefore(lay,P.sh);T.scr.querySelector('[data-c3]').style.backgroundSize='0 0';return new Promise(function(res){var t=setTimeout(res,900);C3D.leave(f,function(){clearTimeout(t);res()});if(hs)anim(hs,[{opacity:1},{opacity:0}],{duration:400,easing:'ease-in-out',keep:1});anim(bg,[{opacity:1},{opacity:0}],{duration:400,easing:'ease-in-out',keep:1}).then(function(){bg.style.opacity=0});Promise.all(chrome(0)).then(function(){P.top.style.opacity=tx.style.opacity=P.bar.style.opacity=0})})};
+  P.enter=function(a){var f=a.c3box&&window.C3D&&a.c3box();stage.appendChild(P.el);btxt();begin(f||null,!f);if(!f)return null;[hs,ht].forEach(function(e){anim(e,[{opacity:0},{opacity:1}],{duration:460,easing:'ease-out'})});return Promise.all([anim(bg,[{opacity:0},{opacity:1}],{duration:460,easing:'ease-out'})].concat(chrome(1)))};
+  P.leave=function(T){tipOff();C3keep=1;if(!T.c3set)return null;T.c3set(C3P);var f=T.c3box();if(!f||dead||RM||!window.C3D)return null;P.el.style.zIndex=3;lay.style.opacity=1;lay.style.zIndex=2;P.el.insertBefore(lay,P.sh);T.scr.querySelector('[data-c3]').style.backgroundSize='0 0';return new Promise(function(res){var t=setTimeout(res,900);C3D.leave(f,function(){clearTimeout(t);res()});[hs,ht].forEach(function(e){anim(e,[{opacity:1},{opacity:0}],{duration:400,easing:'ease-in-out',keep:1})});anim(bg,[{opacity:1},{opacity:0}],{duration:400,easing:'ease-in-out',keep:1}).then(function(){bg.style.opacity=0});Promise.all(chrome(0)).then(function(){P.top.style.opacity=tx.style.opacity=P.bar.style.opacity=0})})};
   /* 아래 버튼 2개는 늘 그대로 두고 쓸 수 있는지만 바뀜 */
   function look(b,k){b.style.background=k===2?'#1c2340':k?'#ffffff':'#e8e8e8';b.style.boxShadow=k===1?'inset 0 0 0 var(--ln,1px) #d9d9d9':'';b.querySelector('p').style.color=k===2?'#ffffff':k?'#1f1f1f':'#8b9096';b.setAttribute('aria-disabled',!k)}
   function btxt(){var k=C3N[i][0],x=ownCard(k),g=bg0.querySelector('p');g.textContent=x?(x.st==='사용 중'?'보유 중':x.st):C3G[k];bg0.style.background=x?'#1c2340':'#ffffff';g.style.color=x?'#ffffff':'#1c2340';look(mg,x?2:cards().length?1:0);look(btn,x?0:2)}
