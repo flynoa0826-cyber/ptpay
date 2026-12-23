@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>PTPAY</title>
+<meta name="description" content="약속과 기록을 지키는 모바일 금융 서비스. 충전, 송금, 결제, 환전을 한곳에서 이용하는 시연용 사이트입니다.">
+<meta name="theme-color" content="#fff8e1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PTPAY">
+<meta property="og:title" content="PTPAY">
+<meta property="og:description" content="약속과 기록을 지키는 모바일 금융 서비스">
+<meta property="og:url" content="https://pt-pay.vercel.app/">
+<meta property="og:image" content="https://pt-pay.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/PretendardVariable.sub.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Pretendard Variable";font-weight:45 920;font-display:swap;src:url("assets/fonts/PretendardVariable.sub.woff2") format("woff2-variations")}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;min-height:100dvh;font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#1f1f1f;background:linear-gradient(180deg,#fff8e1 0%,#ffe08a 100%) fixed;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;word-break:keep-all}
+main{max-width:760px;margin:0 auto;padding:calc(28px + env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+.logo{font-size:20px;font-weight:800;letter-spacing:-.3px;color:#1c2340}
+h1{margin-top:20px;font-size:28px;line-height:1.35;font-weight:700;letter-spacing:-.6px}
+.lead{margin-top:10px;font-size:16px;line-height:1.5;color:#575a5c}
+ul{list-style:none;margin-top:32px;display:grid;gap:14px}
+li{display:grid}a{display:grid;grid-template-columns:1fr 88px;column-gap:12px;align-items:center;padding:24px 20px 24px 24px;background:#fff;border-radius:20px;box-shadow:0 10px 28px rgba(138,97,0,.16);color:inherit;text-decoration:none;transition:transform .16s cubic-bezier(.2,.8,.2,1)}
+a:active{transform:scale(.98)}
+a:focus-visible{outline:3px solid #1c2340;outline-offset:3px}
+h2{font-size:20px;font-weight:700;letter-spacing:-.3px}
+a p{margin-top:8px;font-size:15px;line-height:1.45;color:#575a5c}
+a img{width:88px;height:88px;display:block;mix-blend-mode:multiply}
+.note{margin-top:24px;font-size:14px;line-height:1.5;color:#6b5210}
+@media (min-width:720px){h1{font-size:36px}ul{grid-template-columns:1fr 1fr;gap:20px}a{padding:28px 24px 28px 28px}}
+@media (hover:hover){a:hover{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){a{transition:none}a:hover,a:active{transform:none}}
+</style>
+</head>
+<body>
+<main>
+<p class="logo">PTPAY</p>
+<h1>어디부터 보시겠습니까?</h1>
+<p class="lead">둘러보실 화면을 선택해 주세요.</p>
+<ul>
+<li><a href="app/P-007.html" data-reset><div><h2>메인부터 보기</h2><p>가입한 회원의 화면에서 잔액, 송금, 환전을 봅니다.</p></div><img src="i/f1e3js2y.png" alt="" width="88" height="88"></a></li>
+<li><a href="app/P-002.html?join" data-reset><div><h2>가입 과정부터 보기</h2><p>약관 동의와 본인 인증을 거쳐 새 회원의 첫 화면까지 봅니다.</p></div><img src="i/f1ndr67r.png" alt="" width="88" height="88"></a></li>
+</ul>
+<p class="note">시연용 사이트입니다. 실제 거래는 이루어지지 않습니다.</p>
+</main>
+<script>
+/* 고를 때마다 처음 상태에서 시작 */
+document.querySelectorAll('[data-reset]').forEach(function(a){a.addEventListener('click',function(){try{localStorage.removeItem('ptpay.state.v2')}catch(e){}})});
+</script>
+</body>
+</html>
