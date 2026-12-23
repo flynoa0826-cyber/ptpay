@@ -11,19 +11,19 @@
 addEventListener('error',function(e){var i=e.target;if(i.tagName!=='IMG')return;var n=(+i.dataset.n||0)+1;if(n>4)return;i.dataset.n=n;setTimeout(function(){i.src=i.src.split('?')[0]+'?r='+n},250*n)},true)</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/PretendardVariable.sub.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/pc/pc.css?v=1">
+<link rel="stylesheet" href="/pc/pc.css?v=2">
 </head>
 <body>
 <header class="nav" id="nav">
   <a class="logo" href="#top"><img src="/i/logo.svg" alt=""><b>Payotter</b></a>
   <nav>
-    <a href="#pay">머니</a><a href="#cards">체크카드</a><a href="#trust">믿고 쓰는 Payotter</a><a href="#asset">내 자산</a><a href="#safe">안심 상태</a>
+    <a href="#pay">머니</a><a href="#cards">체크카드</a><a href="#trust">믿고 쓰는 Payotter</a><a href="#asset">내 자산</a><a href="#safe">안심 상태</a><a href="#prod">금융상품</a>
   </nav>
   <a class="btn s" href="/start.html">앱 체험하기</a>
 </header>
 
 <main id="top">
-<section class="act" id="a1" style="--h:620">
+<section class="act" id="a1" style="--h:680">
   <div class="stage">
     <div class="glow"></div>
     <h1><span class="a l1">약속과 기록을</span> <span class="a l2">지키는 Payotter</span></h1>
@@ -38,18 +38,19 @@ addEventListener('error',function(e){var i=e.target;if(i.tagName!=='IMG')return;
   </div>
 </section>
 
-<section class="act" id="cards" style="--h:760">
+<section class="act" id="cards" style="--h:905;--m:190">
   <div class="stage">
     <h2 class="a ct">해달 가족 체크카드 10종</h2>
     <p class="a cs">전월 실적 없이 0.5% 적립됩니다.</p>
     <div class="a ringw"><div class="ring" id="ring"></div></div>
     <div class="a cinfo"><b></b><span></span></div>
+    <div class="a dots" id="dots"></div>
   </div>
 </section>
 
 <section id="trust"></section>
 
-<section class="act" id="asset" style="--h:380">
+<section class="act" id="asset" style="--h:480;--m:100">
   <div class="stage">
     <h2 class="a at">내 돈의 흐름이 한눈에 보입니다.</h2>
     <p class="a num"><span>552,206</span>원</p>
@@ -57,13 +58,19 @@ addEventListener('error',function(e){var i=e.target;if(i.tagName!=='IMG')return;
   </div>
 </section>
 
-<section id="safe">
+<section class="act" id="safe" style="--h:250;--m:100">
+  <div class="stage">
   <div class="a sfx"><h2>생체 인증으로<br>지키고 있습니다.</h2><p>내 금융이 안전한지 홈에서 바로 확인하실 수 있습니다.</p>
     <dl><div><dt>로그인 기기</dt><dd>2대</dd></div><div><dt>하루 송금 한도</dt><dd>200만 원</dd></div></dl></div>
   <img class="a bio" src="/pc/i/bio.webp" alt="지문과 얼굴로 인증하는 휴대폰">
+  </div>
 </section>
 
-<section class="act" id="fin" style="--h:230">
+<section class="act" id="prod" style="--h:550;--m:100">
+  <div class="stage"><div class="pcoins"></div><div class="plist"></div></div>
+</section>
+
+<section class="act" id="fin" style="--h:240;--m:100">
   <div class="stage">
     <h2 class="a ft">지금 Payotter를<br>시작해 보세요.</h2>
     <div class="a fb"><a class="btn" href="/start.html">앱 체험하기</a></div>
@@ -78,6 +85,6 @@ addEventListener('error',function(e){var i=e.target;if(i.tagName!=='IMG')return;
   <p>(00000) 서울특별시 ○○구 ○○로 00 ㈜페이오터<br>고객센터 1588-0000 (평일 09:00 ~ 18:00) · 팩스 02-000-0000<br>금리와 우대율은 고시 시점에 따라 달라질 수 있습니다.<br>© 2026 PAYOTTER. ALL RIGHTS RESERVED.</p></div>
   <p class="lk"><b>개인정보 처리방침</b><span>이용약관</span><span>전자금융거래 약관</span><span>고객센터</span></p>
 </footer>
-<script src="/pc/pc.js?v=1"></script>
+<script src="/pc/pc.js?v=2"></script>
 </body>
 </html>
