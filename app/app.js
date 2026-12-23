@@ -275,9 +275,6 @@ function liveDate(P){
     if(t==='2026년 12월 21일 월요일')setText(p,dayText()+' '+WK[T.getDay()]+'요일');
     else if(/2026\.12\.21 14:32/.test(t))setText(p,t.replace('2026.12.21 14:32',fxAt()));
     else if(gap>0&&(m=/^(.* · )D-(\d+)$/.exec(t))){var n2=+m[2]-gap;setText(p,m[1]+(n2>0?'D-'+n2:n2===0?'D-DAY':'종료'))}
-    else if(gap>0&&P.id==='P-007'&&!S.nw&&(t==='2026년 12월 납입 21일째'||t==='31일 중 21일'||/ · 21회 \/ 365회$/.test(t)||t==='105,000'||t==='105,000원')){var dn=Math.min(31,21+gap),sv=prod('sav')||PR0.sav;
-      if(/일째$/.test(t)){setText(p,'2026년 12월 납입 '+dn+'일째');var pb=p.parentNode.parentNode.children[0].children[0];if(pb)pb.style.width=(288*dn/31)+'px'}
-      else if(/^31일/.test(t))setText(p,'31일 중 '+dn+'일');else if(/회$/.test(t))setText(p,t.replace('21회',sv.n+'회'));else if(/원$/.test(t))setAt(p,fmt(sv.sum)+'원',true);else setText(p,fmt(sv.sum))}
     else if(gap>0&&(m=/^D-(\d+)$/.exec(t))){var n=+m[1]-gap;setText(p,n>0?'D-'+n:n===0?'D-DAY':'종료');p.style.whiteSpace='pre'}
     else if(t==='오늘'&&/^P-(007|097)$/.test(P.id)){var row=p.parentNode.parentNode,me=p.parentNode,k=[].indexOf.call(row.children,me);if(row.children.length!==7)return;
       [].forEach.call(row.children,function(c,i){var q=c.querySelector('p');if(!q||i===k)return;setText(q,WK[(T.getDay()+i-k+70)%7]);q.style.left=((px(c,'width')-mw(q))/2)+'px'})}
@@ -1836,26 +1833,37 @@ SCR['P-186']=function(P){
 };
 /* 가입 완료: 이전 기록을 지우고 가입 축하금으로 시작 */
 SCR['P-085']=function(){S=fresh();S.bal=1000;S.nw=1;S.joined=nowStr();Q=null;Object.keys(roots).forEach(function(k){var R=roots[k];delete roots[k];if(stack.indexOf(R)<0&&R.el.parentNode){stopTimers(R);R.el.remove()}});bump()};
-/* 총 자산 = 보유 머니 + 외화 316,500 + 적금 105,000 + 포인트 23,800 */
+/* 총 자산 = 보유 머니 + 외화 316,500 + 적금 105,000 + 포인트 23,800. 메인과 내 자산 화면(P-171)이 같은 해달 장면을 씀 */
 function assetView(P){
-  if(!/^P-(007|171)$/.test(P.id))return;var sv=prod('sav'),pt0=ptSum(),A=[S.bal,fxSum(),sv?sv.sum:0,pt0],T=A.reduce(function(a,b){return a+b},0),d=T-(S.nw?0:531500);
-  if(!P._as){P._as={tot:[],pct:[],bar:null,dif:null};$$('p',P.scr).forEach(function(p){var t=txt(p),i=['22.4%','55.2%','18.3%','4.1%'].indexOf(t);if(/^573,800원?$/.test(t))P._as.tot.push([p,/원$/.test(t)]);else if(i>=0)P._as.pct[i]=p;else if(t==='42,300원 증가')P._as.dif=p});
-    $$('div',P.scr).forEach(function(g){if(!P._as.bar&&g.children.length===4&&/ffc533|255, 197, 51/i.test(g.children[0].style.background)&&px(g,'height')>=8&&px(g,'height')<=12&&px(g,'width')>=280&&[].every.call(g.children,function(c){return c.tagName==='DIV'&&!c.children.length&&px(c,'height')===px(g,'height')}))P._as.bar=g})}
-  P._as.tot.forEach(function(x){if(x[1])setAt(x[0],fmt(T)+'원',true);else setText(x[0],fmt(T))});
-  P._as.pct.forEach(function(p,i){if(p)p.textContent=(A[i]/T*100).toFixed(1)+'%'});
-  $$('p',P.scr).forEach(function(p){var t=p._fx||(/^316,500원$/.test(txt(p))?1:/^USD 120\.00 · JPY 15,000$/.test(txt(p))?2:0);if(!t)return;p._fx=t;if(t===1)setAt(p,fmt(A[1])+'원',true);else setText(p,'USD '+fxNum('USD',fxHave('USD'))+' · JPY '+fxNum('JPY',fxHave('JPY')))});
-  if(P._bl)setAt(P._bl,fmt(S.bal)+'원',true);
-  if(P.id==='P-171'){if(!P._sv){P._sv=[findP(P.scr,/^105,000원$/),findP(P.scr,/^매일모아 적금 · /),findP(P.scr,/^23,800원$/),findP(P.scr,/^23,800P/)]}setAt(P._sv[0],fmt(A[2])+'원',true);if(P._sv[1])P._sv[1].textContent=sv?'매일모아 적금 · 연 '+sv.rate.toFixed(1)+'%':'가입한 적금이 없습니다.';setAt(P._sv[2],fmt(pt0)+'원',true);if(P._sv[3])P._sv[3].textContent=fmt(pt0)+'P · 전환 가능'}
-  if(P._as.dif)setText(P._as.dif,fmt(Math.abs(d))+'원 '+(d>=0?'증가':'감소'));
-  /* 메인(해달 장면): 금액이 길어지면 글자를 줄여 해달과 겹치지 않게, 줄 금액은 오른쪽 끝에 맞춤 */
-  if(P.id==='P-007'){
-    var rw=function(i){var r=P.scr.querySelector('[data-as="'+i+'"]');return r?$$('p',r):[]};
-    A.forEach(function(v,i){var q=rw(i)[2];if(q){setText(q,fmt(v)+'원');q.style.left='154px';q.style.width='150px';q.nextElementSibling.style.left='312px'}});
-    if(!S.nw){setText(rw(1)[1],fxNum('USD',fxHave('USD'))+'달러 · '+fxNum('JPY',fxHave('JPY'))+'엔');setText(rw(2)[1],sv?'매일모아 적금 · 연 '+sv.rate.toFixed(1)+'%':'가입한 적금이 없습니다.');setText(rw(3)[1],fmt(pt0)+'P')}
-    var tl=findP(P.scr,/^총 자산$/),tb=tl&&tl.nextElementSibling;if(tb&&tb.children.length===2){var tn=tb.children[0],tw=tb.children[1],big=T>=1e6;setText(tn,fmt(T));tn.style.fontSize=(big?32:38)+'px';tn.style.top=(big?4:0)+'px';tw.style.fontSize=(big?18:21)+'px';tw.style.top=(big?16:14)+'px';tw.style.left=(mw(tn)+3)+'px'}
-    var df=P.scr.querySelector('[data-dif]');if(df)df.innerHTML=d?'지난달보다 <b style="position:static;display:inline;font-weight:700;color:#231800">'+(Math.abs(d)<1e6?fmt(Math.abs(d))+'원':fmt(Math.floor(Math.abs(d)/1e4))+'만 원')+'</b> '+(d>0?'늘었습니다':'줄었습니다'):'지난달과 같습니다';
-  }
-  if(P._as.bar){var W0=px(P._as.bar,'width')-6,x=0;[].forEach.call(P._as.bar.children,function(c,i){var w=Math.max(4,W0*A[i]/T);c.style.left=x+'px';c.style.width=w+'px';x+=w+2})}
+  if(!/^P-(007|171)$/.test(P.id))return;var full=P.id==='P-171',sv=prod('sav'),A=[S.bal,fxSum(),sv?sv.sum:0,ptSum()],T=A.reduce(function(a,b){return a+b},0),B0=S.nw?[0,0]:[487200,531500],d=T-B0[1];
+  var rw=function(i){var r=P.scr.querySelector('[data-as="'+i+'"]');return r?$$('p',r):[]};
+  A.forEach(function(v,i){var q=rw(i)[2];if(!q)return;setText(q,fmt(v)+'원');q.style.left='154px';q.style.width='150px';q.nextElementSibling.style.left='312px';if(rw(i)[3])setText(rw(i)[3],(v?(v/T*100).toFixed(1):'0')+'%')});
+  setText(rw(1)[1],!A[1]?'보유한 외화가 없습니다.':S.nw?'보유 중인 외화':full?'USD · JPY 2개 통화':fxNum('USD',fxHave('USD'))+'달러 · '+fxNum('JPY',fxHave('JPY'))+'엔');
+  setText(rw(2)[1],sv?'매일모아 적금 · 연 '+sv.rate.toFixed(1)+'%':'가입한 적금이 없습니다.');setText(rw(3)[1],A[3]||!S.nw?fmt(A[3])+'P'+(full?' · 전환 가능':''):'연결한 포인트가 없습니다.');
+  /* 금액이 길어지면 글자를 줄여 해달과 겹치지 않게 */
+  var tl=findP(P.scr,/^총 자산$/),tb=tl&&tl.nextElementSibling;if(tb&&tb.children.length===2){var tn=tb.children[0],tw=tb.children[1],big=T>=1e6;setText(tn,fmt(T));tn.style.fontSize=(big?32:38)+'px';tn.style.top=(big?4:0)+'px';tw.style.fontSize=(big?18:21)+'px';tw.style.top=(big?16:14)+'px';tw.style.left=(mw(tn)+3)+'px'}
+  var df=P.scr.querySelector('[data-dif]');if(df)df.innerHTML=d?'지난달보다 <b style="position:static;display:inline;font-weight:700;color:#231800">'+(Math.abs(d)<1e6?fmt(Math.abs(d))+'원':fmt(Math.floor(Math.abs(d)/1e4))+'만 원')+'</b> '+(d>0?'늘었습니다':'줄었습니다'):'지난달과 같습니다';
+  /* 최근 3개월 막대: 가장 큰 달을 끝까지 */
+  var M=B0.concat(T),mx=Math.max.apply(null,M)||1;$$('[data-tr]',P.scr).forEach(function(r,i){setText($$('p',r)[1],fmt(M[i])+'원');r.querySelector(':scope>div>div').style.width=Math.max(3,136*M[i]/mx)+'px'});
+  if(!full)savSec(P,sv);
+}
+/* 메인 적금 구역: 가입 중이면 납입 현황, 없으면 가입 안내. 높이가 달라지는 만큼 아래 구역을 옮김 */
+function savPlan(x){var s=x.sum+x.d*(365-x.n);return fmt(Math.round((s+s*x.rate/100*.5014)/100)*100)+'원'}
+function savSec(P,x){
+  var a=P.scr.querySelector('[data-sav="on"]'),b=P.scr.querySelector('[data-sav="off"]');if(!a||!b)return;
+  var was=a.style.display!=='none',dh=(px(a,'height')-px(b,'height'))*((x?1:0)-(was?1:0)),y=px(a,'top');
+  if(dh){a.style.display=x?'':'none';b.style.display=x?'none':'';[].forEach.call(P.scr.children,function(e){if(e!==a&&e!==b&&px(e,'top')>y)e.style.top=(px(e,'top')+dh)+'px'});P.scr.style.height=(px(P.scr,'height')+dh)+'px'}
+  if(!x)return;
+  var t=today0(),y4=t.getFullYear(),m=t.getMonth(),last=new Date(y4,m+1,0).getDate(),dn=Math.min(x.n,t.getDate()),q=$$('p',a),bar=null;
+  $$('div',a).forEach(function(e){if(!bar&&!e.children.length&&px(e,'height')===8)bar=e});if(bar){bar._w=Math.max(8,288*dn/last);if(bar.style.width!=='0px')bar.style.width=bar._w+'px'}/* 0px이면 gauges()가 차오르게 할 차례 */
+  q.forEach(function(p){var s=txt(p);
+    if(/^연 [\d.]+%$/.test(s))setText(p,'연 '+x.rate.toFixed(1)+'%');
+    else if(/^만기 \d{4}/.test(s))setText(p,'만기 '+x.end+' · '+x.n+'회 / 365회');
+    else if(/^[\d,]+$/.test(s)){if(s!==fmt(x.sum))numL(p,fmt(x.sum))}
+    else if(/일째$/.test(s))setText(p,y4+'년 '+(m+1)+'월 납입 '+dn+'일째');
+    else if(/일 중 \d+일$/.test(s)){p.style.left='188px';p.style.width='100px';p.style.textAlign='right';setText(p,last+'일 중 '+dn+'일')}
+    else if(/^내일 납입 예정/.test(s))setText(p,'내일 납입 예정 '+fmt(x.d)+'원');
+    else if(px(p,'width')===272)setText(p,savPlan(x))});
 }
 /* ───── 동의 줄: 체크 원은 동의만, 글자·화살표는 약관 화면으로 ───── */
 var CKON='url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22"><rect width="22" height="22" rx="11" fill="#ffb800"/><path d="M6.6 11.3l3 3 5.8-6" fill="none" stroke="#1c2340" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>')+'") center/100% 100% no-repeat';
@@ -2240,7 +2248,7 @@ SCR['P-120']=function(P){
 };
 SCR['P-121']=function(P){
   var x=prod('sav');settle(P);if(!x)return;
-  var plan=function(){var s=x.sum+x.d*(365-x.n);return fmt(Math.round((s+s*x.rate/100*.5014)/100)*100)+'원 (세전)'};
+  var plan=function(){return savPlan(x)+' (세전)'};
   if(!x.seed||x.d!==5000)say(P,/원 \(세전\)$/,plan(),true);
   if(x.seed&&x.n>21){
     /* 예시 적금도 오늘 날짜까지 납입한 것으로 표시 */
@@ -2645,13 +2653,6 @@ more('P-127',function(P){
     var r=row.cloneNode(true);r.style.top=(k++*pitch)+'px';B.appendChild(r);B.style.height=(k*pitch)+'px';G.style.height=(h0+k*pitch)+'px';var q=$$('p',r),ic=$$('i,div',r).filter(function(x){return bgUrl(x)})[0];q[0].textContent=e.n;q[1].textContent=e.at.slice(-5);amtBox(q[2],'+'+fmt(e.amt));if(ic){ic.style.borderRadius='14px';ic.style.background=icBg(e.n==='출석 적립'?'fop52xi':e.n==='가입 축하 머니'?'f9yo9p5':'fa1gr38',32);ic.style.backgroundBlendMode='multiply'}});
   y+=px(G,'height');grow(par,y+24-px(par,'height'));numL(findP(P.scr,/^6,330$/),fmt(L.reduce(function(s,e){return s+e.amt},0)));
 });
-more('P-171',function(P){var p=findP(P.scr,/^128,500원$/);if(!p)return;if(!P.tp)tokenize(P);P.tp=P.tp.filter(function(o){return o.p!==p});P._bl=p});
-/* 내 자산: 지난달까지는 자산이 없었던 것으로 */
-more('P-171',function(P){
-  if(!S.nw)return;settle(P);[/^487,200원$/,/^531,500원$/].forEach(function(re){var v=findP(P.scr,re);if(!v)return;var y=absTop(v,P.scr);setAt(v,'0원',true);$$('div',P.scr).forEach(function(b){if(!b.children.length&&px(b,'height')>=6&&px(b,'height')<=14&&px(b,'width')>10&&b.style.background&&Math.abs(absTop(b,P.scr)-y)<8)b.style.width='2px'})});
-  say(P,/^USD · JPY 2개 통화$/,fxSum()?'보유 중인 외화':'보유한 외화가 없습니다.');
-  setTimeout(function(){var p=findP(P.scr,/P · 전환 가능$/);if(p&&!ptSum())p.textContent='연결한 포인트가 없습니다.'},60);
-});
 /* 알림: 가입한 시각 */
 more('P-008',function(P){if(!S.nw||!S.joined)return;var a=S.joined.slice(5);[[/^혜택 · 12\.21 19:02$/,'혜택 · '],[/^계좌 · 12\.21 19:01$/,'계좌 · ']].forEach(function(x){var p=findP(P.scr,x[0]);if(p)p.textContent=x[1]+a})});
 /* 혜택 홈 */
@@ -2712,12 +2713,14 @@ more('P-007',function(P){
     ask:function(){if(!b)h.parentNode.insertBefore(b=c3ask('left:322px;top:136px;width:30px;height:30px;border-radius:15px;box-shadow:0 2px 8px rgba(110,78,0,.22)'),h.nextSibling)}};
   /* 카드별 혜택 4칸: 위에 나온 카드는 빼고 보여 줌 */
   function tiles(){var a=['family','dad','moon','kal','mom'].filter(function(k){return k!==C3P});$$('[data-c3m]',P.scr).forEach(function(e,i){var c=c3of(a[i]),q=$$('p',e);e.setAttribute('aria-label',c[1]+' '+C3M[c[0]]);if(e.getAttribute('data-c3m')===c[0])return;e.setAttribute('data-c3m',c[0]);q[0].textContent=c[1];q[1].textContent=C3M[c[0]];e.style.background='linear-gradient(160deg,#'+c[3]+' 0%,#'+c[4]+' 100%)';e.querySelector('i').style.backgroundImage='url(../i/c3/'+c[0]+'.webp)'})}
+  /* 휴대폰 주소창·상태 표시줄 색도 위쪽 배경과 맞춤 */
+  function tint(v){var m=D.querySelector('meta[name="theme-color"]');if(m)m.content=v}
   /* 카드 전용 화면에서 보던 카드로 바꿔 둠 */
-  P.c3set=function(k){h.setAttribute('data-c3card',k);h.style.background='url(../i/c3/p-'+k+'.webp) -12px -12px/184px 184px no-repeat';h.setAttribute('aria-label',c3of(k)[1]+'. 누르면 크게 보기')};
+  P.c3set=function(k){var c=c3of(k);h.setAttribute('data-c3card',k);/* 위쪽 배경: 카드 전용 화면과 같은 그 카드의 색 */h.parentNode.style.background='linear-gradient(180deg,#'+c[3]+' 0%,#'+c[4]+' 100%)';tint('#'+c[3]);h.style.background='url(../i/c3/p-'+k+'.webp) -12px -12px/184px 184px no-repeat';h.setAttribute('aria-label',c3of(k)[1]+'. 누르면 크게 보기')};
   P.c3box=function(){var r=h.getBoundingClientRect(),w=r.width/156;return r.top>-40*w?{left:r.left-12*w,top:r.top-12*w,width:184*w,height:184*w}:null};
   var s0=P.onShow,h0=P.onHide;
   P.onShow=function(){on=1;s0&&s0();var k=C3keep&&C3P;C3keep=0;P.c3set(o.pick=k||c3pick());tiles();o.calm=!!k;c3load(function(){on&&C3D.on(h,o)})};
-  P.onHide=function(){on=0;window.C3D&&C3D.off(h);h0&&h0()};
+  P.onHide=function(){on=0;tint('#fff8e1');window.C3D&&C3D.off(h);h0&&h0()};
 });
 SCR['P-187']=function(P){
   var S0=P.scr,h=S0.querySelector('.c3'),tx=S0.querySelector('[data-c3t]'),q=$$('p',tx),nm=q[0],ds=q[1],dt=tx.querySelector('[data-c3d]'),btn=$$('[data-c3b]',P.el)[0],bt=btn.querySelector('p'),i=0,live=0,side=0,dead=0,img=null,ask=0,first=1,sh=tx.querySelector('[data-c3s]');
@@ -2774,17 +2777,13 @@ SCR['P-187']=function(P){
 more('P-007',function(P){
   if(!S.nw)return;var F=function(re,m){return findP(P.scr,re,m)};
   tok(P,numAfter(P,/^이번 달 사용 금액$/),'{used}');
-  var asRow=function(i){var r=P.scr.querySelector('[data-as="'+i+'"]');return r&&$$('p',r)[1]},fxS=null,svS=null,ptS=null;
-  fxS=asRow(1);svS=asRow(2);ptS=asRow(3);
   var spend=F(/^결제하시면 분류별로 모아 보여드립니다\.$/);
   var cards=['알림 설정','출석체크','경조사 일정','포인트 연결','자동충전 설정','처음 이용 방법'].map(function(n){var r=null;$$('[data-go]',P.scr).forEach(function(e){if(!r&&px(e,'width')===144&&px(e,'height')===164&&txt($$('p',e)[0])===n)r=e});return r}),wrap=cards[0].parentNode,cnt=$$('p',F(/^오늘 확인할 일$/).parentNode)[1],none=null,L0=px(cards[0],'left');
   var rec=null;$$('[data-go]',P.scr).forEach(function(e){if(px(e,'height')===68&&/^가입 축하 머니/.test(txt(e)))rec=e});var rbox=rec.parentNode,rows=[];if(S.joined)$$('p',rec)[1].textContent='혜택 · '+S.joined.slice(5);
-  var svB=up(F(/^보유 머니에서 매일 자동 이체$/),280).querySelector('[data-go]'),mt=F(/^첫 약속을 만들어 보세요$/),mc=up(mt,328),mb=$$('p',mc).filter(function(p){return txt(p)==='약속 만들기'})[0],ms=F(/^시간과 장소만 정하면 됩니다$/);
+  var mt=F(/^첫 약속을 만들어 보세요$/),mc=up(mt,328),mb=$$('p',mc).filter(function(p){return txt(p)==='약속 만들기'})[0],ms=F(/^시간과 장소만 정하면 됩니다$/);
   var fc=F(/^공개 장부 모금$/),fb=up(fc,158,140),cc=F(/^경조사 보낸 돈$/),ce=up(cc,158,140),key='';
   var s0=P.onShow;P.onShow=function(){
     hydrate(P);s0&&s0();var k=REV+'|'+dayKey();if(k===key)return;key=k;
-    var A=[S.bal,fxSum(),savSum(),ptSum()];
-    if(fxS)fxS.textContent=A[1]?'보유 중인 외화':'보유한 외화가 없습니다.';if(svS)svS.textContent=prod('sav')?'매일모아 적금':'가입한 적금이 없습니다.';
     var at=S.att===dayKey();
     if(spend&&usedN())spend.textContent='2026년 12월에 '+payLog().length+'건 결제하셨습니다.';
     var on=[!S.gn,!at,!S.gc,!ptSum(),!S.auto,!S.gd],n=0;cards.forEach(function(c,i){c.style.display=on[i]?'':'none';if(on[i])c.style.left=(L0+n++*154)+'px'});var cr=cards[0].closest('.car');if(cr&&cr._go)cr._go(0);cnt.textContent=''+n;
@@ -2792,7 +2791,6 @@ more('P-007',function(P){
     rows.forEach(function(r){r.remove()});rows=[];var L=(S.log||[]).slice(0,4);
     L.forEach(function(e,i){var r=rec.cloneNode(true),q=$$('p',r),z=txInfo(e),ic=$$('i,div',r).filter(function(b){return bgUrl(b)})[0];q[0].textContent=z.title;q[1].textContent=z.sub.replace(/\d\d:\d\d$/,e.at.slice(5));ic.style.background=icBg(z.ic,26);ic.style.backgroundBlendMode='multiply';r.style.top=(i*68)+'px';rbox.appendChild(r);q[3].textContent=z.unit;amtBox(q[2],(z.s>0?'+':'-')+fmt(e.amt));one(q[0],180);goTo(r,'P-069');rows.push(r)});
     rec.style.top=(L.length*68)+'px';grow(rbox,(L.length+1)*68-px(rbox,'height'));
-    if(prod('sav')){var bp=svB.querySelector('p');bp.textContent='내 적금';goTo(svB,'P-121')}
     var M=meets();if(M.length){mt.textContent='진행 중인 약속이 '+M.length+'건 있습니다';ms.textContent=M[0].n;one(ms,150);mb.textContent='약속 보기';goTo(mc,'P-037')}
     var fs=(S.funds||[]).reduce(function(s,f){return s+f.sum},0),cs=(S.cele||[]).reduce(function(s,e){return s+(e.o?e.amt:0)},0);
     [[fb,fs],[ce,cs]].forEach(function(z){var p=$$('p',z[0]).filter(function(q){return /^[\d,]+$/.test(txt(q))})[0];if(p)numL(p,fmt(z[1]))});
