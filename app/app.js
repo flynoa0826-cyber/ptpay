@@ -2658,13 +2658,12 @@ more('P-170',function(P){
   P.onShow=function(){hydrate(P);var L=payLog(),n=L.length;setAt(c,'총 '+n+'건',true);if(!n)return;h.textContent='GS25 역삼점에서 '+n+'건 결제하셨습니다.';if(row)row.remove();[].forEach.call(bx.children,function(k){k.style.display='none'});
     row=mk('left:0;top:0;width:328px;height:80px');row.innerHTML='<div style="left:0;top:8px;width:44px;height:44px;border-radius:14px;background:'+icBg('f1goitvm',32)+';background-blend-mode:multiply"></div><p style="left:56px;top:12px;font-size:16px;font-weight:600;line-height:1;letter-spacing:-.16px;color:#1f1f1f">식비</p><p style="left:56px;top:36px;font-size:12px;font-weight:500;line-height:1;color:#696969">'+n+'건 · 100%</p><p style="left:128px;top:20px;width:200px;text-align:right;font-size:16px;font-weight:700;line-height:1;letter-spacing:-.16px;color:#1f1f1f">'+fmt(usedN())+'원</p><div style="left:0;top:66px;width:328px;height:8px;border-radius:4px;background:#1c2340"></div>';bx.appendChild(row)};
 });
-/* 홈: 연결 계좌 잔액, 선물 도착, 예약 송금 날짜, 안심 상태 */
+/* 홈: 선물 도착, 예약 송금 날짜, 안심 상태 */
 more('P-007',function(P){
-  var rs=findP(P.scr,/^12\/25\(금\) · 30,000원$/),bio=numAfter(P,/^생체 인증$/),bs=findP(P.scr,/^생체 인증으로 보호하고 있습니다\.$/),acc=P.scr.querySelector('[data-acc] p');
+  var rs=findP(P.scr,/^12\/25\(금\) · 30,000원$/),bio=numAfter(P,/^생체 인증$/),bs=findP(P.scr,/^생체 인증으로 보호하고 있습니다\.$/);
   if(rs&&today0()>new Date(2026,11,25))rs.textContent='1/25(월) · 30,000원';
   var L=S.nw?[]:$$('[data-go]',P.scr).filter(function(e){return px(e,'width')===144&&px(e,'height')===164}),L0=L.length?px(L[0],'left'):0,cnt=L.length&&$$('p',findP(P.scr,/^오늘 확인할 일$/).parentNode)[1];
   var s0=P.onShow;P.onShow=function(){
-    if(acc){var b0=banks()[0];acc.textContent=b0.n+' '+b0.l}
     var n=0;L.forEach(function(e){var id=e.getAttribute('data-go'),on=id==='P-124'?!(S.gift&&S.gift['이서연']):id==='P-066'?S.att!==dayKey():true;e.style.display=on?'':'none';if(on)e.style.left=(L0+n++*154)+'px'});if(cnt)cnt.textContent=''+n;
     var off=S.sw&&S.sw['P-076:생체 인증 사용']===0;if(bio)bio.textContent=off?'사용 안 함':'사용 중';if(bs)bs.textContent=off?'생체 인증을 켜면 더 안전합니다.':'생체 인증으로 보호하고 있습니다.';
     s0&&s0();
@@ -2698,7 +2697,7 @@ more('P-007',function(P){
   var h=P.scr.querySelector('[data-c3]'),on=0,b=0;if(!h)return;
   h._act=function(){if(!window.C3D||C3D.act())go(h.getAttribute('data-c3'))};
   var o={side:function(n,f){h.setAttribute('aria-label',n+' '+(f?'뒷면':'앞면')+'. 누르면 크게 보기. 좌우 방향키로 뒤집기')},say:say2,ready:function(){h.style.backgroundSize='0 0'},dead:function(){h.style.backgroundSize='184px 184px'},
-    ask:function(){if(!b)h.parentNode.insertBefore(b=c3ask('left:322px;top:92px;width:30px;height:30px;border-radius:15px;box-shadow:0 2px 8px rgba(110,78,0,.22)'),h.nextSibling)}};
+    ask:function(){if(!b)h.parentNode.insertBefore(b=c3ask('left:322px;top:136px;width:30px;height:30px;border-radius:15px;box-shadow:0 2px 8px rgba(110,78,0,.22)'),h.nextSibling)}};
   /* 카드 전용 화면에서 보던 카드로 바꿔 둠 */
   P.c3set=function(k){h.setAttribute('data-c3card',k);h.style.background='url(../i/c3/p-'+k+'.webp) -12px -12px/184px 184px no-repeat';h.setAttribute('aria-label',c3of(k)[1]+'. 누르면 크게 보기')};
   P.c3box=function(){var r=h.getBoundingClientRect(),w=r.width/156;return r.top>-40*w?{left:r.left-12*w,top:r.top-12*w,width:184*w,height:184*w}:null};
