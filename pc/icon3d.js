@@ -3,13 +3,13 @@
 var PH=window.Phone3D,I3=window.Icon3D={ok:false,ver:0,has:function(){return false},draw:function(){},flush:function(){},load:function(){return Promise.resolve()}};if(!PH.ok||!window.DecompressionStream)return;
 var gl=PH.gl,cv=PH.cv,MD={};
 /* 재질 순서: 초록 남색 크림 노랑 금속금 살구 빛남 연두 흰색 분홍 유리 빨강 */
-var PAL=['1d9a7b','213f74','f6ead7','fbc02a','ffc21f','fbb684','ffd23a','22b35e','ffffff','f79bb8','131a3a','ee5a49'];
+var PAL=['1d9a7b','213f74','f6ead7','fbc02a','ffc21f','fbb684','ffd23a','22b35e','ffffff','f79bb8','131a3a','ee5a49','ffdcc8'];
 var lin=function(h){return[0,2,4].map(function(i){return Math.pow(parseInt(h.substr(i,2),16)/255,2.2)})};
 var DEF=[].concat.apply([],PAL.map(lin));
 /* 카드 장식: 배경색 하나로 맞추고 재질마다 밝기만 아주 조금 다르게 */
 var TV=[.97,.9,1.05,1,1.02,1,1.05,.98,1.07,1,.88,.96];
 I3.tone=function(rgb){var c=rgb.map(function(v){return Math.pow(v/255,2.2)}),o=[];TV.forEach(function(k){c.forEach(function(v){o.push(Math.min(1,v*k))})});return o};
-var vs='#version 300 es\nlayout(location=0) in vec3 p;layout(location=1) in vec2 m;layout(location=2) in vec3 n;uniform mat3 R;uniform vec2 C;uniform float K,D;uniform vec2 F;uniform vec3 PL[12];out vec3 P,N,B;out float A;flat out int M;void main(){M=int(m.x+.5);A=m.y/255.;B=PL[M];vec3 w=R*p*K;P=w;N=R*n;gl_Position=vec4(w.x*2./C.x+F.x*(1.-w.z/D),w.y*2./C.y+F.y*(1.-w.z/D),-w.z/(D*1.5),1.-w.z/D);}';
+var vs='#version 300 es\nlayout(location=0) in vec3 p;layout(location=1) in vec2 m;layout(location=2) in vec3 n;uniform mat3 R;uniform vec2 C;uniform float K,D;uniform vec2 F;uniform vec3 PL[13];out vec3 P,N,B;out float A;flat out int M;void main(){M=int(m.x+.5);A=m.y/255.;B=PL[M];vec3 w=R*p*K;P=w;N=R*n;gl_Position=vec4(w.x*2./C.x+F.x*(1.-w.z/D),w.y*2./C.y+F.y*(1.-w.z/D),-w.z/(D*1.5),1.-w.z/D);}';
 var fs='#version 300 es\nprecision highp float;in vec3 P,N,B;in float A;flat in int M;uniform float D,TN;out vec4 o;\n'+
 'float box(vec3 r,vec3 d,vec2 h,float b){d=normalize(d);vec3 x=normalize(cross(vec3(0,1,0),d)),y=cross(d,x);float t=dot(r,d);if(t<=.02)return 0.;vec2 q=abs(vec2(dot(r,x),dot(r,y))/t);vec2 s=smoothstep(h+b,max(h-b,0.),q);return s.x*s.y;}\n'+
 'float env(vec3 r,float b){return .16+.34*smoothstep(-.6,.9,r.y)+1.5*box(r,vec3(-.6,.75,.75),vec2(.38,.5),b)+.8*box(r,vec3(.95,.15,.35),vec2(.22,.9),b);}\n'+
