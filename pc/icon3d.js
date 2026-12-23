@@ -1,15 +1,15 @@
 /* 실시간 3D 아이콘·장식. phone.js와 같은 WebGL을 함께 씁니다. 모델은 pc/i/m-*.bin (블렌더로 제작, gzip) */
 (function(){
-var PH=window.Phone3D,I3=window.Icon3D={ok:false,ver:0,has:function(){return false},draw:function(){},flush:function(){},load:function(){return Promise.resolve()}};if(!PH.ok||!window.DecompressionStream)return;
+var PH=window.Phone3D,I3=window.Icon3D={ok:false,ver:0,has:function(){return false},draw:function(){},flush:function(){},load:function(){return Promise.resolve()}};if(!PH||!PH.ok||!window.DecompressionStream)return;
 var gl=PH.gl,cv=PH.cv,MD={};
 /* 재질 순서: 초록 남색 크림 노랑 금속금 살구 빛남 연두 흰색 분홍 유리 빨강 */
-var PAL=['1d9a7b','213f74','f6ead7','fbc02a','ffc21f','fbb684','ffd23a','22b35e','ffffff','f79bb8','131a3a','ee5a49','ffdcc8'];
+var PAL=['1d9a7b','213f74','f6ead7','fbc02a','ffc21f','fbb684','ffd23a','22b35e','ffffff','f79bb8','131a3a','ee5a49','ffdcc8','a2602f'];
 var lin=function(h){return[0,2,4].map(function(i){return Math.pow(parseInt(h.substr(i,2),16)/255,2.2)})};
 var DEF=[].concat.apply([],PAL.map(lin));
 /* 카드 장식: 배경색 하나로 맞추고 재질마다 밝기만 아주 조금 다르게 */
 var TV=[.97,.9,1.05,1,1.02,1,1.05,.98,1.07,1,.88,.96];
 I3.tone=function(rgb){var c=rgb.map(function(v){return Math.pow(v/255,2.2)}),o=[];TV.forEach(function(k){c.forEach(function(v){o.push(Math.min(1,v*k))})});return o};
-var vs='#version 300 es\nlayout(location=0) in vec3 p;layout(location=1) in vec2 m;layout(location=2) in vec3 n;uniform mat3 R;uniform vec2 C;uniform float K,D;uniform vec2 F;uniform vec3 T;uniform vec3 PL[13];out vec3 P,N,B,L;out float A;flat out int M;void main(){M=int(m.x+.5);A=m.y/255.;B=PL[M];vec3 w=R*p*K+T;L=p;P=w;N=R*n;gl_Position=vec4(w.x*2./C.x+F.x*(1.-w.z/D),w.y*2./C.y+F.y*(1.-w.z/D),-w.z/(D*1.5),1.-w.z/D);}';
+var vs='#version 300 es\nlayout(location=0) in vec3 p;layout(location=1) in vec2 m;layout(location=2) in vec3 n;uniform mat3 R;uniform vec2 C;uniform float K,D;uniform vec2 F;uniform vec3 T;uniform vec3 PL[14];out vec3 P,N,B,L;out float A;flat out int M;void main(){M=int(m.x+.5);A=m.y/255.;B=PL[M];vec3 w=R*p*K+T;L=p;P=w;N=R*n;gl_Position=vec4(w.x*2./C.x+F.x*(1.-w.z/D),w.y*2./C.y+F.y*(1.-w.z/D),-w.z/(D*1.5),1.-w.z/D);}';
 var fs='#version 300 es\nprecision highp float;in vec3 P,N,B,L;in float A;flat in int M;uniform float D,TN;out vec4 o;\n'+
 'float box(vec3 r,vec3 d,vec2 h,float b){d=normalize(d);vec3 x=normalize(cross(vec3(0,1,0),d)),y=cross(d,x);float t=dot(r,d);if(t<=.02)return 0.;vec2 q=abs(vec2(dot(r,x),dot(r,y))/t);vec2 s=smoothstep(h+b,max(h-b,0.),q);return s.x*s.y;}\n'+
 'float env(vec3 r,float b){return .16+.34*smoothstep(-.6,.9,r.y)+1.5*box(r,vec3(-.6,.75,.75),vec2(.38,.5),b)+.8*box(r,vec3(.95,.15,.35),vec2(.22,.9),b);}\n'+
@@ -17,7 +17,7 @@ var fs='#version 300 es\nprecision highp float;in vec3 P,N,B,L;in float A;flat i
 'float ao=mix(.32,1.,A);float k=dot(n,normalize(vec3(-.42,.72,.62)));float key=smoothstep(-.35,1.,k);float up=.5+.5*n.y;vec3 c;\n'+
 /* 음영이 회색으로 죽지 않도록 그늘 쪽은 채도를 올림 */
 'vec3 sh=B*B/(max(max(B.r,B.g),B.b)+.02);vec3 dk=mix(B,sh,.55);\n'+
-'if(TN>2.5){float a=(TN-3.)*smoothstep(1.,.1,length(L.xy*vec2(1.,1.9)));o=vec4(vec3(.36,.24,.10)*a,a);return;}if(TN>1.5){if(dot(n,v)<0.)n=-n;nv=abs(dot(n,v));float e=pow(1.-nv,2.2);r=reflect(-v,n);float g=.20*box(r,vec3(-.6,.75,.75),vec2(.38,.5),.35)+.14*box(r,vec3(.95,.15,.35),vec2(.22,.9),.3);float a=clamp(.07+.5*e+g,0.,.8);o=vec4(mix(vec3(.80,.95,.93),vec3(1.),clamp(e+g,0.,1.))*a,a);return;}\n'+
+'if(TN>2.5){float a=(TN-3.)*smoothstep(1.,.1,length(L.xy*vec2(1.,1.9)));o=vec4(vec3(.36,.24,.10)*a,a);return;}if(TN>1.5){if(dot(n,v)<0.)n=-n;nv=abs(dot(n,v));float e=pow(1.-nv,2.2);r=reflect(-v,n);float g=.20*box(r,vec3(-.6,.75,.75),vec2(.38,.5),.35)+.14*box(r,vec3(.95,.15,.35),vec2(.22,.9),.3);float a=clamp(.01+.5*e+g*.8,0.,.8);o=vec4(mix(vec3(.80,.95,.93),vec3(1.),clamp(e+g,0.,1.))*a,a);return;}\n'+
 'if(TN>.5){float l=mix(.70,1.12,key)*mix(.92,1.04,up);c=mix(dk*.74,B,smoothstep(.45,1.02,l*mix(.62,1.,A)))*mix(.9,1.06,key)*mix(.8,1.,A);c+=(.05+.35*f)*env(r,.3)*mix(B,vec3(1),.5)*.75*ao;}\n'+
 'else{c=mix(dk*.50,B*1.04,key)*ao+B*(.10*up+.05)*ao;float rg=.3,F=.022;vec3 s=vec3(1);\n'+
 ' if(M==4){c=mix(vec3(.50,.17,.002),vec3(1.,.55,.022),smoothstep(.05,.95,key*mix(.35,1.,A)));s=vec3(1.,.66,.10);F=.30;rg=.2;}if(M==6){c=B*1.15;F=.03;}if(M==10){F=.07;rg=.05;}if(M==5){rg=.5;c+=vec3(.10,.02,.0)*pow(1.-nv,2.)*ao;}\n'+
