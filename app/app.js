@@ -1028,6 +1028,8 @@ SCR['P-007']=function(P){
     var rows=Math.max(1,Math.ceil(keep.length/4)),nh=gh-(Math.ceil(slots.length/4)-rows)*rowH,dh=nh-px(grid,'height');
     if(dh)grow(grid,dh);
   };
+  /* 100만 원부터는 글자를 줄여 카드와 겹치지 않게 함 */
+  var am=P.scr.querySelector('[data-amt]');if(am){var fitA=function(){am.style.fontSize=txt(am).length>7?'34px':'44px'};fitA();new MutationObserver(fitA).observe(am,{childList:true,characterData:true,subtree:true})}
   /* 잔액 가리기 */
   var eye=null,lab=findP(P.scr,/^보유 머니$/);if(lab&&lab.nextElementSibling&&lab.nextElementSibling.tagName==='I')eye=lab.nextElementSibling;
   var balP=findP(P.scr,S.nw?/^1,000$/:/^128,500$/,S.nw?34:28);
@@ -2563,9 +2565,9 @@ function rollMoney(P){
   if(P._bal&&P._bal._roll){clearInterval(P._bal._tm);P._bal._roll.remove();P._bal._roll=null;P._bal.style.visibility='';if(P._bal._unit)P._bal._unit.style.transform=''}
   var p=P._bal||null;if(!p)$$('p',P.scr).forEach(function(q){if(!p&&/^\d{1,3}(,\d{3})*$/.test(txt(q))&&px(q,'fontSize')>=30)p=q});if(!p||RM||S.hide)return;P._bal=p;
   var target=+S.bal||+txt(p).replace(/\D/g,'')||0;if(!target)return;
-  var o=p.cloneNode(false);o.style.whiteSpace='nowrap';o.style.width='max-content';
+  var o=p.cloneNode(false);o.style.whiteSpace='nowrap';o.style.width='max-content';o.removeAttribute('data-amt');o.style.position='absolute';o.style.left=px(p,'left')+'px';o.style.top=p.offsetTop+'px';if(p.hasAttribute('data-amt'))o.style.fontSize=fmt(target).length>7?'34px':'44px';
   p.parentNode.insertBefore(o,p.nextSibling);p.style.visibility='hidden';p._roll=o;
-  var unit=null,pl=px(p,'left'),pt=px(p,'top');$$('p',p.parentNode).forEach(function(q){if(q!==p&&q!==o&&txt(q)==='원'&&px(q,'left')>pl&&Math.abs(px(q,'top')-pt)<40)unit=q});p._unit=unit;
+  var unit=null,pl=px(p,'left'),pt=px(p,'top');$$('p',p.parentNode).forEach(function(q){if(q!==p&&q!==o&&txt(q)==='원'&&(p.hasAttribute('data-amt')||px(q,'left')>pl)&&Math.abs(px(q,'top')-pt)<40)unit=q});p._unit=unit;
   /* 가속: 처음 절반 동안은 전체의 6%만 오르고, 뒤로 갈수록 급격히 빨라짐. 마지막 6% 구간에서만 살짝 감속해 멈춤 */
   var D=2200,t0=performance.now(),ease=function(x){return x<.94?.985*Math.pow(x/.94,4):.985+.015*(1-Math.pow(1-(x-.94)/.06,2))};
   var draw=function(x){o.textContent=fmt(Math.round(target*ease(x)));if(unit)unit.style.transform='translateX('+(o.offsetWidth-p.offsetWidth)+'px)'/* 충전 직후에는 p의 폭도 함께 바뀌므로 그때그때 잼 */};
