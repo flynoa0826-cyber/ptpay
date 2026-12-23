@@ -638,7 +638,7 @@ function bindInput(){
     if(g.prev){g.prev.el.style.transform='';g.prev.sh.style.opacity=0;hide(g.prev)}
   };
   stage.addEventListener('pointerdown',function(e){
-    if(busy||idx<1||top().ov||e.target.closest('.car,.fld,[data-key],.ov'))return;
+    if(busy||idx<1||top().ov||e.target.closest('.car,.c3,.fld,[data-key],.ov'))return;
     if(IOS&&e.pointerType!=='mouse'&&e.clientX<24){edgeT=Date.now();return}
     sb={x:e.clientX,y:e.clientY,on:0,t:Date.now(),k:0};
   },true);
@@ -2662,6 +2662,19 @@ more('P-007',function(P){
     var off=S.sw&&S.sw['P-076:생체 인증 사용']===0;if(bio)bio.textContent=off?'사용 안 함':'사용 중';if(bs)bs.textContent=off?'생체 인증을 켜면 더 안전합니다.':'생체 인증으로 보호하고 있습니다.';
     s0&&s0();
   };
+});
+/* 홈 위쪽: 실시간 3D 체크카드(cards3d.js). 메인을 열 때만 불러옴. 안 되는 기기에서는 정지 그림(poster.webp) */
+var C3L=0;
+more('P-007',function(P){
+  var h=P.scr.querySelector('[data-c3]'),b=P.scr.querySelector('[data-c3p]');if(!h)return;var nm=h.querySelector('p'),dest=h.getAttribute('data-c3'),on=0;
+  var ICO=function(d){return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#6b4a00">'+d+'</svg>')+'") center/24px 24px no-repeat'},I1=ICO('<rect x="7" y="6" width="3.4" height="12" rx="1.2"/><rect x="13.6" y="6" width="3.4" height="12" rx="1.2"/>'),I2=ICO('<path d="M8 6.8v10.4c0 .8.9 1.3 1.6.8l8-5.2a1 1 0 0 0 0-1.6l-8-5.2c-.7-.5-1.6 0-1.6.8z"/>');
+  if(RM)b.style.display='none';
+  h._act=function(){if(!window.C3D||C3D.act())go(dest)};
+  b._act=function(){window.C3D&&C3D.auto()};
+  var o={name:function(n,i,t){nm.textContent=n;h.setAttribute('aria-label','해달 체크카드 '+t+'종 중 '+(i+1)+'번째, '+n+'. 누르면 카드 화면으로 이동. 좌우 방향키로 넘기기')},auto:function(v){b.style.background=v?I1:I2;b.setAttribute('aria-label',v?'카드 자동 넘김 멈추기':'카드 자동 넘김 시작')},say:say2};
+  var start=function(){if(on&&window.C3D){if(!C3D.on(h,o))b.style.display='none'}},s0=P.onShow,h0=P.onHide;
+  P.onShow=function(){on=1;s0&&s0();if(window.C3D)return start();if(C3L){C3L.addEventListener('load',start);return}C3L=el('script');C3L.src='cards3d.js?v=1';C3L.addEventListener('load',start);C3L.onerror=function(){C3L=0;b.style.display='none'};D.head.appendChild(C3L)};
+  P.onHide=function(){on=0;window.C3D&&C3D.off();h0&&h0()};
 });
 /* 새 회원 홈 */
 more('P-007',function(P){
