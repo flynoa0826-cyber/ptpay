@@ -997,7 +997,7 @@ function burst(P,from,o){
   setTimeout(function(){L.remove()},last+80);
 }
 function countTo(P,o,from,to){
-  var t0=null,dur=RM?1:800;o.hold=1;
+  var t0=null,dur=1;o.hold=1;/* 보이는 효과는 rollMoney가 맡음 */
   function step(ts){if(t0==null)t0=ts;var k=Math.min(1,(ts-t0)/dur),e=1-Math.pow(1-k,3),s=fmt(from+(to-from)*e);
     mutate(o.p,function(){o.n.nodeValue=s});if(k<1&&P===top())requestAnimationFrame(step);else{o.hold=0;hydrate(P)}}
   requestAnimationFrame(step);
@@ -2557,10 +2557,9 @@ function rollMoney(P){
   var o=p.cloneNode(false);o.style.whiteSpace='nowrap';o.style.width='max-content';
   p.parentNode.insertBefore(o,p.nextSibling);p.style.visibility='hidden';p._roll=o;
   var unit=null,pl=px(p,'left'),pt=px(p,'top');$$('p',p.parentNode).forEach(function(q){if(q!==p&&q!==o&&txt(q)==='원'&&px(q,'left')>pl&&Math.abs(px(q,'top')-pt)<40)unit=q});p._unit=unit;
-  o.textContent=fmt(target);var fw=o.offsetWidth;
   /* 가속: 처음 절반 동안은 전체의 6%만 오르고, 뒤로 갈수록 급격히 빨라짐. 마지막 6% 구간에서만 살짝 감속해 멈춤 */
   var D=2200,t0=performance.now(),ease=function(x){return x<.94?.985*Math.pow(x/.94,4):.985+.015*(1-Math.pow(1-(x-.94)/.06,2))};
-  var draw=function(x){o.textContent=fmt(Math.round(target*ease(x)));if(unit)unit.style.transform='translateX('+(o.offsetWidth-fw)+'px)'};
+  var draw=function(x){o.textContent=fmt(Math.round(target*ease(x)));if(unit)unit.style.transform='translateX('+(o.offsetWidth-p.offsetWidth)+'px)'/* 충전 직후에는 p의 폭도 함께 바뀌므로 그때그때 잼 */};
   var fin=function(){clearInterval(p._tm);if(p._roll===o){o.remove();p._roll=null;p.style.visibility='';if(unit)unit.style.transform=''}};
   var step=function(){if(p._roll!==o){clearInterval(p._tm);return}var x=Math.min(1,(performance.now()-t0)/D);draw(x);if(x>=1)fin()};
   draw(0);p._tm=setInterval(step,16);
@@ -2673,7 +2672,7 @@ more('P-007',function(P){
     ask:function(){if(b)return;b=el('div');b.setAttribute('data-act','1');b.setAttribute('role','button');b.tabIndex=0;b.setAttribute('aria-label','휴대폰을 기울여 카드 움직이기');b.style.cssText='left:320px;top:184px;width:30px;height:30px;border-radius:15px;cursor:pointer;box-shadow:0 2px 8px rgba(110,78,0,.22);background:#fff url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#1c2340" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="5" width="8" height="14" rx="2"/><path d="M4.6 9.2a6 6 0 0 0 0 5.6M19.4 9.2a6 6 0 0 1 0 5.6"/></svg>')+'") center/20px 20px no-repeat';
       b._act=function(){C3D.allow(function(ok){b.remove();toast(ok?'휴대폰을 기울이면 카드가 움직여요':'손가락으로 밀어서 카드를 돌려 보세요')})};h.parentNode.insertBefore(b,h.nextSibling)}};
   var start=function(){on&&window.C3D&&C3D.on(h,o)},s0=P.onShow,h0=P.onHide;
-  P.onShow=function(){on=1;s0&&s0();if(window.C3D)return start();if(C3L){C3L.addEventListener('load',start);return}C3L=el('script');C3L.src='cards3d.js?v=2';C3L.addEventListener('load',start);C3L.onerror=function(){C3L=0};D.head.appendChild(C3L)};
+  P.onShow=function(){on=1;s0&&s0();if(window.C3D)return start();if(C3L){C3L.addEventListener('load',start);return}C3L=el('script');C3L.src='cards3d.js?v=3';C3L.addEventListener('load',start);C3L.onerror=function(){C3L=0};D.head.appendChild(C3L)};
   P.onHide=function(){on=0;window.C3D&&C3D.off();h0&&h0()};
 });
 /* 새 회원 홈 */

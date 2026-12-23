@@ -30,7 +30,7 @@ var DS=42,HV=5.5,EYE=[0,0,DS],VP=(function(){var f=DS/HV,n=10,r=90;return mul(ne
 function prog(v,f){var p=gl.createProgram();[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(function(s){var o=gl.createShader(s[0]);gl.shaderSource(o,s[1]);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)&&!gl.isContextLost())throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)});gl.linkProgram(p);return p}
 var va,vs2,cnt;
 function init(){
-  cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');cv.style.cssText='position:absolute;left:-6px;top:-12px;width:160px;height:160px;pointer-events:none';
+  cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');cv.style.cssText='position:absolute;left:-12px;top:-12px;width:184px;height:184px;pointer-events:none';
   gl=cv.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'});if(!gl){dead=1;return}
   cv.addEventListener('webglcontextlost',function(){dead=1;stop();if(host){host.style.backgroundSize='100% 100%'}cv.remove()});
   pr=prog(VS,FS);['M','V','t','tb','e','c','ko','h','fg'].forEach(function(k){U[k]=gl.getUniformLocation(pr,k)});ps=prog(SV,SF);['M','V'].forEach(function(k){US[k]=gl.getUniformLocation(ps,k)});
@@ -50,7 +50,7 @@ function ease(q){q=q<0?0:q>1?1:q;return q*q*q*(q*(6*q-15)+10)}
 /* 처음 보일 때: 뒷면으로 돌아 잠시 멈췄다가 앞면으로 */
 function spin(){return intro<0?0:PI*(ease((intro-.9)/1.2)+ease((intro-3.2)/1.2))}
 function draw(){
-  var b=cv.getBoundingClientRect(),dp=Math.min(3,window.devicePixelRatio||1),W=Math.round((b.width||160)*dp);if(cv.width!==W){cv.width=cv.height=W}
+  var b=cv.getBoundingClientRect(),dp=Math.min(3,window.devicePixelRatio||1),W=Math.round((b.width||184)*dp);if(cv.width!==W){cv.width=cv.height=W}
   var w=Math.min(1,live/1.5),yaw=a+spin()+hx+sx+w*Math.sin(t0*1.1)*.16-.16,pit=p+hy+sy+w*Math.sin(t0*.8+1)*.06+.03,Rt=mul(rz(-.11),mul(ry(yaw),rx(pit))),M=mul(tr(0,w*Math.sin(t0*1.3)*.07,0),Rt);
   gl.viewport(0,0,W,W);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.useProgram(ps);gl.uniformMatrix4fv(US.V,false,VP);gl.uniformMatrix4fv(US.M,false,mul(tr(.3,-.55,-1.5),Rt));gl.bindVertexArray(vs2);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
