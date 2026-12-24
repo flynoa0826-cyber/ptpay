@@ -45,7 +45,8 @@ function render(m,x0,y0,pw,ph,K,rx,ry,rz,pal,tn){var q=Math.PI/180,a=-rx*q,b=ry*
 function rot(rx,ry,rz){var q=Math.PI/180,a=-rx*q,b=ry*q,g=-rz*q,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);return[cb*cg,ca*sg+sa*sb*cg,sa*sg-ca*sb*cg,-cb*sg,ca*cg-sa*sb*sg,sa*cg+ca*sb*sg,sb,-sa*cb,ca*cb]}
 function ap(m,v){return[0,1,2].map(function(i){return m[i]*v[0]+m[3+i]*v[1]+m[6+i]*v[2]})}
 function mul(a,b){return ap(a,b.slice(0,3)).concat(ap(a,b.slice(3,6)),ap(a,b.slice(6)))}
-var CO=[[-.47,-.12,-.2,14,12,-9],[.47,-.12,-.16,14,-12,12],[.02,-.16,.24,24,4,3]],VK=['vbase','vglass','vlid','coin'];
+/* 금화는 눕힌 채 떨어져 두 개는 바닥에, 하나는 그 위에 얹힘. [x,y,z,눕힌 각도,좌우 기울기,무늬 방향] */
+var CO=[[-.47,-.5,-.12,90,0,-14],[.47,-.5,-.08,90,0,16],[.02,-.33,.1,86,0,4]],VK=['vbase','vglass','vlid','coin'];
 /* 그림자용 평평한 네모 */
 var QD=(function(){var a=new ArrayBuffer(48),S=new Int16Array(a),N=new Int8Array(a),v=gl.createVertexArray();[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(p,i){S[i*6]=p[0]*32767;S[i*6+1]=p[1]*32767;N[i*12+10]=127});gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array([0,1,2,0,2,3]),gl.STATIC_DRAW);
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.SHORT,true,12,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.UNSIGNED_BYTE,false,12,6);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,3,gl.BYTE,true,12,8);gl.bindVertexArray(null);return{va:v,i:6,z:1}})();
@@ -55,7 +56,7 @@ function vault(x0,y0,pw,a,st){var K=pw/2/2,V=rot(a[0],a[1],a[2]),I=[1,0,0,0,1,0,
  one(n('vbase'),I,n('vbase').c,n('vbase').r,0);
  /* 금화가 바닥에 닿을수록 진해지는 그림자 */
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);CO.forEach(function(c,i){var h=st.c[i];if(h<1.5)one(QD,rot(90,0,0),[c[0]+.05,-.588,c[2]+.1],.6,3+.6*(1-h/1.5))});gl.depthMask(true);gl.disable(gl.BLEND);
- CO.forEach(function(c,i){var h=st.c[i];if(h<2.6)one(n('coin'),rot(c[3]-h*30,c[4]+h*50,c[5]),[c[0]*(1-h*.12),c[1]+h,c[2]],.46*Math.min(1,(2.6-h)*2.5),0)});
+ CO.forEach(function(c,i){var h=st.c[i];if(h<2.6)one(n('coin'),rot(c[3]-Math.sin(h*2.4+i)*Math.min(h,1)*9+Math.sin(i)*Math.min(h,1)*9,c[4],c[5]+h*46),[c[0]*(1-h*.12),c[1]+h,c[2]],.46*Math.min(1,(2.6-h)*2.5),0)});
  /* 뚜껑은 뒤쪽 위 모서리를 축으로 열림 */
  var L=n('vlid'),hy=.62,hz=-.78,M=rot(st.l,0,0),d=ap(M,[L.c[0],L.c[1]-hy,L.c[2]-hz]);one(L,M,[d[0],d[1]+hy,d[2]+hz],L.r,0);
  var G=n('vglass');gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.enable(gl.CULL_FACE);gl.cullFace(gl.FRONT);one(G,I,G.c,G.r,2);gl.cullFace(gl.BACK);one(G,I,G.c,G.r,2);gl.disable(gl.CULL_FACE);gl.depthMask(true);gl.disable(gl.BLEND)}

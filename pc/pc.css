@@ -166,8 +166,8 @@ footer .logo{color:var(--nv);margin-bottom:14px}.lk{display:flex;gap:28px;white-
 .m .disc{width:calc(372*var(--u));height:calc(372*var(--u))}.m .pn .big.i3{width:calc(270*var(--u))}
 .m .at{font-size:calc(34*var(--u));text-align:center}.m .num{font-size:calc(90*var(--u))}
 .m .as{width:calc(170*var(--u))}.m .ai{height:calc(138*var(--u))}.m .as p{margin-top:calc(8*var(--u))}.m .as p span{font-size:calc(16*var(--u))}.m .as p b{font-size:calc(24*var(--u));margin-top:calc(5*var(--u))}
-.m .pls{font-size:calc(20*var(--u))}
-.m .cq span{display:flex;align-items:flex-end;justify-content:center;height:calc(34*var(--u));font-size:calc(13*var(--u));line-height:1.3}.m .cq b{font-size:calc(22*var(--u));margin-top:calc(5*var(--u))}
+.m .pls{font-size:calc(28*var(--u))}
+.m .cq span{font-size:calc(14*var(--u));line-height:1.3}.m .cq b{font-size:calc(22*var(--u));margin-top:calc(5*var(--u))}
 .m .sfx{width:calc(342*var(--u));text-align:center}.m #safe h2{font-size:calc(40*var(--u))}.m #safe p{margin-top:calc(14*var(--u));font-size:calc(16*var(--u));line-height:1.55}
 .m #safe dl{gap:calc(10*var(--u));margin-top:calc(20*var(--u))}.m #safe dl div{flex:1;min-width:0;padding:calc(15*var(--u)) calc(10*var(--u));border-radius:calc(18*var(--u))}.m #safe dt{font-size:calc(14*var(--u))}.m #safe dd{margin-top:calc(5*var(--u));font-size:calc(23*var(--u))}
 .m .pt{width:calc(342*var(--u));text-align:center}.m .pt h2{font-size:calc(34*var(--u));white-space:nowrap}.m .pt .bn{justify-content:center;gap:calc(8*var(--u));margin:calc(14*var(--u)) 0}.m .pt .bn small{font-size:calc(22*var(--u))}.m .pt .bn b{font-size:calc(100*var(--u))}
@@ -175,3 +175,22 @@ footer .logo{color:var(--nv);margin-bottom:14px}.lk{display:flex;gap:28px;white-
 .m .pi.i3{width:calc(360*var(--u))}.m .orb{width:calc(360*var(--u));height:calc(192*var(--u))}
 .m .ft{font-size:calc(46*var(--u))}.m .row{gap:calc(10*var(--u))}.m .row span{height:calc(54*var(--u));gap:calc(6*var(--u));padding:0 calc(18*var(--u)) 0 calc(12*var(--u));font-size:calc(16*var(--u))}.m .row canvas{width:calc(56*var(--u));height:calc(56*var(--u));margin:0 calc(-9*var(--u))}
 .m footer{padding:40px 20px 48px;gap:24px;font-size:13px}.m .lk{gap:8px 20px}
+/* 카드 10장을 스크롤로 넘기지 않으므로 구역 길이도 한 장면만큼 */
+.m #cards{--h:315!important}
+/* 햄버거 메뉴: 위쪽 메뉴 글자가 숨는 좁은 화면(900px 이하)에서만. 누르면 전체 메뉴가 화면을 덮음 */
+.hb,.menu{display:none}html.mo{overflow:hidden}
+@media(max-width:900px){.hb{display:block;position:relative;width:44px;height:44px;margin-left:auto;margin-right:6px;padding:0;border:0;background:none;cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:transparent}
+.hb i{position:absolute;left:11px;width:22px;height:2.4px;border-radius:2px;background:var(--nv);transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .18s}.hb i:nth-child(1){top:14px}.hb i:nth-child(2){top:20.8px}.hb i:nth-child(3){top:27.6px}
+.mo .hb i:nth-child(1){transform:translateY(6.8px) rotate(45deg)}.mo .hb i:nth-child(2){opacity:0}.mo .hb i:nth-child(3){transform:translateY(-6.8px) rotate(-45deg)}
+.hb:focus-visible{outline:3px solid var(--yl)}
+.menu{display:block;position:fixed;inset:0;z-index:49;padding:88px 40px 24px;background:#fff;overflow-y:auto;overscroll-behavior:contain;opacity:0;visibility:hidden;transition:opacity .22s,visibility 0s .22s}.mo .menu{opacity:1;visibility:visible;transition:opacity .22s}
+.menu ul{list-style:none;margin:0 auto;padding:0;max-width:560px;min-height:100%;display:flex;flex-direction:column}.menu li{flex:1 0 auto;max-height:118px;display:flex;flex-direction:column;justify-content:center;padding:6px 0;border-bottom:1px solid #e8e8e8;translate:0 14px;opacity:0;transition:translate .4s cubic-bezier(.2,.8,.2,1),opacity .3s}.menu li:last-child{border:0}
+.mo .menu li{translate:0 0;opacity:1}.mo .menu li:nth-child(2){transition-delay:.03s}.mo .menu li:nth-child(3){transition-delay:.06s}.mo .menu li:nth-child(4){transition-delay:.09s}.mo .menu li:nth-child(5){transition-delay:.12s}.mo .menu li:nth-child(6){transition-delay:.15s}
+.menu a{display:flex;align-items:center;letter-spacing:-.03em;-webkit-tap-highlight-color:transparent}.menu .mt{align-self:flex-start;min-height:44px;font-size:22px;font-weight:800;color:var(--nv)}.menu p{display:flex;flex-wrap:wrap;gap:0 18px;margin:0}.menu p a{min-height:40px;font-size:16px;font-weight:500;color:#4a5063;white-space:nowrap}
+.menu a.on{color:#4a2fb0}.menu p a.on{font-weight:700}
+.mo .nav{box-shadow:none;background:#fff}}
+@media(max-width:900px) and (max-height:640px){.menu{padding-top:74px;padding-bottom:10px}.menu li{padding:2px 0}.menu .mt{min-height:40px;font-size:20px}.menu p a{min-height:36px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){.menu,.menu li,.hb i{transition:none!important}}
+/* 3D가 안 되는 휴대폰의 모바일 배치: 평면 휴대폰과 상자 그림 크기 */
+.m .flat{width:calc(205*var(--u));height:calc(430*var(--u));border-radius:calc(32*var(--u));padding:calc(6*var(--u))}.m .flat .scrn{border-radius:calc(26*var(--u))}.m .pn img.big{width:calc(190*var(--u))}
+.m .ph{width:calc(204*var(--u));height:calc(427*var(--u))}.m .ph i,.m .ph .fr,.m .ph .bk{border-radius:calc(31*var(--u))}.m .ph .fr{padding:calc(6*var(--u))}.m .ph .scrn{border-radius:calc(26*var(--u))}.m img.ic{width:calc(90*var(--u))}.m .bio img{height:calc(330*var(--u))}.m img.pi{width:calc(258*var(--u))}

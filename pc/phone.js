@@ -1,5 +1,7 @@
 /* 실시간 3D 휴대폰. WebGL 하나로 그려서 각 캔버스에 옮깁니다. 라이브러리 없음. 단위 mm, 화면 배치는 u 단위 */
 (function(){
+/* 모바일 배치(pc.js의 isM과 같은 조건): 후면 카메라가 없고 폴리곤이 PC의 약 55% */
+var MB=innerWidth<820&&innerWidth<innerHeight*.85;
 var W=71.9,HH=150,D=8.75,K=300/W,PZ=1700,gl,cv=document.createElement('canvas'),ok=false;
 try{gl=cv.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'high-performance'})}catch(e){}
 window.Phone3D={ok:false,load:function(){},draw:function(){}};if(!gl)return;
@@ -20,17 +22,17 @@ sweep(body,[[1.05,z-.14,-.6,.8]].concat(ell(0,z-1.9,.95,1.8,1,12).reverse(),ell(
 /* 앞 유리 */
 sweep(body,[[.95,z-.16,.8,.6],[1.12,z-.01,.55,.84],[1.5,z+.1,.24,.97],[2.05,z+.14,0,1]],1);cap(body,2.05,z+.14,1,1);
 /* 뒷 유리: 몸체에 끼운 판 */
-var GY=-20.6,gp=contour(61.6,99,11.5,0,GY,18);
+var GY=MB?0:-20.6,gp=contour(61.6,MB?139.6:99,11.5,0,GY,18);
 sweep(gp,[[-.05,zb-.005,0,-1],[-.01,zb+.05,-1,0],[.02,zb-.04,.8,-.6],[.22,zb-.13,.3,-.95],[.5,zb-.15,0,-1]],8);cap(gp,.5,zb-.15,-1,2);
 /* 버튼: 왼쪽 동작·음량 2개, 오른쪽 전원·카메라 */
 function btn(sd,cy,len,h){var c=contour(len,3,1.48,0,0,8),f=function(v,p){return[sd*(v[2]+(p?W/2:0)),v[0]+(p?cy:0),v[1]+(p?.5:0)]};sweep(c,[[-.12,.05,0,1],[.05,.05,0,1]],8,f);sweep(c,[[0,-.5,1,0],[0,h-.2,1,0],[.1,h-.05,.7,.7],[.32,h,0,1]],7,f);cap(c,.32,h,1,7,f)}
 btn(1,19.4,17.6,.42);btn(1,-19,14.6,.06);btn(-1,41,6.6,.42);btn(-1,26.6,11,.42);btn(-1,12.4,11,.42);
 /* 뒷면을 가로지르는 카메라 단 */
 var CY=HH/2-23.6,pl=contour(61.4,36.6,13.2,0,CY,20),zp=zb-2.3;
-(function(){var p=[];for(var k=0;k<=8;k++){var a=k/8*Math.PI/2;p.push([-1.5+1.5*Math.sin(a),zb-1.1*(1-Math.cos(a)),Math.sin(a),-Math.cos(a)])}sweep(pl,p.concat(ell(0,zb-1.1,1.3,1.2,-1,10)),5);cap(pl,1.3,zp,-1,5)})();
-var LN=[[20.7,CY+8.5,7.5],[20.7,CY-8.5,7.5],[4.9,CY,7.5]];
+if(!MB)(function(){var p=[];for(var k=0;k<=8;k++){var a=k/8*Math.PI/2;p.push([-1.5+1.5*Math.sin(a),zb-1.1*(1-Math.cos(a)),Math.sin(a),-Math.cos(a)])}sweep(pl,p.concat(ell(0,zb-1.1,1.3,1.2,-1,10)),5);cap(pl,1.3,zp,-1,5)})();
+var LN=MB?[]:[[20.7,CY+8.5,7.5],[20.7,CY-8.5,7.5],[4.9,CY,7.5]];
 LN.forEach(function(l){var c=circ(l[0],l[1],l[2],72);sweep(c,[[0,zp+.1,1,0]].concat(ell(0,zp-1.35,.55,.55,-1,6),[[1.0,zp-1.9,0,-1],[1.12,zp-1.84,-.5,-.86]]),4);cap(c,1.12,zp-1.84,-1,3)});
-cap(circ(-21.6,CY+9,2.9,40),0,zp-.07,-1,6);cap(circ(-21.6,CY+.6,.5,16),0,zp-.07,-1,8);cap(circ(-21.6,CY-8.6,2.9,40),0,zp-.07,-1,9);
+if(!MB){cap(circ(-21.6,CY+9,2.9,40),0,zp-.07,-1,6);cap(circ(-21.6,CY+.6,.5,16),0,zp-.07,-1,8);cap(circ(-21.6,CY-8.6,2.9,40),0,zp-.07,-1,9)}
 /* ── 재질과 조명 ── */
 var vs='#version 300 es\nin vec3 p,n;in float m;uniform mat3 R;uniform vec2 C;out vec3 P,N,L;flat out float M;out vec3 O;void main(){L=p;M=m;O=n;vec3 w=R*p*'+K.toFixed(5)+';P=w;N=R*n;gl_Position=vec4(w.x*2./C.x,w.y*2./C.y,-w.z/2000.,1.-w.z/'+PZ+'.);}';
 var fs='#version 300 es\nprecision highp float;in vec3 P,N,L,O;flat in float M;uniform sampler2D S,G;uniform vec3 T;uniform float A,Q;out vec4 o;\n'+

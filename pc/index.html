@@ -11,7 +11,7 @@
 addEventListener('error',function(e){var i=e.target;if(i.tagName!=='IMG')return;var n=(+i.dataset.n||0)+1;if(n>4)return;i.dataset.n=n;setTimeout(function(){i.src=i.src.split('?')[0]+'?r='+n},250*n)},true)</script>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/PretendardVariable.sub.woff2?v=2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/pc/pc.css?v=14">
+<link rel="stylesheet" href="/pc/pc.css?v=15">
 </head>
 <body>
 <header class="nav" id="nav">
@@ -19,8 +19,17 @@ addEventListener('error',function(e){var i=e.target;if(i.tagName!=='IMG')return;
   <nav>
     <a href="#pay">머니</a><a href="#cards">체크카드</a><a href="#trust">믿고 쓰는 Payotter</a><a href="#asset">내 자산</a><a href="#safe">안심 상태</a><a href="#prod">금융상품</a>
   </nav>
-  <a class="btn s" href="/start.html">앱 체험하기</a>
+  <button type="button" class="hb" id="hb" aria-label="전체 메뉴 열기" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button>
+  <a class="btn s" href="/start.html">앱 체험</a>
 </header>
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="전체 메뉴"><ul>
+  <li><a class="mt" href="#" data-g="1">머니</a><p><a href="#" data-g="1">충전</a><a href="#" data-g="2">송금</a><a href="#" data-g="3">결제</a><a href="#" data-g="4">환전</a></p></li>
+  <li><a class="mt" href="#" data-g="5">체크카드</a><p><a href="#" data-g="5">해달 가족 체크카드 10종</a></p></li>
+  <li><a class="mt" href="#" data-g="15">믿고 쓰는 Payotter</a><p><a href="#" data-g="15">약속 머니</a><a href="#" data-g="16">공개 장부 모금</a><a href="#" data-g="17">경조사 장부</a></p></li>
+  <li><a class="mt" href="#" data-g="18">내 자산</a><p><a href="#" data-g="18">모은 자산</a><a href="#" data-g="20">지출·오늘 환율</a></p></li>
+  <li><a class="mt" href="#" data-g="21">안심 상태</a><p><a href="#" data-g="21">생체 인증</a></p></li>
+  <li><a class="mt" href="#" data-g="22">금융상품</a><p><a href="#" data-g="22">매일모아 적금</a><a href="#" data-g="23">외화 모으기</a><a href="#" data-g="24">안심 보험</a></p></li>
+</ul></div>
 
 <main id="top">
 <section class="act" id="a1" style="--h:680">
@@ -30,7 +39,7 @@ addEventListener('error',function(e){var i=e.target;if(i.tagName!=='IMG')return;
     <div class="a c3 hc1"><img src="/i/c3/dad-l.webp" alt=""></div>
     <div class="a c3 hc2"><img src="/i/c3/cu-l.webp" alt=""></div>
     <img class="a ho" src="/pc/i/o-holo.webp" alt="스케이트보드를 타는 해달">
-    <div class="a hd"><p><b>송금, 결제, 환전, 약속 머니를</b><br>한곳에서 이용하실 수 있습니다.</p><a class="btn" href="/start.html">앱 체험하기</a></div>
+    <div class="a hd"><p><b>송금, 결제, 환전, 약속 머니를</b><br>한곳에서 이용하실 수 있습니다.</p><a class="btn" href="/start.html">앱 체험</a></div>
     <div class="steps"></div>
     <div class="a psh"></div><div class="a phw"><div class="ph" id="ph"></div></div>
     <div class="front"></div>
@@ -77,7 +86,7 @@ addEventListener('error',function(e){var i=e.target;if(i.tagName!=='IMG')return;
 <section class="act" id="fin" style="--h:240;--m:100">
   <div class="stage">
     <h2 class="a ft">지금 <b>Payotter를</b><br>시작해 보세요.</h2>
-    <div class="a fb"><a class="btn" href="/start.html">앱 체험하기</a></div>
+    <div class="a fb"><a class="btn" href="/start.html">앱 체험</a></div>
     <div class="rows"></div>
     <img class="a fam" src="/pc/i/o-family.webp" alt="목말을 탄 해달 가족">
   </div>
@@ -89,9 +98,9 @@ addEventListener('error',function(e){var i=e.target;if(i.tagName!=='IMG')return;
   <p>(00000) 서울특별시 ○○구 ○○로 00 ㈜페이오터<br>고객센터 1588-0000 (평일 09:00 ~ 18:00) · 팩스 02-000-0000<br>금리와 우대율은 고시 시점에 따라 달라질 수 있습니다.<br>© 2026 PAYOTTER. ALL RIGHTS RESERVED.</p></div>
   <p class="lk"><b>개인정보 처리방침</b><span>이용약관</span><span>전자금융거래 약관</span><span>고객센터</span></p>
 </footer>
-<script src="/pc/phone.js?v=4"></script>
-<script src="/pc/icon3d.js?v=7"></script>
+<script src="/pc/phone.js?v=5"></script>
+<script src="/pc/icon3d.js?v=8"></script>
 <script src="/pc/card3d.js?v=1"></script>
-<script src="/pc/pc.js?v=23"></script>
+<script src="/pc/pc.js?v=24"></script>
 </body>
 </html>
