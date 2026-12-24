@@ -2805,7 +2805,7 @@ var C3L=0,C3K=0,C3P=null,C3keep=0,C3A=null;
 /* 혜택 상자 색: 카드 색을 흰 바탕에서 뚜렷하게 보이는 같은 밝기로 맞춘 값 */
 var C3T={family:'fad4c5',dad:'b4e5e8',holo:'ddd9f6',cu:'e5d6f2',moon:'d4dcf0',mom:'c7e2d3',kal:'c3e0f5',son:'efd9b7',npay:'b1e8c5',kelp:'cde0da'};
 function c3of(k){return C3N.filter(function(c){return c[0]===k})[0]||C3N[2]}
-function c3load(ok,no){if(window.C3D)return ok();if(!C3L){C3L=el('script');C3L.src='cards3d.js?v=8';D.head.appendChild(C3L)}C3L.addEventListener('load',ok);C3L.addEventListener('error',function(){C3L=0;no&&no()})}
+function c3load(ok,no){if(window.C3D)return ok();if(!C3L){C3L=el('script');C3L.src='cards3d.js?v=9';D.head.appendChild(C3L)}C3L.addEventListener('load',ok);C3L.addEventListener('error',function(){C3L=0;no&&no()})}
 /* 메인을 열 때마다 무작위로 1장(바로 앞에 나온 카드는 제외) */
 function c3pick(){var l=null;try{l=localStorage.getItem('ptpay.c3')}catch(e){}var a=C3N.filter(function(c){return c[0]!==(C3P||l)});C3P=a[Math.floor(Math.random()*a.length)][0];try{localStorage.setItem('ptpay.c3',C3P)}catch(e){}return C3P}
 /* 카드 신청·관리 화면의 네모 칸에 고른 카드를 그림 */
