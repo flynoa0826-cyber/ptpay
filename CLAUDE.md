@@ -6,6 +6,7 @@
 - 디자인: Figma `금융모바일` (fileKey `Hu1PHpMpMbQJYK5lWA1an0`)
   - `❖ Design All`(58:2) 모바일 화면, `❖ StoryBoard`(1:3), `❖ Component`(36:824), `❖ PC Design`(150:13065)
   - 컴포넌트 정리(2026-12-24 사용자 요청): `❖ Component`는 `사용 중인 컴포넌트`(496:28904)와 `보관 화면용 컴포넌트`(496:29070, 예전 화면·와이어프레임에서만 씀) 두 판만 둔다. 안 쓰는 430개는 지웠고, 되돌릴 때는 Figma 버전 기록 "컴포넌트 정리 전". 새 컴포넌트는 종류에 맞는 묶음에 넣는다.
+  - 입력칸·오류 상태(2026-12-24 사용자 지적): 화면에 낱개로 그려진 요소도 컴포넌트로 만들어 연결한다. 입력칸은 `form_field_mc`·`input_mc`(기본, 입력 중, 입력 완료, 오류, 비활성), 그 밖에 `textarea_mc`, `search_bar_mc`, `otp_mc`, `amount_field_mc`, `memo_field_mc`, `add_photo_mc`, `checkbox_mc`, `radio_mc`, `option_mc`, `select_item_mc`, `agree_*_mc`, `notice_mc`, `tag_mc`, `step_mc`, `popup_mc`, `sheet_title_mc`. 새 화면의 입력칸은 이것으로 만든다. 연결 전 상태는 버전 기록 "입력칸 등 화면에 컴포넌트 연결 전".
   - 새 홈은 `198:13097`. 이전 홈(`141:9718`)은 OLD 페이지에 있음
   - 페이지 정리(2026-12-23 사용자 요청): 예전 작업물은 `❖ Design All OLD`(360:18480: 모바일 v1, 이전 홈·메인 시안, PC v1·v2), 분류가 애매하거나 보류 중인 것은 `= ETC`(360:18296: 이벤트 시안 30~32, 연결 안 된 화면 모음, 다른 프로젝트 것). 메인 시안 비교 37·38은 `❖ Main Design`, 이벤트 원본 그림은 `❖ Character` 11번, 금융사 로고와 아이콘은 `❖ Component`. 새로 만든 시안과 이전 버전도 이 기준으로 넣고 `❖ Design All`에는 최신 화면만 둡니다
 
