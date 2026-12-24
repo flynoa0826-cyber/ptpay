@@ -28,7 +28,7 @@ function el(h,p){var d=document.createElement('div');d.innerHTML=h;d=d.firstElem
 /* ── 실시간 3D: 휴대폰(phone.js)과 아이콘(icon3d.js). 지원하지 않는 브라우저는 기존 그림을 씁니다 ── */
 var P3=window.Phone3D||{ok:false},I3=window.Icon3D||{ok:false};
 if(P3.ok)['s007','s019','s024','s028','s041','s046','s050','s170','s171','s172','s-bio'].forEach(function(n){P3.load(n,'/pc/i/'+n+'.webp?v=3')});
-if(I3.ok)I3.load('/pc/i/m-icons.bin?v=7').then(function(){return I3.load('/pc/i/m-deco.bin?v=2')});
+if(I3.ok)I3.load('/pc/i/m-icons.bin?v=9').then(function(){return I3.load('/pc/i/m-deco.bin?v=2')});
 /* 아이콘 하나: 3D면 캔버스, 아니면 그림 */
 function ico(n,cls,img,st,p){var e=el(I3.ok?'<canvas class="i3 '+cls+'" width="8" height="8" style="'+(st||'')+'"></canvas>':'<img class="'+cls+'" src="'+img+'" alt="" style="'+(st||'')+'">',p);e.n3=n;return e}
 /* 화면에 보일 때만 그림. px: 캔버스 크기(px) */
@@ -46,7 +46,7 @@ var pcv=P3.ok?el('<canvas class="pcv"></canvas>',ph.parentNode):null,PSH=$('.psh
 var scrs=$$('.scrn img',ph),steps=$('.steps'),front=$('.front');
 ST.forEach(function(s){s.cp=el('<div class="a cp" style="'+ton(s.t)+'"><h2>'+s.h+'</h2><p>'+s.p+'</p></div>',steps);s.ot=el('<img class="a ot" src="/pc/i/o-'+s.o+'.webp" alt="">',steps);
  s.g1=seq($$('h2,p',s.cp));
- s.ic=ico(s.i,'a ic','/pc/i/d-'+s.i+'.webp','',front);s.ch=el('<div class="a"><div class="chip"><span>'+s.c[0]+'</span><b>'+s.c[1]+'</b></div></div>',front);seq([s.ch.firstElementChild],2,'sp');
+ s.ic=ico(s.i,'a ic','/pc/i/d-'+s.i+'.webp?v=3','',front);s.ch=el('<div class="a"><div class="chip"><span>'+s.c[0]+'</span><b>'+s.c[1]+'</b></div></div>',front);seq([s.ch.firstElementChild],2,'sp');
  /* 자세마다 다른 그림자: 0 서 있음(발에 붙음), 1 떠 있음(바닥이 떨어져 있음), 2 누움(몸 뒤) */
  s.k={cu:1,dad:2}[s.o]||0;if(!s.k)s.ot.style.transformOrigin='50% 99%';
  s.sd=s.k===2?[shd('dad1',steps,'height:calc(691*var(--u))'),shd('dad2',steps,'height:calc(691*var(--u))')]:[shd(s.o,steps,'height:calc('+(s.k?311:352)+'*var(--u))')]});
@@ -138,7 +138,7 @@ var TR=$('#trust'),PN=[{h:'약속 머니',w:'<b>약속</b> 머니',t:'#6b3100,#4
 /* 서 있는 휴대폰: 3D 또는 기존 평면 */
 function flat(s,c){return P3.ok?'<canvas class="pcv fp '+c+'" style="--k:1.034"></canvas>':'<div class="flat '+c+'"><div class="scrn"><img src="/pc/i/'+s+'.webp" alt=""></div></div>'}
 PN.forEach(function(p){p.e=el('<div class="pn'+(p.i==='vault'?' ck':'')+'"><div class="pin" style="background:'+p.b+';color:'+p.c+'"><div class="a disc" style="background:'+p.d+'"></div><div class="a tx" style="'+ton(p.t)+'"><h2>'+p.w+'</h2><p>'+p.p+'</p><ul>'+p.l.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ul></div>'+flat(p.s,'a')+'</div></div>',TR);
- p.n=$('.pin',p.e);p.x=$('.tx',p.e);p.q=seq($$('h2,p,li',p.x));p.f=$(P3.ok?'.fp':'.flat',p.e);p.g=ico(p.i,'a big','/pc/i/d-'+p.i+'.webp?v=2','',p.n);if(p.z&&I3.ok)p.g.style.width='calc('+450*p.z+'*var(--u))';p.k=$('.disc',p.e);p.sh=el('<div class="shade"></div>',p.n)});el('<div class="gap"></div>',TR);
+ p.n=$('.pin',p.e);p.x=$('.tx',p.e);p.q=seq($$('h2,p,li',p.x));p.f=$(P3.ok?'.fp':'.flat',p.e);p.g=ico(p.i,'a big','/pc/i/d-'+p.i+'.webp?v=3','',p.n);if(p.z&&I3.ok)p.g.style.width='calc('+450*p.z+'*var(--u))';p.k=$('.disc',p.e);p.sh=el('<div class="shade"></div>',p.n)});el('<div class="gap"></div>',TR);
 /* 보관함: 나타난 뒤 금화 3개(입금한 3명)가 차례로 떨어지고 뚜껑이 닫힘 */
 function vst(e){var q=e.t0?NOW-e.t0:0,b=function(v){v=clamp(v,0,1);return v<.62?1-(v/.62)*(v/.62):v<.86?.07*(1-Math.pow((v-.74)/.12,2)):0};if(still)return{l:0,c:[0,0,0]};var v=clamp((q-3250)/760,0,1);
  return{l:112*(1-v*v*(3-2*v))+(v>=1?5*Math.max(0,Math.sin(clamp((q-4010)/240,0,1)*Math.PI)):0),c:[0,1,2].map(function(i){return 2.6*b((q-1350-i*480)/760)})}}
@@ -211,7 +211,7 @@ var PC=[[-430,-250,60,1.25,0],[170,-268,84,1.1,0],[30,245,120,1.5,0],[-1,93,78,1
 /* 안심 보험: 잘못 보낸 돈이 방패 둘레를 돌아 돌아오는 궤도와 잔잔한 파장 */
 var OB=$('.plist'),OW=el('<div class="a wv ow" aria-hidden="true"><i></i><i></i><i></i><i></i></div>',OB),
  OR=['b','f'].map(function(k){return el('<svg class="a orb '+k+'" viewBox="-300 -160 600 320" aria-hidden="true"><path d="M-226 0A226 112 0 0 '+(k==='b'?1:0)+' 226 0"/></svg>',OB)}),
- OI=[['plane','/pc/i/d-plane.webp',178],['coin','/pc/i/coin.webp',128],['envelope','/pc/i/d-envelope.webp',172],['wallet','/pc/i/d-wallet.webp',142]].map(function(o){var e=ico(o[0],'a',o[1],'width:calc('+o[2]*(I3.ok?1:.7)+'*var(--u))',OB);e.w=o[2];return e}),
+ OI=[['plane','/pc/i/d-plane.webp',178],['coin','/pc/i/coin.webp',128],['envelope','/pc/i/d-envelope.webp?v=3',172],['wallet','/pc/i/d-wallet.webp',142]].map(function(o){var e=ico(o[0],'a',o[1],'width:calc('+o[2]*(I3.ok?1:.7)+'*var(--u))',OB);e.w=o[2];return e}),
  OC=el('<div class="a oc"><div class="chip"><span>보장 금액</span><b>최대 100만 원</b></div></div>',OB);seq([OC.firstElementChild],3,'sp');PD[2].e.style.zIndex=3;
 function orbit(k,gp,e){var ak=Math.abs(k),on=ak<.2,v=1-ss(ak,.3,.85),cx=316+k*gp*1.43+mx*36,cy=20+e*380+my*22,ti=-11*Math.PI/180,go=pop(OW,on,ak>.93,300);
  OW.style.zIndex=0;put(OW,cx,cy-10,{o:v,s:.92});OR.forEach(function(q){put(q,cx,cy,{r:-11,o:v*clamp(go,0,1),s:.7+.3*go})});
