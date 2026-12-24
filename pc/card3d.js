@@ -26,7 +26,7 @@ var A=prog('in vec3 p,n;out vec3 O,G,Q,X,P;'+pos+'void main(){O=p;Q=n;G=mat3(M)*
 'float mt=.86+.4*(.5+.5*sin((x+r.y)*7.));vec2 ch=abs((u-.5)*vec2(5.4,8.56)-vec2(0.,3.))-vec2(.35,.29);float cd=length(max(ch,0.))+min(max(ch.x,ch.y),0.)-.15,cw=max(fwidth(cd),.004),ci=(1.-smoothstep(-cw,cw,cd))*face,cf=ci*step(0.,O.z);'+
 'if(Z>.5){'+
 'float z=u.y*1.15+u.x*.65+r.x*1.7+r.y*1.1;vec3 i=.5+.5*cos(6.2832*(z+vec3(0.,.34,.67))),pa=mix(vec3(.93,.93,1.),i,.38),ed=mix(vec3(1),i,.38);'+
-'vec3 s=mix(pa,t.rgb/max(t.a,.004)*q+(i-.5)*.10,t.a);float al=mix(min(.68+.07*b+.2*fr,.9),1.,t.a);s=mix(ed,s,face)+b*.09+sp*.05;al=mix(.86,al,face);'+
+'vec3 s=mix(pa,t.rgb/max(t.a,.004)*q+(i-.5)*.10,t.a);float al=mix(min(.78+.07*b+.2*fr,.95),1.,t.a);s=mix(ed,s,face)+b*.09+sp*.05;al=mix(.86,al,face);'+
 'if(Q2>.5){vec4 g=texture(Gh,vec2(u.x,1.-u.y));s=mix(s,mix(g.rgb/max(g.a,.004)*q,pa,.24)+vec3(1.,.95,.78)*b*.12,ci);al=mix(al,.96,ci);}'+
 's=mix(s,t.rgb*mt+vec3(.10,.08,.02)*b,cf*t.a);o=vec4(min(s,1.)*al,al);return;}'+
 'vec3 c=mix(t.rgb*q+b*.05+sp*.06+fr*.16,t.rgb*mt+vec3(.10,.08,.02)*b,cf);o=vec4(min(mix(rim,c,face),1.),1);}');
