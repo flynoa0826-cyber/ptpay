@@ -98,13 +98,15 @@ var CD=[['holo','글로벌 체크카드','해외 결제 수수료 0원, 온라�
 var CE={holo:'e4defa',family:'f3583d',dad:'78d4db',cu:'652c8d',moon:'1a2e48',mom:'14735a',kal:'8ccdf0',son:'e8bfa5',npay:'04c75a',kelp:'506b4c'};
 /* 정면 카드를 누르면 뒤집힘(FL). 다른 카드로 넘어가면 앞면으로 돌아옴 */
 var FL=CD.map(function(){return{to:0,a:0,f:0,t:0}});
-function flip(i,to){var q=FL[i];if(q.to===to)return;q.f=q.a;q.to=to;q.t=performance.now();cds[i].setAttribute('aria-label',CD[i][1]+(to?' 앞면 보기':' 뒷면 보기'));cds[i].setAttribute('aria-pressed',to?'true':'false')}
+function flip(i,to){var q=FL[i];if(q.to===to)return;if(to)HT.done=1;q.f=q.a;q.to=to;q.t=performance.now();cds[i].setAttribute('aria-label',CD[i][1]+(to?' 앞면 보기':' 뒷면 보기'));cds[i].setAttribute('aria-pressed',to?'true':'false')}
 function flA(q){var v=still?1:clamp((NOW-q.t)/820,0,1);v=v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2;return q.a=lerp(q.f,q.to,v)}
 var ring=$('#ring'),cds=CD.map(function(c){return el('<div class="cd'+(c[0]==='holo'?' g':'')+'" role="button" tabindex="-1" aria-pressed="false" aria-label="'+c[1]+' 뒷면 보기"><img src="/i/c3/'+c[0]+'-l.webp" alt="'+c[1]+'"><img src="/i/c3/'+c[0]+'-b.webp" alt=""><i></i></div>',ring)}),st2=$('#cards .stage'),DT=$('#dots'),dts=CD.map(function(c,i){return el('<button type="button" aria-label="'+c[1]+' 보기"></button>',DT)}),RG=$('.ringw'),CI=$('.cinfo'),CT=$('.ct'),CS=$('.cs'),cur=-1,SG=seq([CT,CS]),CG=seq([].slice.call(CI.children));
 /* 입체 카드: 화면에는 캔버스가 보이고, 원래 카드 요소는 누르는 자리와 읽어 주기용으로 남김 */
 var MC=[],SH={i:0,a:0},CC=el('<canvas class="c3d" aria-hidden="true"></canvas>',st2),C3=window.Card3D?Card3D(CC,cds.map(function(c){return[c.children[0],c.children[1]]}),CD.map(function(c){return CE[c[0]]}),0):null;st2.insertBefore(CC,RG);if(C3)ring.classList.add('v3');else CC.remove();
 /* 정면 카드 아래 바닥 그림자: 카드와 가까운 좁고 진한 것, 넓게 퍼지는 것 */
 var KS=[1,2].map(function(n){var e=el('<div class="a ks k'+n+'"></div>',st2);st2.insertBefore(e,C3?CC:RG);return e});
+/* 뒷면 안내: 정면 카드 아래쪽에 카드마다 잠시 나왔다 사라짐. 한 번 뒤집으면 더 나오지 않음 */
+var HY=118,HT={k:-1,t:0,done:0,e:el('<div class="a tapt" aria-hidden="true"><span><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path fill="#fff" d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74c-3.6-.76-3.54-.75-3.67-.75-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>'+(matchMedia('(hover:none)').matches?'터치':'클릭')+'하면 뒷면을 보실 수 있어요</span></div>',st2)};
 /* 카드마다 어울리는 3D 장식 4종. 색은 그 자리의 배경색과 같게 맞춤 */
 var DC=[['skateboard','globe','bag','coin'],['cart','cutlery','heart','gift'],['shades','coffee','shell','clapper'],['balloon','parcel','ribbon','bag'],['moon','taxi','star','cloud'],['mask','dumbbell','note','ticket'],['airplane','suitcase','cloud','globe'],['bus','donut','headset','popsicle'],['ppoint','bag','cal','card'],['kelp','sofa','capsule','shell']],
 /* 자리: x, y, 크기, 깊이, 몇 번째 장식 */
@@ -127,6 +129,7 @@ function act2(t){
  show(SG,t>.72,t<.5);show(CG,near>.45&&t>.8,t<.5);
  /* 화면 높이가 남으면 제목은 위로, 카드 이름은 아래로 벌리고 카드도 키움 */var Y0=-36,ex=Math.max(0,SA-411),hu=Math.min(62,ex*.72),hb=Math.min(30,ex*.36),rs=.81+.14*hu/62,ry=function(v){return Y0-74+(v+74)*rs/.95};
  var kf=Math.sin(T/1300),ku=(1-kf)/2,kr=mix(CD[k][4],CD[k][5],.72);KS.forEach(function(c,j){c.style.color=kr;put(c,(s-k)*-150+mx*10+(j?9:4),ry(j?200:193),{s:rs/.95*(j?.94:.9)+ku*(j?.12:.1),o:clamp(near*1.3-.3,0,1)*Math.pow(1-e,4)*((j?.62:.8)-ku*(j?.16:.28))})});
+ var hr=near>.92&&t>.86&&e<.12&&!HT.done;if(!hr){HT.k=-1}else if(HT.k!==k){HT.k=k;HT.t=NOW}var hq=NOW-HT.t,ho=hr&&hq>500&&hq<5000;HT.e.classList.toggle('on',ho);put(HT.e,mx*10,ry(HY),{});
  deco(s,e);if(C3)C3.draw(VW,VH,U,rs,Y0-74+CY/U,MC,SH);
  var dd=s-k;put(RG,0,Y0-74,{s:rs});put(DT,0,Y0+370+hb*1.35,{o:1-e});put(CI,-dd*240,Y0+272+hb,{o:near*(1-e)});var h=ss(t,.7,1);put(CT,0,Y0-291-hu-(1-h)*20,{o:h});put(CS,0,Y0-243-hu*.93-(1-h)*20,{o:h});
 }
