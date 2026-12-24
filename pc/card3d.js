@@ -16,11 +16,11 @@ function prog(v,f){var p=gl.createProgram();[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_S
 /* S: 화면 반너비, 반높이, 크기, 세로 위치 / E: 원근 거리 */
 var pos='uniform mat4 M;uniform vec4 S;uniform float E;vec4 at(vec3 q){vec4 w=M*vec4(q,1);float k=1.-w.z/E;return vec4(w.x*S.z/S.x,-(w.y*S.z+S.w*k)/S.y,-w.z/E*.75,k);}\n';
 var A=prog('in vec3 p,n;out vec3 O,G,Q;out vec3 X;'+pos+'void main(){O=p;Q=n;G=mat3(M)*n;X=(M*vec4(p,1)).xyz;gl_Position=at(p);}',
-'precision highp float;in vec3 O,G,Q,X;uniform sampler2D F;uniform vec3 K;uniform float J,Z,E;out vec4 o;void main(){'+
+'precision highp float;in vec3 O,G,Q,X;uniform sampler2D F,Gh;uniform vec3 K;uniform float J,Z,E,Q2;out vec4 o;void main(){'+
 'vec3 n=normalize(G),v=normalize(vec3(0,0,E)-X),l=normalize(vec3(-.42,-.72,.62));float d=max(dot(n,l),0.)/.598,h=max(dot(n,normalize(l+v)),0.);'+
 'vec2 uv=vec2(O.x/'+W+'.*sign(O.z)+.5,O.y/'+H+'.+.5);vec4 t=J>.5?texture(F,uv):vec4(K,1);float face=smoothstep(.45,.9,abs(Q.z));'+
 'vec3 rim=mix(K,vec3(1),.16*smoothstep(1.7,.6,abs(O.z)))*(.56+.44*min(d,1.35))+pow(h,26.)*.30;'+
-'if(Z>.5){vec4 f=O.z>0.?vec4(.42):vec4(vec3(.965,.953,1.)*.86,.86);t=t+f*(1.-t.a);float e=max(abs(O.x)-'+(W/2-R)+'.,abs(O.y)-'+(H/2-R)+'.);vec2 c=max(abs(O.xy)-vec2('+(W/2-R)+'.,'+(H/2-R)+'.),0.);e=length(c)-'+R+'.;t=mix(t,vec4(1)*.9,smoothstep(-3.2,-2.2,e)*.9);o=mix(vec4(min(rim*1.05,1.),1)*.86,t,face);o.rgb+=pow(h,34.)*.10*o.a;return;}'+
+'if(Z>.5){vec4 f=vec4(.42);if(Q2>.5){vec2 w=vec2(O.x/'+W+'.+.5,uv.y);vec4 g=texture(Gh,w)*(abs(w.x-.5)<.13&&abs(w.y-.147)<.075?.66:.3);f=f+g*(1.-f.a);}t=t+f*(1.-t.a);float e=max(abs(O.x)-'+(W/2-R)+'.,abs(O.y)-'+(H/2-R)+'.);vec2 c=max(abs(O.xy)-vec2('+(W/2-R)+'.,'+(H/2-R)+'.),0.);e=length(c)-'+R+'.;t=mix(t,vec4(1)*.9,smoothstep(-3.2,-2.2,e)*.9);o=mix(vec4(min(rim*1.05,1.),1)*.86,t,face);o.rgb+=pow(h,34.)*.10*o.a;return;}'+
 'vec3 c=t.rgb*(.90+.10*min(d,1.))+pow(h,30.)*.10;o=vec4(mix(rim,c,face),1);}');
 /* 정면 카드 뒤에 비치는 그림자: 카드가 돌아도 늘 카드보다 먼저 그려서 뚫고 나오지 않음 */
 var Y=prog('in vec3 p;out vec2 O;uniform float X;'+pos+'void main(){O=p.xy*vec2('+(W/2+110)+','+(H/2+110)+');gl_Position=at(vec3(O.x*X,O.y,-6));}',
@@ -42,7 +42,9 @@ draw:function(vw,vh,U,sc,cy,M,sh){var r=Math.min(devicePixelRatio||1,2,Math.sqrt
  function set(p,m){gl.uniformMatrix4fv(p.u.M,false,m.toFloat32Array());gl.uniform4f(p.u.S,vw/2/U,vh/2/U,sc,cy);gl.uniform1f(p.u.E,D)}
  function card(i){var m=M[i];set(A,m);gl.uniform3fv(A.u.K,cols[i]);gl.uniform1f(A.u.Z,i===glass?1:0);
   /* 앞뒤 중 보이는 쪽 그림만 씀 */
-  var c=m,z=[c.m31,c.m32,c.m33],e=[c.m41,c.m42,c.m43],back=z[0]*(0-e[0])+z[1]*(0-e[1])+z[2]*(D-e[2])<0?1:0,t=tex[i][back];gl.uniform1f(A.u.J,t?1:0);if(t)gl.bindTexture(gl.TEXTURE_2D,t);gl.drawElements(gl.TRIANGLES,nI,gl.UNSIGNED_SHORT,0)}
+  var c=m,z=[c.m31,c.m32,c.m33],e=[c.m41,c.m42,c.m43],back=z[0]*(0-e[0])+z[1]*(0-e[1])+z[2]*(D-e[2])<0?1:0,t=tex[i][back];gl.uniform1f(A.u.J,t?1:0);if(t)gl.bindTexture(gl.TEXTURE_2D,t);
+  /* 반투명 카드는 앞뒤 투명도가 같고, 뒷면에 앞면 그림(IC칩·해달)이 뒤집혀 비침 */
+  var g=i===glass&&back&&tex[i][0];gl.uniform1i(A.u.Gh,1);gl.uniform1f(A.u.Q2,g?1:0);if(g){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,g);gl.activeTexture(gl.TEXTURE0)}gl.drawElements(gl.TRIANGLES,nI,gl.UNSIGNED_SHORT,0)}
  function use(){gl.useProgram(A.p);gl.bindVertexArray(vc);gl.enable(gl.CULL_FACE);gl.depthMask(true)}
  use();M.forEach(function(m,i){if(i!==sh.i&&i!==glass)card(i)});if(glass!==sh.i)card(glass);
  if(sh.a>.01){gl.useProgram(Y.p);gl.bindVertexArray(vs);gl.disable(gl.CULL_FACE);gl.depthMask(false);set(Y,sh.M);gl.uniform1f(Y.u.X,sh.x);gl.uniform1f(Y.u.A,sh.a);gl.uniform1f(Y.u.Z,sh.i===glass?1:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);use()}
