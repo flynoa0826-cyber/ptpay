@@ -54,8 +54,8 @@ draw:function(vw,vh,U,sc,cy,M,sh){var r=Math.min(devicePixelRatio||1,2,Math.sqrt
   /* 반투명 카드는 앞뒤 투명도가 같고, 뒷면에 앞면의 IC칩이 비침 */
   var g=i===glass&&back&&tex[i][0];gl.uniform1i(A.u.Gh,1);gl.uniform1f(A.u.Q2,g?1:0);if(g){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,g);gl.activeTexture(gl.TEXTURE0)}gl.drawElements(gl.TRIANGLES,nI,gl.UNSIGNED_SHORT,0)}
  function use(){gl.useProgram(A.p);gl.bindVertexArray(vc);gl.enable(gl.CULL_FACE);gl.depthMask(true)}
- /* 글로벌 카드를 맨 먼저 그려서 뒤쪽 카드의 숫자가 비치지 않고 배경만 비치게 함(앱과 같은 모습) */
- use();card(glass);M.forEach(function(m,i){if(i!==sh.i&&i!==glass)card(i)});
+ /* 글로벌 카드는 반투명이라 뒤쪽 카드를 먼저 그려 비치게 함(사용자 요청) */
+ use();M.forEach(function(m,i){if(i!==sh.i&&i!==glass)card(i)});if(glass!==sh.i)card(glass);
  if(sh.a>.01){gl.useProgram(Y.p);gl.bindVertexArray(vs);gl.disable(gl.CULL_FACE);gl.depthMask(false);set(Y,sh.M);gl.uniform1f(Y.u.X,sh.x);gl.uniform1f(Y.u.A,sh.a);gl.uniform1f(Y.u.Z,sh.i===glass?1:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);use()}
- if(sh.i!==glass)card(sh.i)}}}
+ card(sh.i)}}}
 })();
