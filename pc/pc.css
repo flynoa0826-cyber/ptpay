@@ -196,3 +196,5 @@ footer .logo{color:var(--nv);margin-bottom:14px}.lk{display:flex;gap:28px;white-
 .m .ph{width:calc(204*var(--u));height:calc(427*var(--u))}.m .ph i,.m .ph .fr,.m .ph .bk{border-radius:calc(31*var(--u))}.m .ph .fr{padding:calc(6*var(--u))}.m .ph .scrn{border-radius:calc(26*var(--u))}.m img.ic{width:calc(90*var(--u))}.m .bio img{height:calc(330*var(--u))}.m img.pi{width:calc(258*var(--u))}
 /* 카드는 마우스로 좌우로 끌 수 있음 */
 #cards .stage{pointer-events:auto;cursor:grab;user-select:none;-webkit-user-select:none}html.dg,html.dg *{cursor:grabbing!important}
+/* 3D가 안 되는 기기의 보물상자도 같은 크기 */
+.ck img.big{width:calc(200*var(--u))!important}.m .ck img.big{width:calc(127*var(--u))!important}

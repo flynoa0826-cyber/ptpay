@@ -141,22 +141,22 @@ function act2(t,dt){
 }
 
 /* ── 3. 겹쳐 쌓이는 세 화면 ── */
-var TR=$('#trust'),PN=[{h:'약속 머니',w:'<b>약속</b> 머니',t:'#6b3100,#4c340d',p:'모임 전에 약속금을 보관하고,<br>약속 장소에 <b>도착하면 돌려받습니다.</b>',l:['참여자 전원 입금 현황 공개','위치 기반 도착 인증','지각·불참 정산 기준 안내'],s:'s041',i:'vault',z:1.36,b:'#ffd45c',d:'#ffe59a',c:'#1c2340'},
+var TR=$('#trust'),PN=[{h:'약속 머니',w:'<b>약속</b> 머니',t:'#6b3100,#4c340d',p:'모임 전에 약속금을 보관하고,<br>약속 장소에 <b>도착하면 돌려받습니다.</b>',l:['참여자 전원 입금 현황 공개','위치 기반 도착 인증','지각·불참 정산 기준 안내'],s:'s041',i:'vault',z:.907,b:'#ffd45c',d:'#ffe59a',c:'#1c2340'},
  {h:'공개 장부 모금',w:'<b>공개 장부</b> 모금',t:'#ffe695,#eef2ff',p:'회비와 모금의 입금·지출 내역을<br><b>참여자 모두가 확인합니다.</b>',l:['앱 설치 없이 링크로 장부 열람','지출 시 영수증 첨부','목표 금액 달성률 표시'],s:'s046',i:'ledger',b:'#263fa3',d:'#3a55c2',c:'#fff'},
  {h:'경조사 장부',w:'<b>경조사</b> 장부',t:'#ffe9a6,#ecfaf4',p:'보낸 금액과 받은 금액을<br><b>사람별로 정리해 드립니다.</b>',l:['봉투 문구와 함께 송금','연간 보낸·받은 금액 요약','받은 기록에서 답례 보내기'],s:'s050',i:'envelope',b:'#0f5540',d:'#1c7156',c:'#fff'}];
 /* 서 있는 휴대폰: 3D 또는 기존 평면 */
 function flat(s,c){return P3.ok?'<canvas class="pcv fp '+c+'" style="--k:'+TK+'"></canvas>':'<div class="flat '+c+'"><div class="scrn"><img src="/pc/i/'+s+'.webp" alt=""></div></div>'}
 PN.forEach(function(p){p.e=el('<div class="pn'+(p.i==='vault'?' ck':'')+'"><div class="pin" style="background:'+p.b+';color:'+p.c+'"><div class="a disc" style="background:'+p.d+'"></div><div class="a tx" style="'+ton(p.t)+'"><h2>'+p.w+'</h2><p>'+p.p+'</p><ul>'+p.l.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ul></div>'+flat(p.s,'a')+'</div></div>',TR);
- p.n=$('.pin',p.e);p.x=$('.tx',p.e);p.q=seq($$('h2,p,li',p.x));p.f=$(P3.ok?'.fp':'.flat',p.e);p.g=ico(p.i,'a big','/pc/i/d-'+p.i+'.webp?v='+(p.i==='vault'?6:5),'',p.n);if(MO&&p.z)p.z=1.18;if(p.z&&I3.ok)p.g.style.width='calc('+450*IS*p.z+'*var(--u))';p.k=$('.disc',p.e);p.sh=el('<div class="shade"></div>',p.n)});el('<div class="gap"></div>',TR);
+ p.n=$('.pin',p.e);p.x=$('.tx',p.e);p.q=seq($$('h2,p,li',p.x));p.f=$(P3.ok?'.fp':'.flat',p.e);p.g=ico(p.i,'a big','/pc/i/d-'+p.i+'.webp?v='+(p.i==='vault'?7:5),'',p.n);if(MO&&p.z)p.z=.787;if(p.z&&I3.ok)p.g.style.width='calc('+450*IS*p.z+'*var(--u))';p.k=$('.disc',p.e);p.sh=el('<div class="shade"></div>',p.n)});el('<div class="gap"></div>',TR);
 /* 보관함: 나타난 뒤 금화 3개(입금한 3명)가 차례로 떨어지고 뚜껑이 닫힘 */
-function vst(e){var q=e.t0?NOW-e.t0:0,b=function(v){v=clamp(v,0,1);return v<.62?1-(v/.62)*(v/.62):v<.86?.07*(1-Math.pow((v-.74)/.12,2)):0};if(still)return{l:0,c:[0,0,0]};var v=clamp((q-3250)/760,0,1);
- return{l:112*(1-v*v*(3-2*v))+(v>=1?5*Math.max(0,Math.sin(clamp((q-4010)/240,0,1)*Math.PI)):0),c:[0,1,2].map(function(i){return 2.6*b((q-1350-i*480)/760)})}}
+function vst(e){var q=e.t0?NOW-e.t0:0,b=function(v){v=clamp(v,0,1);return v<.62?1-(v/.62)*(v/.62):v<.86?.07*(1-Math.pow((v-.74)/.12,2)):0};if(still)return{l:0,c:[0,0,0]};var v=clamp((q-3080)/760,0,1);
+ return{l:112*(1-v*v*(3-2*v))+(v>=1?5*Math.max(0,Math.sin(clamp((q-3840)/240,0,1)*Math.PI)):0),c:[0,1,2].map(function(i){return 2.6*b((q-1350-i*480)/760)})}}
 function trust(t){PN.forEach(function(p,i){var a=t-i*1.6,e=1-out(a,-.95,.25),b=ss(a,.6,1.6),d=i%2?-1:1,w=clamp(a,0,1.6);
   cover(p.n,p.sh,p.e,a,b,1);show(p.q,a>-.2&&a<1,a<-.8||a>1.45);var gp=pop(p.g,a>-.2&&a<1,a<-.95,620);
   put(p.k,mo(320*d,0)+mx*-14,mo(12,124)-w*40,{s:1-e*.5+w*.1});put(p.x,mo(d>0?-265:358,0)+mx*-6,mo(0,-218)+e*260-w*30);
   put(p.f,mo(330,52)*d+mx*18,mo(9,126)+e*620-w*46,P3.ok?{}:{r:(6+e*24)*d-w*4*d,t:' perspective(1400px) rotateY('+(-14*d+mx*10)+'deg) rotateX('+(-my*8)+'deg)'});
   var on=a>-1.05&&a<1.75;if(P3.ok&&on)P3.draw(p.f,p.s,420,760,U*TK,4-my*8+e*10,(-24+w*10)*d+mx*12-e*50*d,(5+e*20)*d-w*3*d,hex(p.d.slice(1)).join());
-  put(p.g,(MO?(p.z?-72:-84)*d:d>0?(p.z?104:96):-150)+mx*64,mo(p.z?112:222,p.z?192:246)+e*980-w*170+Math.sin(T/1000+i)*10+my*36,{r:I3.ok?0:(-12+w*14)*d,s:.95*gp});if(on&&p.z)I3.ok&&p.g.style.visibility!=='hidden'&&I3.vault(p.g,450*IS*p.z*U,-13-my*10+Math.sin(T/1500)*2,(18-w*18)*d+mx*18+Math.sin(T/1900)*5-e*50,-3+w*3,vst(p.g));else if(on)turn(p.g,450*IS*(p.z||1)*U,12-my*16+Math.sin(T/1300+i)*5,(20-w*24)*d+mx*26+Math.sin(T/1700+i)*9-e*70*d,(-5+w*5)*d)})}
+  put(p.g,(MO?(p.z?-92:-84)*d:d>0?(p.z?122:96):-150)+mx*64,mo(p.z?170:222,p.z?280:246)+e*980-w*170+Math.sin(T/1000+i)*10+my*36,{r:I3.ok?0:(-12+w*14)*d,s:.95*gp});if(on&&p.z)I3.ok&&p.g.style.visibility!=='hidden'&&I3.vault(p.g,450*IS*p.z*U,-13+vst(p.g).l*.08-my*10+Math.sin(T/1500)*2,(18-w*18)*d+mx*18+Math.sin(T/1900)*5-e*50,-3+w*3,vst(p.g));else if(on)turn(p.g,450*IS*(p.z||1)*U,12-my*16+Math.sin(T/1300+i)*5,(20-w*24)*d+mx*26+Math.sin(T/1700+i)*9-e*70*d,(-5+w*5)*d)})}
 
 /* ── 4. 내 자산 ── */
 var fans=$('.fans'),FN=[['소비 분석','s170',-1],['내 자산','s171',0],['오늘의 환율','s172',1]].map(function(f){return{d:f[2],e:el('<div class="a fan">'+(P3.ok?flat(f[1],''):'<div class="flat"><div class="scrn"><img src="/pc/i/'+f[1]+'.webp" alt=""></div></div>')+'</div>',fans),s:f[1]}});
