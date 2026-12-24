@@ -176,7 +176,7 @@ footer .logo{color:var(--nv);margin-bottom:14px}.lk{display:flex;gap:28px;white-
 .m .ft{font-size:calc(46*var(--u))}.m .row{gap:calc(10*var(--u))}.m .row span{height:calc(54*var(--u));gap:calc(6*var(--u));padding:0 calc(18*var(--u)) 0 calc(12*var(--u));font-size:calc(16*var(--u))}.m .row canvas{width:calc(56*var(--u));height:calc(56*var(--u));margin:0 calc(-9*var(--u))}
 .m footer{padding:40px 20px 48px;gap:24px;font-size:13px}.m .lk{gap:8px 20px}
 /* 카드 10장을 스크롤로 넘기지 않으므로 구역 길이도 한 장면만큼 */
-.m #cards{--h:315!important}
+
 /* 햄버거 메뉴: 위쪽 메뉴 글자가 숨는 좁은 화면(900px 이하)에서만. 누르면 전체 메뉴가 화면을 덮음 */
 .hb,.menu{display:none}html.mo{overflow:hidden}
 @media(max-width:900px){.hb{display:block;position:relative;width:44px;height:44px;margin-left:auto;margin-right:6px;padding:0;border:0;background:none;cursor:pointer;border-radius:12px;-webkit-tap-highlight-color:transparent}
@@ -194,3 +194,5 @@ footer .logo{color:var(--nv);margin-bottom:14px}.lk{display:flex;gap:28px;white-
 /* 3D가 안 되는 휴대폰의 모바일 배치: 평면 휴대폰과 상자 그림 크기 */
 .m .flat{width:calc(205*var(--u));height:calc(430*var(--u));border-radius:calc(32*var(--u));padding:calc(6*var(--u))}.m .flat .scrn{border-radius:calc(26*var(--u))}.m .pn img.big{width:calc(190*var(--u))}
 .m .ph{width:calc(204*var(--u));height:calc(427*var(--u))}.m .ph i,.m .ph .fr,.m .ph .bk{border-radius:calc(31*var(--u))}.m .ph .fr{padding:calc(6*var(--u))}.m .ph .scrn{border-radius:calc(26*var(--u))}.m img.ic{width:calc(90*var(--u))}.m .bio img{height:calc(330*var(--u))}.m img.pi{width:calc(258*var(--u))}
+/* 카드는 마우스로 좌우로 끌 수 있음 */
+#cards .stage{pointer-events:auto;cursor:grab;user-select:none;-webkit-user-select:none}html.dg,html.dg *{cursor:grabbing!important}
