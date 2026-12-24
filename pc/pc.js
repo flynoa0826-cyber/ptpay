@@ -28,7 +28,7 @@ function el(h,p){var d=document.createElement('div');d.innerHTML=h;d=d.firstElem
 /* ── 실시간 3D: 휴대폰(phone.js)과 아이콘(icon3d.js). 지원하지 않는 브라우저는 기존 그림을 씁니다 ── */
 var P3=window.Phone3D||{ok:false},I3=window.Icon3D||{ok:false};
 if(P3.ok)['s007','s019','s024','s028','s041','s046','s050','s170','s171','s172','s-bio'].forEach(function(n){P3.load(n,'/pc/i/'+n+'.webp?v=5')});
-if(I3.ok)I3.load('/pc/i/m-icons.bin?v=12').then(function(){return I3.load('/pc/i/m-deco.bin?v=3')});
+if(I3.ok)I3.load('/pc/i/m-icons.bin?v=15').then(function(){return I3.load('/pc/i/m-deco.bin?v=3')});
 /* 아이콘 하나: 3D면 캔버스, 아니면 그림 */
 function ico(n,cls,img,st,p){var e=el(I3.ok?'<canvas class="i3 '+cls+'" width="8" height="8" style="'+(st||'')+'"></canvas>':'<img class="'+cls+'" src="'+img+'" alt="" style="'+(st||'')+'">',p);e.n3=n;return e}
 /* 화면에 보일 때만 그림. px: 캔버스 크기(px) */
@@ -154,7 +154,7 @@ var fans=$('.fans'),FN=[['소비 분석','s170',-1],['내 자산','s171',0],['�
 FN.forEach(function(f){f.f=$(P3.ok?'.fp':'.flat',f.e);if(P3.ok){f.f.style.filter='none'}f.e.style.zIndex=f.d?1:2});
 /* 이야기: 흩어진 내 돈 네 곳 → 하나씩 더해져 총액 → 그 금액이 내 자산 화면으로 들어가고, 쓴 돈과 오늘 환율로 이어짐 */
 var AH=$$('.at'),HA=seq(AH.map(function(h){h.innerHTML='<span class="nw">'+h.innerHTML+'</span>';return h.firstElementChild})),NM=$('.num'),NS=$('span',NM),shown='',MN=$('.mine'),
- AS=[['wallet','보유 머니',128500,-405,26,'/pc/i/d-wallet.webp?v=5'],['globe','외화',284906,-135,112,'/pc/i/d-globe.webp?v=5'],['pig','적금',115000,135,14,'/pc/i/d-pig.webp?v=5'],['swap','포인트',23800,405,100,'/pc/i/d-swap.webp?v=5']].map(function(a){
+ AS=[['wallet','보유 머니',128500,-405,26,'/pc/i/d-wallet.webp?v=5'],['globe','외화',284906,-135,112,'/pc/i/d-globe.webp?v=5'],['pig','적금',115000,135,14,'/pc/i/d-pig.webp?v=8'],['swap','포인트',23800,405,100,'/pc/i/d-swap.webp?v=5']].map(function(a){
   var e=el('<div class="a as"><div class="ai"></div><p><span>'+a[1]+'</span><b>'+a[2].toLocaleString('ko-KR')+'원</b></p></div>',MN);
   return{e:e,q:seq([$('p',e)]),v:a[2],x:a[3],y:a[4],c:ico(a[0],'',a[5],'width:calc('+(I3.ok?300:190)+'*var(--u))',$('.ai',e)),k:ico('coin','a','/pc/i/coin.webp?v=5','width:calc(92*var(--u))',MN)}}),
  PLU=[-240,0,240].map(function(){return el('<div class="a pls">+</div>',MN)}),
