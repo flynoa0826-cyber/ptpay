@@ -3,7 +3,7 @@
 var PH=window.Phone3D,I3=window.Icon3D={ok:false,ver:0,has:function(){return false},draw:function(){},flush:function(){},load:function(){return Promise.resolve()}};if(!PH||!PH.ok||!window.DecompressionStream)return;
 var gl=PH.gl,cv=PH.cv,MD={};
 /* 재질 순서: 초록 남색 크림 노랑 금속금 살구 빛남 연두 흰색 분홍 유리 빨강 */
-var PAL=['19b8a6','272755','fff9f0','ffca19','ffa819','ff8127','ffca19','3fbc50','ffffff','ff9bbf','272755','ff4b3f','ffe8c8','b8652a','306cff','7cc4ff','cee8ff','cbd6f7','19b8a6','3fbc50','61ce59','ff5d95','ff9bbf','ff4b3f','ff8127','ffa819','ffca19','8159f5','272755','fff9f0','ffe8c8','aab5ce','ffd8a0','193fb8','b55519','8490b5','dfe7ff','adc8f9'];
+var PAL=['1d9a7b','213f74','f6ead7','fbc02a','f5a31c','fbb684','ffd23a','22b35e','ffffff','f79bb8','131a3a','ee5a49','ffdcc8','a2602f','306cff','7dd0b5','cbeadf','cbd6f7','19b8a6','3fbc50','61ce59','ff5d95','ff9bbf','ff4b3f','ff8127','ffa819','ffca19','8159f5','272755','fff9f0','ffe8c8','aab5ce','d9c8ab','193fb8','b55519','8490b5','dfe7ff','adc8f9'];
 var lin=function(h){return[0,2,4].map(function(i){return Math.pow(parseInt(h.substr(i,2),16)/255,2.2)})};
 var DEF=[].concat.apply([],PAL.map(lin));
 /* 카드 장식: 배경색 하나로 맞추고 재질마다 밝기만 아주 조금 다르게 */
