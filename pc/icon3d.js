@@ -45,24 +45,27 @@ function render(m,x0,y0,pw,ph,K,rx,ry,rz,pal,tn){var q=Math.PI/180,a=-rx*q,b=ry*
 function rot(rx,ry,rz){var q=Math.PI/180,a=-rx*q,b=ry*q,g=-rz*q,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);return[cb*cg,ca*sg+sa*sb*cg,sa*sg-ca*sb*cg,-cb*sg,ca*cg-sa*sb*sg,sa*cg+ca*sb*sg,sb,-sa*cb,ca*cb]}
 function ap(m,v){return[0,1,2].map(function(i){return m[i]*v[0]+m[3+i]*v[1]+m[6+i]*v[2]})}
 function mul(a,b){return ap(a,b.slice(0,3)).concat(ap(a,b.slice(3,6)),ap(a,b.slice(6)))}
-/* 금화는 눕힌 채 떨어져 두 개는 바닥에, 하나는 그 위에 얹힘. [x,y,z,눕힌 각도,좌우 기울기,무늬 방향] */
-var CO=[[-.47,-.5,-.12,90,0,-14],[.47,-.5,-.08,90,0,16],[.02,-.33,.1,86,0,4]],VK=['vbase','vglass','vlid','coin'];
+/* 동전이 상자 위 공중에서 떨어지도록 캔버스를 VZ배 크게 씀 */
+var VZ=I3.VZ=1.7;
+/* 금화는 눕힌 채 뚜껑 앞 입구 가운데로 떨어짐. [x,y,z,눕힌 각도,좌우 기울기,무늬 방향] */
+var CO=[[-.25,-.5,-.05,90,0,-14],[.02,-.5,-.05,90,0,16],[-.12,-.4,-.05,90,0,4]],VK=['vbase','vglass','vlid','coin'];
 /* 앞면 판의 흰 재질을 나무색으로 */
-var WDP=DEF.slice();WDP.splice.apply(WDP,[24,3].concat(DEF.slice(39,42)));
+function wht(c){var a=DEF.slice();a[24]=c[0];a[25]=c[1];a[26]=c[2];return a}
+var WDP=wht(DEF.slice(39,42)),WDD=wht(DEF.slice(39,42).map(function(v){return v*.3})),GDP=wht(DEF.slice(75,78));
 /* 그림자용 평평한 네모 */
 var QD=(function(){var a=new ArrayBuffer(48),S=new Int16Array(a),N=new Int8Array(a),v=gl.createVertexArray();[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(p,i){S[i*6]=p[0]*32767;S[i*6+1]=p[1]*32767;N[i*12+10]=127});gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array([0,1,2,0,2,3]),gl.STATIC_DRAW);
  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.SHORT,true,12,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.UNSIGNED_BYTE,false,12,6);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,3,gl.BYTE,true,12,8);gl.bindVertexArray(null);return{va:v,i:6,z:1}})();
-function vault(x0,y0,pw,a,st){var K=pw/2/2,V=rot(a[0],a[1],a[2]),I=[1,0,0,0,1,0,0,0,1],n=function(k){return MD[k]};
+function vault(x0,y0,pw,a,st){var K=pw/2/2/VZ,V=rot(a[0],a[1],a[2]),I=[1,0,0,0,1,0,0,0,1],n=function(k){return MD[k]};
  gl.useProgram(pr);gl.viewport(x0,y0,pw,pw);gl.uniform2f(u.C,pw,pw);gl.uniform1f(u.D,K*11);gl.uniform2f(u.F,0,0);gl.uniform3fv(u.PL,DEF);
  var one=function(m,M,t,s,tn){var w=ap(V,t);gl.bindVertexArray(m.va);gl.uniformMatrix3fv(u.R,false,mul(V,M));gl.uniform3f(u.T,w[0]*K,(w[1]-.52)*K,w[2]*K);gl.uniform1f(u.K,K*s*m.z);gl.uniform1f(u.TN,tn);gl.drawElements(gl.TRIANGLES,m.i,gl.UNSIGNED_SHORT,0)};
  one(n('vbase'),I,n('vbase').c,n('vbase').r,0);
  /* 금화가 바닥에 닿을수록 진해지는 그림자 */
  gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);CO.forEach(function(c,i){var h=st.c[i];if(h<1.5)one(QD,rot(90,0,0),[c[0]+.05,-.588,c[2]+.1],.6,3+.6*(1-h/1.5))});gl.depthMask(true);gl.disable(gl.BLEND);
- CO.forEach(function(c,i){var h=st.c[i];if(h<2.6)one(n('coin'),rot(c[3]-Math.min(h,1)*20-Math.sin(h*2.4+i)*Math.min(h,1)*9+Math.sin(i)*Math.min(h,1)*9,c[4],c[5]+h*46),[c[0]*(1-h*.12),c[1]+h,c[2]],.46*Math.min(1,(2.6-h)*2.5),0)});
+ CO.forEach(function(c,i){var h=st.c[i];if(h<4.1)one(n('coin'),rot(c[3]-Math.min(h,1)*22,c[4],c[5]+h*30),[c[0],c[1]+h,c[2]],.46*Math.min(1,(4.1-h)*4),0)});
  /* 뚜껑은 뒤쪽 위 모서리를 축으로 열림 */
  var L=n('vlid'),hy=.62,hz=-.78,M=rot(st.l,0,0),d=ap(M,[L.c[0],L.c[1]-hy,L.c[2]-hz]);one(L,M,[d[0],d[1]+hy,d[2]+hz],L.r,0);
- /* 앞면 나무판 3장: 안쪽이 보이지 않게 막음 */
- var G=n('vglass');gl.uniform3fv(u.PL,WDP);[-.345,-.012,.321].forEach(function(y){one(G,[1,0,0,0,.31,0,0,0,2],[0,y,.7],G.r,0)});/* 뒷면 위쪽 틈도 막음 */one(G,[1,0,0,0,.2,0,0,0,2],[0,.42,-.7],G.r,0)}
+ /* 앞면: 어두운 뒤판 위에 나무판 3장, 뚜껑과 이어지는 금띠 2개. 안쪽이 보이지 않게 막음 */
+ var G=n('vglass'),bx=function(p,x,y,z,a,b,c){gl.uniform3fv(u.PL,p);one(G,[a,0,0,0,b,0,0,0,c],[x,y,z],G.r,0)};bx(WDD,0,0,.66,1,1,1);[-.345,-.012,.321].forEach(function(y){bx(WDP,0,y,.7,1,.298,2)});[-.42,.42].forEach(function(x){bx(GDP,x,-.125,.72,.1,1.17,3.2)});bx(WDP,0,.42,-.7,1,.2,2)}
 I3.vault=function(c,px,rx,ry,rz,st){if(!VK.every(I3.has))return;var d=Math.max(1.5,Math.min(2,window.devicePixelRatio||1)),w=Math.min(1400,Math.ceil(px*d/8)*8);if(w<8)return;
  var k='v'+w+[rx,ry,rz,st.l].map(function(v){return Math.round(v*5)}).join('_')+st.c.map(function(v){return Math.round(v*200)}).join('_');if(c._k===k)return;c._k=k;Q.push({c:c,w:w,a:[rx,ry,rz],v:st})};
 /* 정사각 캔버스 c에 그릴 것을 예약. px: 캔버스가 화면에 보이는 크기, 모델은 그 안에 1/1.42 크기로 들어감. 각도는 CSS와 같은 방향 */
